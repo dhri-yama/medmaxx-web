@@ -1653,3 +1653,22 @@ a.h-tile:focus-visible {
   background: var(--accent);
   color: #1d1209;
 }
+
+/* One typeface across the games: the heading font, for body text and controls too. */
+.g-page,
+.g-page button,
+.g-page input,
+.g-page textarea,
+.g-page summary,
+.g-page strong,
+.g-page h1,
+.g-page h2,
+.g-page h3 {
+  font-family: var(--g-display), system-ui, sans-serif;
+}
+.g-page {
+  --mono: var(--g-display), system-ui, sans-serif;
+}
+.g-share-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

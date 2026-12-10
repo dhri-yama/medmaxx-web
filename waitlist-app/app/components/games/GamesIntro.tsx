@@ -48,6 +48,15 @@ export default function GamesIntro() {
   const today = useToday();
   const [status, setStatus] = useStoredJSON<string>(today === null ? null : `mm:intro:${today}`, "");
   const [manual, setManual] = useState<boolean | null>(null);
+  // Only auto-open when the visitor just came from Home or Past year analysis via the nav.
+  const [fromNav] = useState(() => {
+    try {
+      const t = Number(sessionStorage.getItem("mm:intro-from"));
+      return t > 0 && Date.now() - t < 5000;
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     const openIt = () => setManual(true);
@@ -57,11 +66,9 @@ export default function GamesIntro() {
 
   if (today === null) return null;
 
-  const open = manual ?? status === "";
-  const close = () => {
-    setManual(false);
-    if (status === "") setStatus("skipped");
-  };
+  // Auto-opens when arriving from Home or Past year analysis, until today's puzzle is solved.
+  const open = manual ?? (fromNav && status !== "done");
+  const close = () => setManual(false);
 
   return (
     <>
