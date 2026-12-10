@@ -155,7 +155,7 @@ function Hunt({
       )}
 
       {rows.length === 0 && !over && (
-        <p className="g-muted">
+        <p className="g-muted g-hot-hint">
           Try a well-known {cfg.noun} to start. Its chips will show which families the mystery {cfg.noun} belongs to.
         </p>
       )}

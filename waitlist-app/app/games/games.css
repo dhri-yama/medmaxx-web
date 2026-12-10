@@ -86,6 +86,10 @@
   line-height: 1.5;
 }
 
+.g-hot-hint {
+  margin-top: 1rem;
+}
+
 /* Round card */
 .g-card {
   margin-top: 1.4rem;
