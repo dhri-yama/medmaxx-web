@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 20 460 450">
+<g transform="translate(256 256) translate(-232 -280)"><circle cx="232" cy="280" r="182" fill="#F4F8FB"/><circle cx="232" cy="280" r="148" fill="#19B3A6"/>
+<circle cx="232" cy="280" r="114" fill="#F4F8FB"/><circle cx="232" cy="280" r="80" fill="#19B3A6"/>
+<circle cx="232" cy="280" r="46" fill="#F4F8FB"/><circle cx="232" cy="280" r="20" fill="#FF6B57"/></g>
+<g transform="translate(256 256) rotate(-45)" stroke-linejoin="round">
+<path fill="#fff" stroke="#0B2545" stroke-width="3" d="M0,0L24,-5L70,-5L70,5L24,5z"/>
+<path fill="#CBD5E1" stroke="#0B2545" stroke-width="5" d="M71,-13h12a5,5 0 0 1 5,5v16a5,5 0 0 1 -5,5h-12a5,5 0 0 1 -5,-5v-16a5,5 0 0 1 5,-5z"/>
+<path fill="#fff" stroke="#0B2545" stroke-width="6" d="M95,-24h138a9,9 0 0 1 9,9v30a9,9 0 0 1 -9,9h-138a9,9 0 0 1 -9,-9v-30a9,9 0 0 1 9,-9z"/>
+<path fill="#19B3A6" d="M105,-15h82a5,5 0 0 1 5,5v20a5,5 0 0 1 -5,5h-82a5,5 0 0 1 -5,-5v-20a5,5 0 0 1 5,-5z"/>
+<path fill="none" stroke="#0B2545" stroke-width="3" stroke-linecap="round" d="M208,-15V-5M221,-15V-5M234,-15V-5"/>
+<path fill="#fff" stroke="#0B2545" stroke-width="5" d="M243,-38h0a5,5 0 0 1 5,5v66a5,5 0 0 1 -5,5h0a5,5 0 0 1 -5,-5v-66a5,5 0 0 1 5,-5z"/>
+<path fill="#CBD5E1" stroke="#0B2545" stroke-width="4" d="M246,-6h48v12h-48z"/>
+<path fill="#fff" stroke="#0B2545" stroke-width="5" d="M298,-27h0a6,6 0 0 1 6,6v42a6,6 0 0 1 -6,6h0a6,6 0 0 1 -6,-6v-42a6,6 0 0 1 6,-6z"/></g></svg>
