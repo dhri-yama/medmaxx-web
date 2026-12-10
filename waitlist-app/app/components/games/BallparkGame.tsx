@@ -10,6 +10,7 @@ import {
   useStoredJSON,
   useToday,
 } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 import { GameShell, ShareButton } from "./shared";
 
 const PER_DAY = 3;
@@ -94,6 +95,8 @@ function Round({
     const next = { g: [...saved.g, n] };
     setSaved(next);
     setText("");
+    const pts = pointsFor(n, qs[saved.g.length].answer);
+    cheer(next.g.length >= PER_DAY && pts >= 50 ? "win" : pts >= 50 ? "good" : "bad");
     if (next.g.length >= PER_DAY) onDone();
   };
 

@@ -1,5 +1,6 @@
 import { Bricolage_Grotesque } from "next/font/google";
 import "./games.css";
+import BlobCrew from "../components/games/BlobCrew";
 
 // Chunky, slightly quirky display face for the games hub headings.
 const display = Bricolage_Grotesque({
@@ -10,5 +11,10 @@ const display = Bricolage_Grotesque({
 });
 
 export default function GamesLayout({ children }: { children: React.ReactNode }) {
-  return <div className={display.variable}>{children}</div>;
+  return (
+    <div className={display.variable}>
+      {children}
+      <BlobCrew />
+    </div>
+  );
 }

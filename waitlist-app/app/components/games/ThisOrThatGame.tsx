@@ -10,6 +10,7 @@ import {
   useStoredJSON,
   useToday,
 } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 import { GameShell, ShareButton } from "./shared";
 
 const PER_DAY = 5;
@@ -90,6 +91,8 @@ function Rounds({
   const choose = (pick: string) => {
     const next = { r: [...saved.r, { pick, hint: saved.hint }], hint: false };
     setSaved(next);
+    const ok = score(pair, { pick, hint: saved.hint }) > 0;
+    cheer(next.r.length >= PER_DAY && ok ? "win" : ok ? "good" : "bad");
     if (next.r.length >= PER_DAY) onDone();
   };
 

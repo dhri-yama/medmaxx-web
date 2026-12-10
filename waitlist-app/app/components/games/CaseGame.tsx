@@ -10,6 +10,7 @@ import {
   useStoredJSON,
   useToday,
 } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 import { GameShell, Picker, ShareButton } from "./shared";
 
 const MAX_GUESSES = 6;
@@ -91,11 +92,14 @@ function CaseRound({
   const guess = (g: string) => {
     if (diagnosed) return;
     setRound({ ...round, g: [...round.g, g] });
+    if (isRight(c, g)) cheer("win");
+    else cheer(round.g.length + 1 >= MAX_GUESSES ? "lose" : "bad");
   };
 
   const answerFollowup = (choice: number) => {
     const next = { ...round, f: [...round.f, choice] };
     setRound(next);
+    cheer(choice === c.followups[round.f.length].answer ? "good" : "bad");
     if (next.f.length >= c.followups.length) onDone();
   };
 

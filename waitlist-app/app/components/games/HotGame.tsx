@@ -18,6 +18,7 @@ import {
   useStoredJSON,
   useToday,
 } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 import { GameShell, Picker, ShareButton } from "./shared";
 
 const MAX_GUESSES = 8;
@@ -123,6 +124,7 @@ function Hunt({
     if (over) return;
     const next = { g: [...saved.g, name] };
     setSaved(next);
+    cheer(name === target.name ? "win" : next.g.length >= MAX_GUESSES ? "lose" : "bad");
     if (name === target.name || next.g.length >= MAX_GUESSES) onDone();
   };
 

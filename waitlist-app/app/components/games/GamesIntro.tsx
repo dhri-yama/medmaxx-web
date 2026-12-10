@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CLUES, CROSSWORDS, type Crossword } from "../../../data/games/crossword";
 import { mod, puzzleNumber, useStoredJSON, useToday } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 
 const N = 5;
 type Dir = "A" | "D";
@@ -147,7 +148,10 @@ function CrosswordModal({
       const cc = i % N;
       return !exists(rr, cc) || next[i] === solutionAt(puzzle, rr, cc);
     }).every(Boolean);
-    if (done) onSolved();
+    if (done) {
+      cheer("win");
+      onSolved();
+    }
   };
 
   const select = (r: number, c: number) => {
@@ -315,7 +319,10 @@ function CrosswordModal({
           </div>
         ) : (
           <div className="x-foot">
-            <button type="button" className="g-btn" onClick={() => setShowWrong(true)}>
+            <button type="button" className="g-btn" onClick={() => {
+                setShowWrong(true);
+                if (Array.from({ length: N * N }, (_, i) => wrongAt(Math.floor(i / N), i % N)).some(Boolean)) cheer("bad");
+              }}>
               Check
             </button>
             <button type="button" className="x-skip" onClick={onClose}>

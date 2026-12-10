@@ -11,6 +11,7 @@ import {
   useStoredJSON,
   useToday,
 } from "../../../lib/games/store";
+import { cheer } from "../../../lib/games/cheer";
 import { GameShell, ShareButton } from "./shared";
 
 const MAX_MISTAKES = 4;
@@ -133,6 +134,7 @@ function Board({
     setPicked([]);
     const solved = next.guesses.filter((g) => groupOf(puzzle, g) >= 0).length;
     const wrong = next.guesses.length - solved;
+    cheer(solved === 4 ? "win" : wrong >= MAX_MISTAKES ? "lose" : hit ? "good" : "bad");
     if (solved === 4 || wrong >= MAX_MISTAKES) onDone();
   };
 
