@@ -35,9 +35,6 @@ export default function NavBar() {
             </li>
           ))}
         </ul>
-        <Link href="/" className="nav-cta">
-          Join waitlist
-        </Link>
       </nav>
     </header>
   );
