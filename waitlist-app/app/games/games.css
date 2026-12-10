@@ -1677,8 +1677,13 @@ a.h-tile:focus-visible {
 .g-crew {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 0;
   pointer-events: none;
+}
+/* Page content sits above the roaming blobs, so they never cover text while you play. */
+.g-page {
+  position: relative;
+  z-index: 1;
 }
 .g-confetti {
   position: fixed;
