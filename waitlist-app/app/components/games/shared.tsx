@@ -3,6 +3,16 @@
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { copyText, useStreaks, useToday } from "../../../lib/games/store";
+import { DOODLES } from "./Doodles";
+
+// Per-game look: header tile colour, character body, and the accent used by buttons and highlights.
+const THEMES: Record<string, { art: keyof typeof DOODLES; head: string; body: string; accent: string; dark?: boolean }> = {
+  case: { art: "case", head: "#b9a8f5", body: "#d4e04a", accent: "#d4e04a" },
+  connections: { art: "connections", head: "#17141f", body: "#f3c969", accent: "#f3c969", dark: true },
+  ballpark: { art: "ballpark", head: "#d4e04a", body: "#8fc4ff", accent: "#8fc4ff" },
+  thisorthat: { art: "this-or-that", head: "#2b1a2c", body: "#ff9d8a", accent: "#ff9d8a", dark: true },
+  "hot-drug": { art: "hot", head: "#b9a8f5", body: "#ff9d8a", accent: "#b9a8f5" },
+};
 
 export function GameShell({
   title,
@@ -21,13 +31,20 @@ export function GameShell({
 }) {
   const today = useToday();
   const { streak, best } = useStreaks(streakKeys, today);
+  const t = THEMES[streakKeys[0]] ?? THEMES.case;
+  const Art = DOODLES[t.art];
   return (
-    <main className="g-page">
+    <main
+      className="g-page g-game"
+      style={{ ["--t-head" as string]: t.head, ["--t-accent" as string]: t.accent }}
+      data-dark={t.dark ? "" : undefined}
+    >
       <Link href="/games" className="g-back">
         ← All games
       </Link>
-      <header className="g-head">
-        <span className="badge">{kicker}</span>
+      <header className="g-head g-gamehead">
+        <Art className="g-gamehead-art" body={t.body} />
+        <span className="g-gamehead-kicker">{kicker}</span>
         <h1>{title}</h1>
         <p>{blurb}</p>
         <div className="g-streak" aria-label="Your streak">

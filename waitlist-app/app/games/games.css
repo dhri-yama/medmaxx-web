@@ -1342,3 +1342,314 @@ a.h-tile:focus-visible {
     transform: none;
   }
 }
+
+/* Game pages: same playful look as the hub */
+.g-game {
+  --display: var(--g-display), system-ui, sans-serif;
+  --accent: var(--t-accent);
+  --accent-ink: #1d1209;
+  --g-surface: #17141f;
+  --g-line2: #2e2a3d;
+  max-width: 42rem;
+  padding-top: 5.8rem;
+}
+.g-game .g-back {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: #17141f;
+  color: var(--ink);
+  font-weight: 600;
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.g-game .g-back:hover {
+  transform: translateX(-3px);
+}
+
+/* Header tile */
+.g-gamehead {
+  position: relative;
+  margin-top: 1rem;
+  padding: 1.5rem 1.5rem 1.3rem;
+  border-radius: 1.6rem;
+  background: var(--t-head);
+  color: var(--ink);
+  overflow: hidden;
+}
+.g-game:not([data-dark]) .g-gamehead {
+  color: #1d1209;
+}
+.g-gamehead-kicker {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #1d1209;
+  color: #d4e04a;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.g-game[data-dark] .g-gamehead-kicker {
+  background: #d4e04a;
+  color: #1d1209;
+}
+.g-gamehead h1 {
+  max-width: 12ch;
+  margin-top: 1rem;
+  font-family: var(--display);
+  font-size: clamp(2.3rem, 8vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+.g-gamehead p {
+  max-width: 21rem;
+  color: inherit;
+  opacity: 0.78;
+}
+.g-gamehead-art {
+  position: absolute;
+  top: 1rem;
+  right: 0.6rem;
+  width: clamp(6.2rem, 24vw, 9.5rem);
+  transform: rotate(7deg);
+  animation: g-bob 3.6s ease-in-out infinite;
+}
+@keyframes g-bob {
+  50% {
+    transform: rotate(3deg) translateY(-5px);
+  }
+}
+.g-game .g-streak {
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.g-game .g-streak span {
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  background: #1d1209;
+  color: var(--ink);
+}
+.g-game[data-dark] .g-streak span {
+  background: rgba(255, 255, 255, 0.1);
+}
+.g-game .g-streak b {
+  color: #d4e04a;
+}
+
+.g-game .g-how {
+  margin-top: 0.9rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 1.1rem;
+  background: #17141f;
+}
+.g-game .g-how summary {
+  font-weight: 700;
+}
+
+/* Cards and controls */
+.g-game .g-card {
+  border: 0;
+  border-radius: 1.6rem;
+  background: var(--g-surface);
+}
+.g-game .g-meta,
+.g-game .g-followup h2,
+.g-game .g-facts h2,
+.g-game .g-score,
+.g-game .g-meta-label {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.g-game .g-followup,
+.g-game .g-facts {
+  border-top-color: var(--g-line2);
+}
+.g-game .g-q,
+.g-game .g-result strong,
+.g-game .g-tt-label,
+.g-game .g-tile {
+  font-family: var(--display);
+}
+.g-game .g-q {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.g-game .g-btn {
+  padding: 0.75rem 1.3rem;
+  border: 2px solid var(--g-line2);
+  font-weight: 700;
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.15s, border-color 0.15s;
+}
+.g-game .g-btn:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-0.8deg);
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.04);
+}
+.g-game .g-btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #1d1209;
+}
+.g-game .g-btn-primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.g-game .g-option,
+.g-game .g-tt-choice,
+.g-game .g-review li,
+.g-game .g-clues li.is-shown {
+  border: 2px solid var(--g-line2);
+  border-radius: 1.1rem;
+  background: #1d1929;
+}
+.g-game .g-option:hover,
+.g-game .g-tt-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, #1d1929);
+}
+.g-game .g-option,
+.g-game .g-tt-choice {
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.15s, background 0.15s;
+}
+.g-game .g-clues li.is-hidden {
+  border-radius: 1.1rem;
+  border-color: var(--g-line2);
+}
+.g-game .g-guess {
+  border: 2px solid var(--g-line2);
+  border-radius: 0.9rem;
+}
+.g-game .g-picker input,
+.g-game .g-bp-input input,
+.g-game .g-share-text {
+  border: 2px solid var(--g-line2);
+  border-radius: 1.1rem;
+  background: #100e17;
+}
+.g-game .g-picker input:focus,
+.g-game .g-bp-input input:focus {
+  border-color: var(--accent);
+}
+.g-game .g-picker-list {
+  border: 2px solid var(--g-line2);
+  border-radius: 1.1rem;
+  background: #1d1929;
+}
+.g-game .g-result {
+  border-radius: 1.1rem;
+}
+.g-game .g-tile {
+  border: 2px solid var(--g-line2);
+  border-radius: 1rem;
+  background: #1d1929;
+  font-weight: 700;
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.15s, background 0.15s;
+}
+.g-game .g-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.g-game .g-tile.is-picked,
+.g-game .g-tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1d1209;
+}
+.g-game .g-bar {
+  border-radius: 999px;
+}
+.g-game .g-chip {
+  border-radius: 999px;
+  font-weight: 600;
+}
+.g-game button:focus-visible,
+.g-game input:focus-visible,
+.g-game summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .g-gamehead {
+    padding: 1.2rem 1.1rem;
+  }
+  .g-gamehead-art {
+    top: 0.7rem;
+    right: 0.2rem;
+    width: 5.6rem;
+  }
+  .g-gamehead h1 {
+    max-width: 8ch;
+  }
+  .g-game .g-card {
+    padding: 1.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-gamehead-art {
+    animation: none;
+  }
+  .g-game .g-btn:hover:not(:disabled),
+  .g-game .g-option:hover,
+  .g-game .g-tt-choice:hover,
+  .g-game .g-tile:hover {
+    transform: none;
+  }
+}
+
+.g-gamehead h1 {
+  max-width: none;
+  padding-right: clamp(5rem, 24vw, 9.5rem);
+  font-size: clamp(1.9rem, 7vw, 3.2rem);
+  overflow-wrap: anywhere;
+}
+.g-gamehead p {
+  padding-right: clamp(0rem, 10vw, 4rem);
+}
+@media (max-width: 520px) {
+  .g-gamehead h1 {
+    max-width: none;
+    padding-right: 4.6rem;
+    font-size: 1.85rem;
+  }
+  .g-gamehead-art {
+    width: 4.8rem;
+  }
+}
+@media (max-width: 520px) {
+  .g-gamehead h1 {
+    margin-top: 2.2rem;
+    padding-right: 0;
+    font-size: 2rem;
+    overflow-wrap: normal;
+  }
+  .g-gamehead p {
+    padding-right: 0;
+  }
+}
+
+.g-game .g-tabs {
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: #17141f;
+}
+.g-game .g-tabs button {
+  font-weight: 700;
+  border-radius: 999px;
+}
+.g-game .g-tabs button.is-on {
+  background: var(--accent);
+  color: #1d1209;
+}
