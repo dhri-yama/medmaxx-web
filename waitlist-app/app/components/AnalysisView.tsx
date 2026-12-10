@@ -11,7 +11,7 @@ import {
   type Row,
 } from "../../lib/analysis";
 
-type Mode = "subjects" | "topics" | "mylist" | "repeats";
+type Mode = "subjects" | "topics" | "mylist";
 type SortBy = "name" | "avg" | "asked" | "delta" | `p:${string}`;
 type Asked = "any" | "half" | "all";
 type Kind = "subjects" | "topics";
@@ -49,7 +49,7 @@ function paperHead(p: string): [string, string] {
 function heat(v: number, max: number): string {
   if (v <= 0) return "transparent";
   const a = 0.1 + 0.6 * Math.sqrt(v / max);
-  return `rgb(63 193 171 / ${a.toFixed(2)})`;
+  return `rgb(185 168 245 / ${a.toFixed(2)})`;
 }
 
 function toStat(row: Row, selected: string[], id: string, name: string, kind: Stat["kind"]): Stat {
@@ -368,22 +368,6 @@ export default function AnalysisView() {
     .filter((s) => pins.includes(s.id) && (s.kind === "subject" || !pins.includes(s.subject)))
     .reduce((n, s) => n + s.avg, 0);
 
-  const repeats = analysis.repeats
-    .filter((r) => r.first.startsWith(exam) || r.again.startsWith(exam))
-    .filter((r) => subjectFilter === "all" || r.subjectId === subjectFilter)
-    .filter(
-      (r) =>
-        !q ||
-        r.stem.toLowerCase().includes(q) ||
-        r.answer.toLowerCase().includes(q) ||
-        subjectName(r.subjectId).toLowerCase().includes(q),
-    )
-    .map((r) => {
-      const [from, to] = paperKey(r.again) < paperKey(r.first) ? [r.again, r.first] : [r.first, r.again];
-      return { ...r, from, to };
-    })
-    .sort((a, b) => paperKey(b.to) - paperKey(a.to));
-
   const top3 = [...subjectStats].sort((a, b) => b.avg - a.avg).slice(0, 3);
   const top3Share = Math.round(top3.reduce((n, s) => n + s.avg, 0));
   const maxCell = (rows: Stat[]) => Math.max(1, ...rows.flatMap((r) => selected.map((p) => r.row.perPaper[p] ?? 0)));
@@ -546,7 +530,6 @@ export default function AnalysisView() {
     ["subjects", "Subjects"],
     ["topics", "All topics"],
     ["mylist", `My list${pins.length ? ` (${pins.length})` : ""}`],
-    ["repeats", "Repeated questions"],
   ] as const;
 
   return (
@@ -559,105 +542,8 @@ export default function AnalysisView() {
         </p>
       </header>
 
-      <div className="toolbar">
-        <div className="seg" role="tablist" aria-label="Exam">
-          {EXAMS.map((e) => (
-            <button key={e.key} role="tab" aria-selected={exam === e.key} onClick={() => changeExam(e.key)}>
-              {e.label}
-            </button>
-          ))}
-        </div>
-
-        <label className="field search">
-          <span className="sr">Search</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="9" cy="9" r="5.5" />
-            <path d="M13.5 13.5 17 17" />
-          </svg>
-          <input
-            type="search"
-            placeholder={mode === "repeats" ? "Search questions" : "Search subjects or topics"}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-
-        <label className="field select">
-          <span className="lbl">Subject</span>
-          <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
-            <option value="all">All subjects</option>
-            {subjectOptions.map((id) => (
-              <option key={id} value={id}>
-                {subjectName(id)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {mode !== "repeats" && (
-          <label className="field select">
-            <span className="lbl">Asked in</span>
-            <select value={asked} onChange={(e) => setAsked(e.target.value as Asked)}>
-              <option value="any">Any paper</option>
-              <option value="half">At least half</option>
-              <option value="all">Every paper</option>
-            </select>
-          </label>
-        )}
-      </div>
-
-      {mode !== "repeats" && (
-        <div className="papers" role="group" aria-label="Papers included">
-          <span className="lbl">Papers</span>
-          <div className="chips">
-            {papers.map((p) => (
-              <button key={p} className="chip" aria-pressed={!off.includes(p)} onClick={() => toggle(off, setOff, p)}>
-                {p}
-              </button>
-            ))}
-          </div>
-          <div className="quick">
-            <button className="link" onClick={() => setOff([])}>
-              All
-            </button>
-            <button className="link" onClick={() => setOff(papers.slice(0, Math.max(0, papers.length - 3)))}>
-              Last 3
-            </button>
-          </div>
-        </div>
-      )}
-
-      {selected.length > 0 && mode !== "repeats" && (
-        <div className="panels">
-          <Coverage
-            kind={covKind}
-            setKind={setCovKind}
-            list={covKind === "subjects" ? subjectStats : topicStats}
-            n={covN[covKind]}
-            setN={(n) => setCovN((c) => ({ ...c, [covKind]: n }))}
-            examLabel={examLabel}
-            applied={topN !== null && topN.kind === covKind && topN.n === covN[covKind]}
-            onApply={applyCoverage}
-          />
-          <Inspector
-            stat={inspected}
-            papers={papers}
-            off={off}
-            examLabel={examLabel}
-            pinned={pins.includes(inspected.id)}
-            onPin={() => togglePin(inspected.id)}
-            hovering={hoverId !== null}
-          />
-        </div>
-      )}
-
       <div className="summary" aria-live="polite">
-        {mode === "repeats" ? (
-          <p>
-            <strong>{repeats.length}</strong> question{repeats.length === 1 ? "" : "s"} asked once, then again in a
-            later {examLabel} paper.
-          </p>
-        ) : selected.length === 0 ? (
+        {selected.length === 0 ? (
           <p>Select at least one paper to see the numbers.</p>
         ) : (
           <p>
@@ -681,6 +567,94 @@ export default function AnalysisView() {
           </p>
         )}
       </div>
+
+      <div className="toolbar">
+        <div className="seg" role="tablist" aria-label="Exam">
+          {EXAMS.map((e) => (
+            <button key={e.key} role="tab" aria-selected={exam === e.key} onClick={() => changeExam(e.key)}>
+              {e.label}
+            </button>
+          ))}
+        </div>
+
+        <label className="field search">
+          <span className="sr">Search</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.5 13.5 17 17" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search subjects or topics"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+
+        <label className="field select">
+          <span className="lbl">Subject</span>
+          <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
+            <option value="all">All subjects</option>
+            {subjectOptions.map((id) => (
+              <option key={id} value={id}>
+                {subjectName(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field select">
+          <span className="lbl">Asked in</span>
+          <select value={asked} onChange={(e) => setAsked(e.target.value as Asked)}>
+            <option value="any">Any paper</option>
+            <option value="half">At least half</option>
+            <option value="all">Every paper</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="papers" role="group" aria-label="Papers included">
+          <span className="lbl">Papers</span>
+          <div className="chips">
+            {papers.map((p) => (
+              <button key={p} className="chip" aria-pressed={!off.includes(p)} onClick={() => toggle(off, setOff, p)}>
+                {p}
+              </button>
+            ))}
+          </div>
+          <div className="quick">
+            <button className="link" onClick={() => setOff([])}>
+              All
+            </button>
+            <button className="link" onClick={() => setOff(papers.slice(0, Math.max(0, papers.length - 3)))}>
+              Last 3
+            </button>
+          </div>
+      </div>
+
+      {selected.length > 0 && (
+        <div className="panels">
+          <Coverage
+            kind={covKind}
+            setKind={setCovKind}
+            list={covKind === "subjects" ? subjectStats : topicStats}
+            n={covN[covKind]}
+            setN={(n) => setCovN((c) => ({ ...c, [covKind]: n }))}
+            examLabel={examLabel}
+            applied={topN !== null && topN.kind === covKind && topN.n === covN[covKind]}
+            onApply={applyCoverage}
+          />
+          <Inspector
+            stat={inspected}
+            papers={papers}
+            off={off}
+            examLabel={examLabel}
+            pinned={pins.includes(inspected.id)}
+            onPin={() => togglePin(inspected.id)}
+            hovering={hoverId !== null}
+          />
+        </div>
+      )}
 
       <div className="tabs" role="tablist" aria-label="View">
         {tabs.map(([k, label]) => (
@@ -824,21 +798,6 @@ export default function AnalysisView() {
             </>
           )}
         </div>
-      )}
-
-      {mode === "repeats" && (
-        <ul className="repeats">
-          {repeats.length === 0 && <li className="empty">{empty}</li>}
-          {repeats.map((r, i) => (
-            <li key={i}>
-              <p className="rep-stem">{r.stem}</p>
-              <p className="rep-ans">{r.answer}</p>
-              <p className="rep-meta">
-                {subjectName(r.subjectId)} · {paperLabel(r.from)} then {paperLabel(r.to)}
-              </p>
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

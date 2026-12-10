@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import NavBar from "./components/NavBar";
+
+// One display face across the site (nav, analysis, games).
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--g-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "MedMaxx waitlist",
@@ -12,7 +21,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={display.variable}>
       <body>
         <NavBar />
         {children}

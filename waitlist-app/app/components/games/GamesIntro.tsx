@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CLUES, CROSSWORDS, type Crossword } from "../../../data/games/crossword";
 import { mod, puzzleNumber, useStoredJSON, useToday } from "../../../lib/games/store";
 import { cheer } from "../../../lib/games/cheer";
+import { GridChar } from "./Doodles";
 
 const N = 5;
 type Dir = "A" | "D";
@@ -235,7 +236,11 @@ function CrosswordModal({
     >
       <div className="x-modal">
         <div className="x-top">
-          <span className="g-meta-label">Mini crossword · #{number}</span>
+          <GridChar className="x-char" body="#d4e04a" />
+          <div className="x-title">
+            <h2>Daily mini crossword</h2>
+            <span>Puzzle #{number} · five words</span>
+          </div>
           <button type="button" className="x-close" onClick={onClose} aria-label="Close crossword">
             ✕
           </button>
