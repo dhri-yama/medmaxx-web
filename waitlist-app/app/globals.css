@@ -1484,3 +1484,35 @@ a {
 .analysis .note {
   color: #8d889c;
 }
+
+/* Row names: breathing room for the caret, and a name cell that matches the panel instead of a black block. */
+.analysis .name {
+  background: #100e17;
+  padding-left: 0.5rem;
+  border-radius: 0.7rem 0 0 0.7rem;
+}
+.analysis .subj:hover .name,
+.analysis .topic:hover .name {
+  background: #1a1726;
+}
+.analysis .row-btn {
+  gap: 0.65rem;
+  padding: 0.7rem 0.4rem 0.7rem 0.3rem;
+}
+.analysis .row-btn .caret {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.analysis .topic .name {
+  padding-left: 2rem;
+}
+.analysis .topic.flat .name {
+  padding-left: 0.9rem;
+}
+.analysis .is-focus .name {
+  box-shadow: none;
+  background: #221d33;
+}
+.analysis .heat thead th.th-name {
+  padding-left: 0.9rem;
+}

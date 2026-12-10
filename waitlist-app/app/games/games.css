@@ -1676,11 +1676,8 @@ a.h-tile:focus-visible {
 /* Roaming blob crew and confetti */
 .g-crew {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 40;
-  height: 7.5rem;
   pointer-events: none;
 }
 .g-confetti {
