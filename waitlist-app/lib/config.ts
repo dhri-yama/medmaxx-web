@@ -1,5 +1,5 @@
 // Launch date shown in the countdown (IST).
-export const LAUNCH_AT = new Date("2026-12-15T10:00:00+05:30");
+export const LAUNCH_AT = new Date("2027-01-05T10:00:00+05:30");
 
 // Supabase publishable key: public by design, and RLS allows insert only on `waitlist`.
 // Env vars override these when set at build time.
