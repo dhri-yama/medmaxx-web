@@ -1,0 +1,135 @@
+/* 3D viewer: canvas wrapper and the label overlay. Classes are prefixed axs-. */
+
+.axs-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  font-family: var(--g-display), system-ui, sans-serif;
+}
+
+.axs-root:focus-visible {
+  outline: 2px solid #b9a8f5;
+  outline-offset: -2px;
+}
+
+.axs-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.axs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- labels ---------- */
+
+.axs-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.axs-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+.axs-label-dot {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2efe9;
+  box-shadow: 0 0 0 2px rgba(10, 10, 12, 0.7);
+}
+
+.axs-label-line {
+  position: absolute;
+  left: -0.5px;
+  bottom: 3px;
+  width: 1px;
+  height: 15px; /* dot to pill: 18px leader in Labels.tsx */
+  background: rgba(242, 239, 233, 0.55);
+}
+
+.axs-label-pill,
+.axs-hover {
+  font-size: 13px;
+  line-height: 1.25;
+  color: #f2efe9;
+  background: rgba(10, 10, 12, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.axs-label-pill {
+  position: absolute;
+  left: 0;
+  bottom: 18px;
+  transform: translateX(-50%);
+}
+
+.axs-label--pinned {
+  z-index: 2;
+}
+
+.axs-label--pinned .axs-label-pill {
+  font-size: 14px;
+  padding: 5px 12px;
+  border-color: #b9a8f5;
+  font-weight: 500;
+}
+
+.axs-label--pinned .axs-label-dot {
+  background: #b9a8f5;
+}
+
+.axs-label--pinned .axs-label-line {
+  background: rgba(185, 168, 245, 0.8);
+}
+
+.axs-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  opacity: 0;
+  font-size: 12px;
+  padding: 3px 9px;
+  transition: opacity 120ms ease;
+  will-change: transform, opacity;
+}
+
+.axs-hover:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axs-label,
+  .axs-hover {
+    transition: none;
+  }
+}

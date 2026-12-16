@@ -1,34 +1,11 @@
 // Skull bones shown in the Anatomy tab.
 // DRAFT content: every entry needs a doctor's review before launch.
 //
-// `parts` are the BodyParts3D concept IDs (FMA) whose meshes make up the bone,
-// in the order they were packed into public/models/skull.bin by scripts/build-skull.py.
+// Parts are packed into public/models/skull.bin by scripts/build-dots.mjs.
 
-export type Region = "cranium" | "face";
+import type { Structure } from "./types";
 
-export type Bone = {
-  id: string;
-  name: string;
-  region: Region;
-  /** Paired bones have a left and a right piece. */
-  paired: boolean;
-  /** FMA IDs: one for unpaired bones, [right, left] for paired ones. */
-  parts: string[];
-  /** One line: what it is and where it sits. */
-  summary: string;
-  /** Where you can feel it on yourself, if you can. */
-  feel?: string;
-  /** Bones it meets, and the suture or joint where they meet. */
-  joins: string;
-  /** Openings and landmarks with what passes through or sits there. */
-  landmarks: { name: string; detail: string }[];
-  /** High-yield clinical points. */
-  clinical: string[];
-  /** Best angle for a bone that sits deep inside; others turn to face the viewer. */
-  view?: View;
-};
-
-export type View = "front" | "side" | "back" | "base";
+export type Bone = Structure;
 
 export const SKULL_FACTS = {
   total: 22,
@@ -40,7 +17,8 @@ export const BONES: Bone[] = [
   {
     id: "frontal",
     name: "Frontal bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: false,
     parts: ["FMA52734"],
     summary: "Forms the forehead, the roof of each orbit and most of the floor of the anterior cranial fossa.",
@@ -59,7 +37,8 @@ export const BONES: Bone[] = [
   {
     id: "parietal",
     name: "Parietal bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: true,
     parts: ["FMA52788", "FMA52789"],
     summary: "A pair of curved plates forming the roof and upper sides of the cranial vault.",
@@ -77,7 +56,8 @@ export const BONES: Bone[] = [
   {
     id: "occipital",
     name: "Occipital bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: false,
     parts: ["FMA52735"],
     summary: "Forms the back of the skull and much of its base, around the opening where the brain meets the spinal cord.",
@@ -97,7 +77,8 @@ export const BONES: Bone[] = [
   {
     id: "temporal",
     name: "Temporal bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: true,
     parts: ["FMA52738", "FMA52739"],
     summary: "Forms the lower side and part of the base of the skull, and houses the middle and inner ear.",
@@ -120,7 +101,8 @@ export const BONES: Bone[] = [
     id: "sphenoid",
     view: "side",
     name: "Sphenoid bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: false,
     parts: ["FMA52736"],
     summary: "A butterfly-shaped bone in the middle of the cranial base. It meets every other cranial bone.",
@@ -143,7 +125,8 @@ export const BONES: Bone[] = [
     id: "ethmoid",
     view: "front",
     name: "Ethmoid bone",
-    region: "cranium",
+    system: "bone",
+    group: "Cranium",
     paired: false,
     parts: ["FMA52740"],
     summary: "A light, spongy bone between the orbits that forms the roof of the nose and part of the nasal septum.",
@@ -163,7 +146,8 @@ export const BONES: Bone[] = [
   {
     id: "nasal",
     name: "Nasal bone",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA53647", "FMA53648"],
     summary: "Two small oblong bones that form the bridge of the nose.",
@@ -175,7 +159,8 @@ export const BONES: Bone[] = [
   {
     id: "lacrimal",
     name: "Lacrimal bone",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA53645", "FMA53646"],
     summary: "The smallest and most fragile bone of the face, in the front of the medial wall of each orbit.",
@@ -189,7 +174,8 @@ export const BONES: Bone[] = [
   {
     id: "zygomatic",
     name: "Zygomatic bone",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA52892", "FMA52893"],
     summary: "The cheekbone. It forms the prominence of the cheek and part of the side wall and floor of the orbit.",
@@ -206,7 +192,8 @@ export const BONES: Bone[] = [
   {
     id: "maxilla",
     name: "Maxilla",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA53649", "FMA53650"],
     summary: "The upper jaw. It holds the upper teeth and forms most of the hard palate, the floor of the orbit and the side wall of the nose.",
@@ -228,7 +215,8 @@ export const BONES: Bone[] = [
     id: "palatine",
     view: "base",
     name: "Palatine bone",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA53655", "FMA53656"],
     summary: "An L-shaped bone at the back of the nasal cavity that forms the back third of the hard palate.",
@@ -245,7 +233,8 @@ export const BONES: Bone[] = [
     id: "concha",
     view: "front",
     name: "Inferior nasal concha",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: true,
     parts: ["FMA54737", "FMA54738"],
     summary: "A curled shelf of bone on the side wall of each nasal cavity. Unlike the superior and middle conchae, it is a separate bone.",
@@ -257,7 +246,8 @@ export const BONES: Bone[] = [
     id: "vomer",
     view: "base",
     name: "Vomer",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: false,
     parts: ["FMA9710"],
     summary: "A thin, flat bone that forms the back and lower part of the nasal septum.",
@@ -268,7 +258,8 @@ export const BONES: Bone[] = [
   {
     id: "mandible",
     name: "Mandible",
-    region: "face",
+    system: "bone",
+    group: "Face",
     paired: false,
     parts: ["FMA52748"],
     summary: "The lower jaw: the largest and strongest bone of the face, and the only skull bone that moves.",

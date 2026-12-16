@@ -1,117 +1,293 @@
 {
  "source": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
- "count": 59395,
- "halfExtentMm": 107.2,
+ "halfExtentMm": 107.3,
+ "bytes": 1144052,
  "parts": [
   {
    "fma": "FMA52734",
-   "start": 0,
-   "count": 8765
+   "vertices": 7257,
+   "positions": 0,
+   "indices": 43544,
+   "indexCount": 43530,
+   "wide": false,
+   "centre": [
+    0.007,
+    0.333,
+    0.472
+   ]
   },
   {
    "fma": "FMA52788",
-   "start": 8765,
-   "count": 8082
+   "vertices": 6503,
+   "positions": 130604,
+   "indices": 169624,
+   "indexCount": 39006,
+   "wide": false,
+   "centre": [
+    -0.253,
+    0.58,
+    -0.324
+   ]
   },
   {
    "fma": "FMA52789",
-   "start": 16847,
-   "count": 8230
+   "vertices": 6607,
+   "positions": 247636,
+   "indices": 287280,
+   "indexCount": 39630,
+   "wide": false,
+   "centre": [
+    0.229,
+    0.595,
+    -0.333
+   ]
   },
   {
    "fma": "FMA52735",
-   "start": 25077,
-   "count": 7446
+   "vertices": 6225,
+   "positions": 366540,
+   "indices": 403892,
+   "indexCount": 37350,
+   "wide": false,
+   "centre": [
+    0.01,
+    -0.031,
+    -0.579
+   ]
   },
   {
    "fma": "FMA52738",
-   "start": 32523,
-   "count": 2956
+   "vertices": 2466,
+   "positions": 478592,
+   "indices": 493388,
+   "indexCount": 14784,
+   "wide": false,
+   "centre": [
+    -0.444,
+    -0.175,
+    -0.03
+   ]
   },
   {
    "fma": "FMA52739",
-   "start": 35479,
-   "count": 2941
+   "vertices": 2470,
+   "positions": 522956,
+   "indices": 537776,
+   "indexCount": 14808,
+   "wide": false,
+   "centre": [
+    0.44,
+    -0.178,
+    -0.028
+   ]
   },
   {
    "fma": "FMA52736",
-   "start": 38420,
-   "count": 3943
+   "vertices": 4065,
+   "positions": 567392,
+   "indices": 591784,
+   "indexCount": 24462,
+   "wide": false,
+   "centre": [
+    0.001,
+    -0.117,
+    0.282
+   ]
   },
   {
    "fma": "FMA52740",
-   "start": 42363,
-   "count": 1713
+   "vertices": 11180,
+   "positions": 640708,
+   "indices": 707788,
+   "indexCount": 66798,
+   "wide": false,
+   "centre": [
+    -0.001,
+    -0.153,
+    0.523
+   ]
   },
   {
    "fma": "FMA53647",
-   "start": 44076,
-   "count": 700
+   "vertices": 210,
+   "positions": 841384,
+   "indices": 842644,
+   "indexCount": 1248,
+   "wide": false,
+   "centre": [
+    -0.033,
+    -0.1,
+    0.861
+   ]
   },
   {
    "fma": "FMA53648",
-   "start": 44776,
-   "count": 700
+   "vertices": 221,
+   "positions": 845140,
+   "indices": 846468,
+   "indexCount": 1314,
+   "wide": false,
+   "centre": [
+    0.017,
+    -0.089,
+    0.853
+   ]
   },
   {
    "fma": "FMA53645",
-   "start": 45476,
-   "count": 700
+   "vertices": 353,
+   "positions": 849096,
+   "indices": 851216,
+   "indexCount": 2106,
+   "wide": false,
+   "centre": [
+    -0.102,
+    -0.135,
+    0.67
+   ]
   },
   {
    "fma": "FMA53646",
-   "start": 46176,
-   "count": 700
+   "vertices": 322,
+   "positions": 855428,
+   "indices": 857360,
+   "indexCount": 1920,
+   "wide": false,
+   "centre": [
+    0.113,
+    -0.17,
+    0.661
+   ]
   },
   {
    "fma": "FMA52892",
-   "start": 46876,
-   "count": 700
+   "vertices": 780,
+   "positions": 861200,
+   "indices": 865880,
+   "indexCount": 4668,
+   "wide": false,
+   "centre": [
+    -0.429,
+    -0.234,
+    0.538
+   ]
   },
   {
    "fma": "FMA52893",
-   "start": 47576,
-   "count": 700
+   "vertices": 719,
+   "positions": 875216,
+   "indices": 879532,
+   "indexCount": 4302,
+   "wide": false,
+   "centre": [
+    0.434,
+    -0.216,
+    0.529
+   ]
   },
   {
    "fma": "FMA53649",
-   "start": 48276,
-   "count": 2094
+   "vertices": 2656,
+   "positions": 888136,
+   "indices": 904072,
+   "indexCount": 15972,
+   "wide": false,
+   "centre": [
+    -0.175,
+    -0.413,
+    0.638
+   ]
   },
   {
    "fma": "FMA53650",
-   "start": 50370,
-   "count": 2146
+   "vertices": 2587,
+   "positions": 936016,
+   "indices": 951540,
+   "indexCount": 15594,
+   "wide": false,
+   "centre": [
+    0.169,
+    -0.418,
+    0.639
+   ]
   },
   {
    "fma": "FMA53655",
-   "start": 52516,
-   "count": 700
+   "vertices": 870,
+   "positions": 982728,
+   "indices": 987948,
+   "indexCount": 5208,
+   "wide": false,
+   "centre": [
+    -0.126,
+    -0.351,
+    0.406
+   ]
   },
   {
    "fma": "FMA53656",
-   "start": 53216,
-   "count": 700
+   "vertices": 971,
+   "positions": 998364,
+   "indices": 1004192,
+   "indexCount": 5814,
+   "wide": false,
+   "centre": [
+    0.125,
+    -0.347,
+    0.402
+   ]
   },
   {
    "fma": "FMA54737",
-   "start": 53916,
-   "count": 700
+   "vertices": 353,
+   "positions": 1015820,
+   "indices": 1017940,
+   "indexCount": 2142,
+   "wide": false,
+   "centre": [
+    -0.105,
+    -0.379,
+    0.586
+   ]
   },
   {
    "fma": "FMA54738",
-   "start": 54616,
-   "count": 700
+   "vertices": 371,
+   "positions": 1022224,
+   "indices": 1024452,
+   "indexCount": 2214,
+   "wide": false,
+   "centre": [
+    0.104,
+    -0.361,
+    0.643
+   ]
   },
   {
    "fma": "FMA9710",
-   "start": 55316,
-   "count": 700
+   "vertices": 3611,
+   "positions": 1028880,
+   "indices": 1050548,
+   "indexCount": 21654,
+   "wide": false,
+   "centre": [
+    0,
+    -0.311,
+    0.443
+   ]
   },
   {
    "fma": "FMA52748",
-   "start": 56016,
-   "count": 3379
+   "vertices": 2790,
+   "positions": 1093856,
+   "indices": 1110596,
+   "indexCount": 16728,
+   "wide": false,
+   "centre": [
+    0,
+    -0.632,
+    0.436
+   ]
   }
  ]
 }
