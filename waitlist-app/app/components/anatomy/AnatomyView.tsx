@@ -17,10 +17,12 @@ import {
   useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
+  type RefObject,
 } from "react";
 import dynamic from "next/dynamic";
 import { entryById, notesFor, REGIONS, SYSTEMS, type Region } from "../../../lib/anatomy/catalog";
-import Browse, { SYSTEM_SINGULAR } from "./Browse";
+import Browse, { SYSTEM_SINGULAR, SystemSwitches } from "./Browse";
 import Glyph, { type GlyphName } from "./Glyph";
 import Notes from "./Notes";
 import Quiz from "./Quiz";
@@ -103,23 +105,36 @@ function Ticks() {
 }
 
 function RailButton({
+  ref,
   glyph,
   label,
   pressed,
+  expanded,
   idle,
   title,
   onClick,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   glyph: GlyphName;
   label: string;
   pressed?: boolean;
+  /** For a button that opens a panel beside it (Layers). */
+  expanded?: boolean;
   /** On, but with nothing to act on yet. */
   idle?: boolean;
   title?: string;
   onClick: () => void;
 }) {
   return (
-    <button type="button" className={idle ? "ax-rail-btn ax-rail-btn--idle" : "ax-rail-btn"} aria-pressed={pressed} title={title} onClick={onClick}>
+    <button
+      ref={ref}
+      type="button"
+      className={idle ? "ax-rail-btn ax-rail-btn--idle" : "ax-rail-btn"}
+      aria-pressed={pressed}
+      aria-expanded={expanded}
+      title={title}
+      onClick={onClick}
+    >
       <Glyph name={glyph} size={26} />
       <span>{label}</span>
     </button>
@@ -235,14 +250,80 @@ function LayerStatus() {
   );
 }
 
+/** Layers, beside the rail: which systems are on, and X-ray. Not modal: the body stays live,
+ *  so switching muscles off shows the bones at once. Closes on Esc, its close button, the
+ *  Layers button again, or a press on the body; focus then goes back to the Layers button. */
+function LayersPanel({ onClose, opener }: { onClose: () => void; opener: RefObject<HTMLButtonElement | null> }) {
+  const { state, dispatch } = useAnatomy();
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const panel = box.current;
+    const button = opener.current;
+    panel?.querySelector<HTMLElement>(".axb-system")?.focus({ preventScroll: true });
+    const away = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (panel?.contains(t) || button?.contains(t)) return;
+      close.current();
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      const lost = !document.activeElement || document.activeElement === document.body || panel?.contains(document.activeElement);
+      if (lost)
+        requestAnimationFrame(() => {
+          if (!panel?.isConnected) button?.focus({ preventScroll: true });
+        });
+    };
+  }, [opener]);
+  return (
+    <div ref={box} className="ax-layers" role="dialog" aria-modal="false" aria-labelledby={id}>
+      <div className="ax-sheet-head">
+        <h2 className="ax-sheet-title" id={id}>
+          Layers
+        </h2>
+        <button type="button" className="ax-icon-btn" onClick={onClose} aria-label="Close layers">
+          <Glyph name="close" size={20} />
+        </button>
+      </div>
+      <div className="ax-layers-body">
+        <SystemSwitches />
+        <button type="button" className="axb-system ax-layers-xray" aria-pressed={state.xray} onClick={() => dispatch({ type: "toggleXray" })}>
+          <Glyph name="xray" size={18} />
+          <span className="axb-system-name">X-ray</span>
+          <span className="ax-layers-hint">{state.selected ? "fades the rest" : "applies to a selection"}</span>
+          <span className="axb-check" aria-hidden="true">
+            {state.xray && <Glyph name="check" size={16} />}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Panel over the feed (1024–1279px) or a sheet from the bottom (phones). Not modal: the
  *  body stays live behind it, which "Find it" quizzes need. */
 function Sheet({ title, side, onClose, children }: { title: string; side: boolean; onClose: () => void; children: ReactNode }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  // What had focus when the sheet appeared, read once (effects can run twice in development).
+  const [opener] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null));
   useEffect(() => {
-    box.current?.querySelector<HTMLElement>(".ax-sheet-body h2, .ax-sheet-body input, .ax-sheet-body button")?.focus({ preventScroll: true });
-  }, []);
+    const sheet = box.current;
+    sheet?.querySelector<HTMLElement>(".ax-sheet-body h2, .ax-sheet-body input, .ax-sheet-body button")?.focus({ preventScroll: true });
+    // On close, hand focus back to what opened the sheet, unless the student already moved on.
+    return () => {
+      const lost = !document.activeElement || document.activeElement === document.body || sheet?.contains(document.activeElement);
+      if (!lost || !opener) return;
+      requestAnimationFrame(() => {
+        if (!sheet?.isConnected && opener.isConnected) opener.focus({ preventScroll: true });
+      });
+    };
+  }, [opener]);
   return (
     <div ref={box} className={side ? "ax-sheet ax-sheet--side" : "ax-sheet"} role="dialog" aria-modal="false" aria-labelledby={id}>
       <div className="ax-sheet-head">
@@ -268,6 +349,8 @@ function Shell() {
   const desktop = useMedia("(min-width: 1024px)", true);
   const [panel, setPanel] = useState<Panel>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersButton = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const notesHeading = useRef<HTMLHeadingElement>(null);
@@ -346,6 +429,10 @@ function Shell() {
     setPanel(null);
   };
   const onEscape = () => {
+    if (layersOpen) {
+      setLayersOpen(false);
+      return true;
+    }
     if (quizOpen) {
       exitQuiz();
       return true;
@@ -358,7 +445,10 @@ function Shell() {
   };
   const sel = state.selected;
   const isolated = !!sel && state.hidden.length > 0;
-  const layers = () => requestAnimationFrame(() => document.querySelector<HTMLElement>(".axb-system")?.focus());
+  const layers = () => {
+    if (!layersOpen && panel !== "quiz") setPanel(null); // a side sheet would cover it
+    setLayersOpen(!layersOpen);
+  };
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -422,11 +512,12 @@ function Shell() {
               onClick={() => dispatch({ type: "toggleXray" })}
             />
           )}
-          {desktop && <RailButton glyph="layers" label="Layers" onClick={layers} />}
+          {desktop && <RailButton ref={layersButton} glyph="layers" label="Layers" expanded={layersOpen} onClick={layers} />}
           {!wide && <RailButton glyph="notes" label="Notes" pressed={panel === "notes"} onClick={() => setPanel(panel === "notes" ? null : "notes")} />}
           <RailButton glyph="quiz" label="Quiz" pressed={quizOpen} onClick={() => (quizOpen ? exitQuiz() : setPanel("quiz"))} />
           <RailButton glyph="share" label={copied ? "Copied" : "Share"} onClick={share} />
         </nav>
+        {desktop && layersOpen && !sheet && <LayersPanel onClose={() => setLayersOpen(false)} opener={layersButton} />}
         <Peek dir={1} />
 
         {sheet && (

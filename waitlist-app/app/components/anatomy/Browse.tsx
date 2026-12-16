@@ -66,6 +66,48 @@ function systemCounts(s: State): Map<System, number> {
 const SYSTEM_SINGULAR: Record<System, string> = { bone: "Bone", muscle: "Muscle", artery: "Artery", vein: "Vein", nerve: "Nerve", organ: "Organ" };
 export { SYSTEM_SINGULAR };
 
+/* ---------- systems ---------- */
+
+/** The six system switches, with counts for the current region. The browse rail and the
+ *  Layers panel beside the rail both use it. */
+export function SystemSwitches() {
+  const { state, dispatch } = useAnatomy();
+  const systems = useMemo(() => systemCounts(state), [state]);
+  return (
+    <>
+      <ul className="axb-systems">
+        {SYSTEMS.map((s) => {
+          const status = state.layers[s.id];
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                className="axb-system"
+                aria-pressed={state.systems[s.id]}
+                onClick={() => dispatch({ type: "toggleSystem", system: s.id })}
+              >
+                <span className="axb-swatch" style={{ background: s.swatch }} aria-hidden="true" />
+                <span className="axb-system-name">{s.name}</span>
+                <span className="axb-count">
+                  {state.systems[s.id] && status === "loading" ? "Loading" : status === "failed" ? "Failed" : systems.get(s.id) ?? 0}
+                </span>
+                <span className="axb-check" aria-hidden="true">
+                  {state.systems[s.id] && <Glyph name="check" size={16} />}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {state.systems.nerve && (
+        <p className="axb-note">
+          The free model has the brain, spinal cord and some cranial nerves, but no peripheral nerves yet.
+        </p>
+      )}
+    </>
+  );
+}
+
 /* ---------- the rail ---------- */
 
 export default function Browse({ searchRef, onPicked }: { searchRef?: RefObject<HTMLInputElement | null>; onPicked?: () => void }) {
@@ -75,7 +117,6 @@ export default function Browse({ searchRef, onPicked }: { searchRef?: RefObject<
   const listId = useId();
   const hits = useMemo(() => search(query), [query]);
   const regions = useMemo(() => regionCounts(state), [state]);
-  const systems = useMemo(() => systemCounts(state), [state]);
   const ownSearch = useRef<HTMLInputElement>(null);
   const input = searchRef ?? ownSearch;
 
@@ -196,7 +237,10 @@ export default function Browse({ searchRef, onPicked }: { searchRef?: RefObject<
                 type="button"
                 className="axb-region"
                 aria-pressed={state.region === r.id}
-                onClick={() => dispatch({ type: "setRegion", region: r.id })}
+                onClick={() => {
+                  dispatch({ type: "setRegion", region: r.id });
+                  onPicked?.(); // on phones the sheet steps aside so the camera move is seen
+                }}
               >
                 <span>{r.name}</span>
                 <span className="axb-count">{regions.get(r.id) ?? 0}</span>
@@ -210,35 +254,7 @@ export default function Browse({ searchRef, onPicked }: { searchRef?: RefObject<
         <h2 className="axb-h" id={`${listId}-systems`}>
           Systems
         </h2>
-        <ul className="axb-systems">
-          {SYSTEMS.map((s) => {
-            const status = state.layers[s.id];
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className="axb-system"
-                  aria-pressed={state.systems[s.id]}
-                  onClick={() => dispatch({ type: "toggleSystem", system: s.id })}
-                >
-                  <span className="axb-swatch" style={{ background: s.swatch }} aria-hidden="true" />
-                  <span className="axb-system-name">{s.name}</span>
-                  <span className="axb-count">
-                    {state.systems[s.id] && status === "loading" ? "Loading" : status === "failed" ? "Failed" : systems.get(s.id) ?? 0}
-                  </span>
-                  <span className="axb-check" aria-hidden="true">
-                    {state.systems[s.id] && <Glyph name="check" size={16} />}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {state.systems.nerve && (
-          <p className="axb-note">
-            The free model has the brain, spinal cord and some cranial nerves, but no peripheral nerves yet.
-          </p>
-        )}
+        <SystemSwitches />
       </section>
 
       <section className="axb-sec axb-list" aria-labelledby={`${listId}-list`}>

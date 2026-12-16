@@ -545,6 +545,54 @@
   }
 }
 
+/* Layers: a small panel to the left of the rail, its foot level with the rail's. */
+.ax-layers {
+  position: absolute;
+  right: 96px;
+  bottom: 72px;
+  z-index: 15;
+  width: 280px;
+  max-height: calc(100% - 144px);
+  display: flex;
+  flex-direction: column;
+  background: var(--ax-ink);
+  border: 1px solid var(--ax-line);
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  animation: ax-sheet-in 240ms var(--ax-ease) both;
+}
+
+.ax-layers-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px 12px;
+}
+
+.ax-layers .axb-note {
+  padding: 0 10px;
+}
+
+.ax-layers-xray {
+  margin-top: 8px;
+  border-top: 1px solid var(--ax-hair);
+  border-radius: 0;
+  padding-top: 4px;
+  min-height: 44px;
+}
+
+.ax-layers-xray svg {
+  flex: none;
+}
+
+.ax-layers-hint {
+  font-size: 12px;
+  color: var(--ax-muted);
+}
+
+.ax-rail-btn[aria-expanded="true"] {
+  color: var(--ax-accent);
+}
+
 .ax-sheet-head {
   display: flex;
   align-items: center;
@@ -1067,6 +1115,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ax-cap-swap,
   .ax-sheet,
+  .ax-layers,
   .ax-status-bar {
     animation: none;
   }

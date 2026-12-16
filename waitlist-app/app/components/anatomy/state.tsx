@@ -171,8 +171,14 @@ export function reducer(s: State, a: Action): State {
     }
     case "hover":
       return { ...s, hover: a.pick };
-    case "setRegion":
-      return { ...s, region: a.region, announce: say(a.region === "all" ? "Whole body" : REGIONS.find((r) => r.id === a.region)!.name) };
+    case "setRegion": {
+      // Choosing a region is a step back to look at it whole: a selection stays only when it
+      // lies inside the region (it is the student's place in it); "Whole body" always zooms out.
+      const sel = s.selected ? entryById(s.selected.id) : undefined;
+      const keep = a.region !== "all" && sel?.region === a.region;
+      const name = a.region === "all" ? "Whole body" : REGIONS.find((r) => r.id === a.region)!.name;
+      return { ...s, region: a.region, selected: keep ? s.selected : null, stepDir: 0, announce: say(name) };
+    }
     case "toggleSystem": {
       const systems = { ...s.systems, [a.system]: !s.systems[a.system] };
       const off = s.selected && entryById(s.selected.id)?.system === a.system && !systems[a.system];

@@ -163,7 +163,9 @@ function layersFor(s: State): string[] {
 
 /* ---------- painting ---------- */
 
-type Look = { focus: Pick | null; ghost: boolean; hover: string | null; flash: string | null; region: string | null };
+/** region: the focus's region (ghosts outside it are dropped). area: a chosen region with
+ *  nothing selected; it stays solid and the rest of the body fades. */
+type Look = { focus: Pick | null; ghost: boolean; hover: string | null; flash: string | null; region: string | null; area: string | null };
 
 const matches = (p: Part, pick: Pick | null) => !!pick && p.entry.id === pick.id && (!pick.side || pick.side === p.side);
 
@@ -175,7 +177,8 @@ function paint(parts: Part[], look: Look) {
     const focused = matches(p, look.focus);
     const flashing = p.entry.id === look.flash;
     const hovered = p.entry.id === look.hover && !focused;
-    const ghost = look.ghost && !focused && !flashing;
+    const outside = !look.focus && !!look.area && p.entry.region !== look.area;
+    const ghost = ((look.ghost && !focused) || outside) && !flashing;
     m.emissive.copy(ACCENT);
     m.emissiveIntensity = focused ? 0.06 : hovered ? 0.12 : 0;
     p.rim.colour.value.copy(ACCENT);
@@ -335,6 +338,25 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     return true;
   };
 
+  /** Fly to frame a whole region from the front (both arms, both legs, the head…). */
+  const frameRegion = (region: string): boolean => {
+    const mine = live.current.filter((p) => p.entry.region === region);
+    if (!mine.length) return false;
+    const pts: Vector3[] = [];
+    for (const p of mine) {
+      const bs = p.mesh.geometry.boundingSphere!;
+      pts.push(bs.center.clone().addScalar(bs.radius), bs.center.clone().subScalar(bs.radius));
+    }
+    const box = new Sphere().setFromPoints(pts);
+    flyDir(box.center, START, Math.min(Math.max(fitDistance(box.radius * 0.95, cam()), 0.6), whole()));
+    return true;
+  };
+  /** Where the camera rests with nothing selected: the chosen region, or the whole body. */
+  const frameRest = () => {
+    const region = latest.current.state.region;
+    if (region === "all" || !frameRegion(region)) flyDir(new Vector3(), START, whole());
+  };
+
   const focusPick = (): Pick | null => {
     const s = latest.current.state;
     if (s.mode === "quiz-name") return s.quizTarget ? { id: s.quizTarget, side: null } : null;
@@ -435,12 +457,25 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     if (frameStructure(selected.id, selected.side)) framedKey.current = key;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selKey, parts.length, state.sex]);
+  // Nothing selected: rest on the chosen region (or the whole body), once its parts are in.
+  const restKey = useRef("");
   useEffect(() => {
-    if (hasSelection) return;
+    if (hasSelection) {
+      restKey.current = "";
+      return;
+    }
     framedKey.current = "";
-    if (parts.length && framed.current) flyDir(new Vector3(), START, whole());
+    if (!parts.length || !framed.current || state.mode !== "explore") return;
+    const key = `${state.region}:${state.sex}`;
+    if (restKey.current === key) return;
+    if (state.region !== "all") {
+      interacted.current = true;
+      autoRotate();
+    }
+    frameRest();
+    restKey.current = key;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasSelection]);
+  }, [hasSelection, state.region, state.sex, parts.length, state.mode]);
 
   const quizTarget = state.mode === "quiz-name" ? state.quizTarget : null;
   useEffect(() => {
@@ -458,7 +493,7 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
         return flyDir(origin, START, whole());
       case "frame": {
         const f = focusPick();
-        return f ? frameStructure(f.id, f.side) : flyDir(origin, START, whole());
+        return f ? frameStructure(f.id, f.side) : frameRest();
       }
       case "zoom": {
         const d = destination();
@@ -511,11 +546,12 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
   const hoverId = state.mode === "quiz-name" ? null : hover?.id ?? null;
   const focusId = focus?.id ?? null;
   const focusSide = focus?.side ?? null;
+  const area = state.mode === "explore" && !focusId && state.region !== "all" ? state.region : null;
   useEffect(() => {
     const region = focusId ? entryById(focusId)?.region ?? null : null;
-    look.current = { focus: focusId ? { id: focusId, side: focusSide } : null, ghost, hover: hoverId, flash: flashing, region };
+    look.current = { focus: focusId ? { id: focusId, side: focusSide } : null, ghost, hover: hoverId, flash: flashing, region, area };
     paint(live.current, look.current);
-  }, [parts, focusId, focusSide, ghost, hoverId, flashing]);
+  }, [parts, focusId, focusSide, ghost, hoverId, flashing, area]);
 
   const anchorOf = useMemo<AnchorOf>(() => {
     return (id, side, out) => {
