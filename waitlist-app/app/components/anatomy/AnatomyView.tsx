@@ -21,7 +21,7 @@ import {
   type RefObject,
 } from "react";
 import dynamic from "next/dynamic";
-import { entryById, notesFor, REGIONS, SYSTEMS, type Region } from "../../../lib/anatomy/catalog";
+import { entryById, notesFor, partsOf, REGIONS, SYSTEMS, type Region } from "../../../lib/anatomy/catalog";
 import Browse, { SYSTEM_SINGULAR, SystemSwitches } from "./Browse";
 import Glyph, { type GlyphName } from "./Glyph";
 import Notes from "./Notes";
@@ -181,12 +181,32 @@ function Caption({ onStart, onQuiz }: { onStart: () => void; onQuiz: () => void 
 
   const line = firstSentence(notesFor(entry.id)?.summary);
   const side = state.selected?.side;
+  const organ = state.open ? entryById(state.open) : undefined;
+  const isOrgan = !!organ && organ.id === entry.id;
+  const canOpen = !organ && !!entry.parts?.length && partsOf(entry.id, state.sex).length > 0;
+  const loadingParts = !!organ && state.layers[`parts-${organ.id}`] === "loading";
   return (
     <div className="ax-cap" onPointerDown={onDown} onPointerUp={onUp}>
       <div className="ax-cap-swap" key={`${entry.id}:${side}`} data-dir={state.stepDir}>
+        {organ && !isOrgan && (
+          <button type="button" className="ax-crumb" onClick={() => dispatch({ type: "select", pick: { id: organ.id, side: null } })}>
+            <Glyph name="left" size={14} />
+            {organ.name}
+          </button>
+        )}
         <h1 className="ax-name">{entry.name}</h1>
         <p className="ax-meta">
-          {REGIONS.find((r) => r.id === entry.region)?.name} · {SYSTEM_SINGULAR[entry.system]}
+          {isOrgan ? (
+            <>
+              {feed.length} parts{loadingParts ? " · loading" : ""} · press the down arrow to step through them
+            </>
+          ) : organ ? (
+            <>Part of the {organ.name.toLowerCase()}</>
+          ) : (
+            <>
+              {REGIONS.find((r) => r.id === entry.region)?.name} · {SYSTEM_SINGULAR[entry.system]}
+            </>
+          )}
           {side ? ` · ${side}` : ""}
           {at >= 0 ? (
             <span className="ax-count">
@@ -198,16 +218,32 @@ function Caption({ onStart, onQuiz }: { onStart: () => void; onQuiz: () => void 
         {line && <p className="ax-line">{line}</p>}
       </div>
       <div className="ax-cap-actions">
-        <button type="button" className="ax-btn ax-btn--primary" onClick={onQuiz}>
-          Quiz me
-        </button>
-        <button
-          type="button"
-          className="ax-btn ax-btn--ghost"
-          onClick={() => dispatch(state.hidden.length ? { type: "showAll" } : { type: "isolate", id: entry.id })}
-        >
-          {state.hidden.length ? "Show all" : "Isolate"}
-        </button>
+        {canOpen ? (
+          <button type="button" className="ax-btn ax-btn--primary" onClick={() => dispatch({ type: "openOrgan", id: entry.id })}>
+            Explore its parts
+          </button>
+        ) : isOrgan ? (
+          <button type="button" className="ax-btn ax-btn--primary" onClick={() => dispatch({ type: "step", dir: 1 })} disabled={!feed.length}>
+            First part
+          </button>
+        ) : (
+          <button type="button" className="ax-btn ax-btn--primary" onClick={onQuiz}>
+            Quiz me
+          </button>
+        )}
+        {organ ? (
+          <button type="button" className="ax-btn ax-btn--ghost" onClick={() => dispatch({ type: "openOrgan", id: null })}>
+            Close the {organ.name.toLowerCase()}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ax-btn ax-btn--ghost"
+            onClick={() => dispatch(state.hidden.length ? { type: "showAll" } : { type: "isolate", id: entry.id })}
+          >
+            {state.hidden.length ? "Show all" : "Isolate"}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -373,6 +409,8 @@ function Shell() {
     const part = q.get("part");
     const side = q.get("side");
     if (part && entryById(part)) dispatch({ type: "select", pick: { id: part, side: side === "right" || side === "left" ? side : null } });
+    const open = q.get("open");
+    if (open && entryById(open)?.parts && (!part || part === open)) dispatch({ type: "openOrgan", id: open });
   });
   useEffect(() => readLink(), []);
 
@@ -387,8 +425,9 @@ function Shell() {
     set("side", state.selected?.side ?? null);
     set("sex", state.sex === "female" ? "female" : null);
     set("region", state.region === "all" ? null : state.region);
+    set("open", state.open && state.selected?.id === state.open ? state.open : null);
     if (url.href !== window.location.href) window.history.replaceState(null, "", url.href);
-  }, [state.selected, state.sex, state.region]);
+  }, [state.selected, state.sex, state.region, state.open]);
 
   /* ---- the wheel steps the feed; ctrl/⌘ + wheel and pinch still zoom the body ---- */
   const wheel = useRef({ acc: 0, last: 0 });
@@ -439,6 +478,10 @@ function Shell() {
     }
     if (panel) {
       setPanel(null);
+      return true;
+    }
+    if (state.mode === "explore" && state.open && state.selected?.id === state.open) {
+      dispatch({ type: "openOrgan", id: null });
       return true;
     }
     return false;

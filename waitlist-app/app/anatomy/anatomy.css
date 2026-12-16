@@ -304,6 +304,33 @@
   overflow-wrap: anywhere;
 }
 
+/* Inside an open organ: the way back to it, above the part's name. */
+.ax-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 0 6px -4px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ax-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ax-crumb:hover {
+  color: var(--ax-text);
+}
+.ax-crumb:focus-visible {
+  outline: 2px solid var(--ax-accent);
+  outline-offset: 2px;
+}
+
 .ax-meta {
   margin: 14px 0 0;
   font-size: 12px;

@@ -317,6 +317,131 @@ for (const st0 of [...structures.values()]) {
   if (++done % 100 === 0) console.log(`read ${done} structures`);
 }
 
+/* ------------------------------------------------------------ organ parts (BodyParts3D) */
+
+/**
+ * Organs a student can open to study part by part. Each part names the BodyParts3D concepts
+ * that make it up, by side when it has one. Parts are listed in study order; `first` marks
+ * small parts (valves, vessels) that claim their mesh files before the larger parts around
+ * them, so every file belongs to one part only. Files no part claims are left out.
+ */
+const ORGAN_PARTS = {
+  heart: [
+    ["right-atrium", "Right atrium", ["right atrium"]],
+    ["right-ventricle", "Right ventricle", ["right ventricle"]],
+    ["left-atrium", "Left atrium", ["left atrium"]],
+    ["left-ventricle", "Left ventricle", ["left ventricle"]],
+    ["tricuspid-valve", "Tricuspid valve", ["tricuspid valve"], "first"],
+    ["pulmonary-valve", "Pulmonary valve", ["pulmonary valve"], "first"],
+    ["mitral-valve", "Mitral valve", ["mitral valve"], "first"],
+    ["aortic-valve", "Aortic valve", ["aortic valve"], "first"],
+    ["right-coronary-artery", "Right coronary artery", ["right coronary artery"], "first"],
+    ["left-coronary-artery", "Left coronary artery", ["left coronary artery"], "first"],
+    ["cardiac-veins", "Cardiac veins and coronary sinus", ["coronary sinus", "great cardiac vein", "middle cardiac vein", "small cardiac vein", "right marginal vein", "anterior cardiac vein"], "first"],
+  ],
+  lung: [
+    ["upper-lobe", "Upper lobe", { right: ["upper lobe of right lung"], left: ["upper lobe of left lung"] }],
+    ["middle-lobe", "Middle lobe", { right: ["middle lobe of lung"] }],
+    ["lower-lobe", "Lower lobe", { right: ["lower lobe of right lung"], left: ["lower lobe of left lung"] }],
+  ],
+  liver: [
+    ["liver-segment-1", "Segment I (caudate lobe)", ["caudate lobe of liver"]],
+    ["liver-segment-2", "Segment II", ["hepatovenous segment ii"]],
+    ["liver-segment-3", "Segment III", ["hepatovenous segment iii"]],
+    ["liver-segment-4", "Segment IV", ["hepatovenous segment iv"]],
+    ["liver-segment-5", "Segment V", ["hepatovenous segment v"]],
+    ["liver-segment-6", "Segment VI", ["hepatovenous segment vi"]],
+    ["liver-segment-7", "Segment VII", ["hepatovenous segment vii"]],
+    ["liver-segment-8", "Segment VIII", ["hepatovenous segment viii"]],
+    ["portal-vein-branches", "Portal vein branches", ["subdivision of hepatic portal vein", "trunk of right portal vein", "trunk of left portal vein"], "first"],
+    ["hepatic-artery-branches", "Hepatic artery branches", ["hepatic artery proper"], "first"],
+    ["intrahepatic-bile-ducts", "Intrahepatic bile ducts", ["intrahepatic biliary tree"], "first"],
+    ["hepatic-veins", "Hepatic veins", ["right hepatic vein", "middle hepatic vein", "left hepatic vein", "anterior inferior segmental tributary of middle hepatic vein", "medial inferior segmental tributary of middle hepatic vein"], "first"],
+  ],
+  brain: [
+    ["frontal-lobe", "Frontal lobe", { right: ["right frontal lobe"], left: ["left frontal lobe"] }],
+    ["parietal-lobe", "Parietal lobe", { right: ["right parietal lobe"], left: ["left parietal lobe"] }],
+    ["temporal-lobe", "Temporal lobe", { right: ["right temporal lobe"], left: ["left temporal lobe"] }],
+    ["occipital-lobe", "Occipital lobe", ["occipital lobe"]],
+    ["insula", "Insula", ["insula"]],
+    ["cingulate-gyrus", "Cingulate gyrus", ["cingulate gyrus"]],
+    ["hippocampus", "Hippocampus", ["hippocampus"]],
+    ["internal-capsule", "Internal capsule", ["internal capsule"]],
+    ["cerebral-white-matter", "Cerebral white matter", ["cerebral white matter"]],
+    ["ventricles-of-brain", "Ventricles", ["lateral ventricle", "third ventricle", "fourth ventricle"]],
+    ["diencephalon", "Thalamus and hypothalamus (diencephalon)", ["diencephalon"]],
+    ["midbrain", "Midbrain", ["midbrain"]],
+    ["pons", "Pons", ["pons"]],
+    ["medulla-oblongata", "Medulla oblongata", ["medulla oblongata"]],
+    ["cerebellum-of-brain", "Cerebellum", ["cerebellum"]],
+  ],
+  smallintestine: [
+    ["jejunum", "Jejunum", ["jejunum"]],
+    ["ileum", "Ileum", ["ileum"]],
+  ],
+  largeintestine: [
+    ["caecum", "Caecum", ["cecum"]],
+    ["ascending-colon", "Ascending colon", ["ascending colon"]],
+    ["transverse-colon", "Transverse colon", ["transverse colon"]],
+    ["descending-colon", "Descending colon", ["descending colon"]],
+  ],
+};
+/** Triangle budget for each organ's parts file. */
+const PART_BUDGET = { heart: 40000, lung: 60000, liver: 40000, brain: 60000, smallintestine: 30000, largeintestine: 10000, uterus: 12000, "uterine-tube": 8000, breast: 16000 };
+for (const organ of Object.keys(PART_BUDGET)) LAYERS[`parts-${organ}`] = { triangles: PART_BUDGET[organ], min: 120 };
+
+const conceptByName = new Map();
+for (const [c, n] of conceptName) if (!conceptByName.has(n)) conceptByName.set(n, c);
+if (partof)
+  for (const line of readFileSync(join(partof, "partof_parts_list_e.txt"), "utf8").split("\n").slice(1)) {
+    const [c, , n] = line.trim().split("\t");
+    if (c && n && !conceptByName.has(n)) conceptByName.set(n, c);
+  }
+const filesOfName = (n) => {
+  const c = conceptByName.get(n);
+  if (!c || !elements.get(c)) throw new Error(`organ part "${n}" is not in BodyParts3D`);
+  return elements.get(c);
+};
+/** Structures that are parts of an organ: id -> { parent, order }. */
+const partOf = new Map();
+const partId = (organ, id) => (structures.has(id) && !partOf.has(id) ? `${organ}-${id}` : id);
+for (const [organ, list] of Object.entries(ORGAN_PARTS)) {
+  const parent = structures.get(organ);
+  if (!parent) throw new Error(`organ ${organ} not found`);
+  const whole = new Set(curated.find((x) => x.id === organ).parts.flatMap((fma) => [...(elements.get(fma) ?? [])]));
+  const taken = new Set();
+  const claim = (names) => {
+    const out = [];
+    for (const n of names)
+      for (const f of filesOfName(n)) {
+        if (!whole.has(f) || taken.has(f)) continue;
+        taken.add(f);
+        out.push(f);
+      }
+    return out;
+  };
+  const sideFiles = new Map(); // part index -> Map(side -> files)
+  const order = [...list.keys()].sort((a, b) => (list[b][3] === "first") - (list[a][3] === "first"));
+  for (const i of order) {
+    const spec = list[i][2];
+    const bySide = Array.isArray(spec) ? { null: spec } : spec;
+    sideFiles.set(i, new Map(Object.entries(bySide).map(([side, names]) => [side === "null" ? null : side, claim(names)])));
+  }
+  list.forEach(([id0, name], i) => {
+    const id = partId(organ, id0);
+    const sides = new Map([...sideFiles.get(i)].filter(([, files]) => files.length));
+    if (!sides.size) throw new Error(`${organ}: part ${name} has no mesh files of its own`);
+    const st = { id, name, system: parent.system, sex: parent.sex, paired: sides.has("right") && sides.has("left"), curated: false, sides, parent: organ };
+    structures.set(id, st);
+    partOf.set(id, { parent: organ, order: i });
+    for (const [side, files] of sides) {
+      const mesh = weld(files.map(readObj));
+      if (mesh.idx.length) meshes.push({ st, side, sex: st.sex === "male" ? "male" : null, layer: `parts-${organ}`, mesh });
+    }
+  });
+  console.log(`parts of ${organ}: ${list.length} parts, ${taken.size} of ${whole.size} mesh files`);
+}
+
 // BodyParts3D is in millimetres with Z up. Turn it to Y up, facing +Z, patient's right on -X.
 const find = (id, side = null) => meshes.find((m) => m.st.id === id && m.side === side)?.mesh;
 const centroid = (m) => bounds([m]).centre;
@@ -405,13 +530,15 @@ const fit = (m, dy = 0, dz = 0) => {
 for (const [id, sides] of Object.entries(fem)) if (id !== "breast") Object.values(sides).forEach((m) => fit(m));
 // The breasts sit over pectoralis major: same height, resting on its front surface.
 const pec = bounds([find("pectoralis-major", "right") ?? find("ribs", "right")]);
+const breastShift = {};
 for (const side of ["right", "left"]) {
   const m = fem.breast[side];
   fit(m);
   const b = bounds([m]);
+  breastShift[side] = [pec.centre[1] - b.centre[1], pec.hi[2] - (b.lo[2] + b.size[2] * 0.25)];
   for (let i = 0; i < m.pos.length; i += 3) {
-    m.pos[i + 1] += pec.centre[1] - b.centre[1];
-    m.pos[i + 2] += pec.hi[2] - (b.lo[2] + b.size[2] * 0.25);
+    m.pos[i + 1] += breastShift[side][0];
+    m.pos[i + 2] += breastShift[side][1];
   }
 }
 
@@ -435,6 +562,58 @@ for (const [id, sides] of Object.entries(fem)) {
     meshes.filter((m) => m.st === st).forEach((m) => (m.sex = "male"));
   }
   for (const [side, mesh] of Object.entries(sides)) meshes.push({ st, side: side === "null" ? null : side, sex: "female", layer: "female", mesh });
+}
+
+/* ------------------------------------------------------------ organ parts (Human Reference Atlas, female) */
+
+const FEMALE_PARTS = {
+  uterus: [
+    ["fundus-of-uterus", "Fundus", { null: ["fundus_of_uterus"] }],
+    ["cornua-of-uterus", "Cornua", { null: ["cornua"] }],
+    ["body-of-uterus", "Body", { null: ["body_of_uterus"] }],
+    ["lower-uterine-segment", "Lower uterine segment", { null: ["lower_uterine_segment"] }],
+    ["internal-os", "Internal os", { null: ["internal_cervical_os"] }],
+    ["cervix", "Cervix", { null: ["cervix", "cervicovaginal_junction"] }],
+    ["external-os", "External os", { null: ["external_cervical_os"] }],
+  ],
+  "uterine-tube": [
+    ["fimbriae", "Fimbriae", { right: ["fibria_of_uterine_tube_R"], left: ["fibria_of_uterine_tube_L"] }],
+    ["infundibulum", "Infundibulum", { right: ["uterine_tube_infundibulum_R"], left: ["uterine_tube_infundibulum_L"] }],
+    ["ampulla", "Ampulla", { right: ["ampulla_of_uterine_tube_R"], left: ["ampulla_of_uterine_tube_L"] }],
+    ["isthmus", "Isthmus", { right: ["isthmus_of_fallopian_tube_R"], left: ["isthmus_of_fallopian_tube_L"] }],
+  ],
+  breast: [
+    ["nipple", "Nipple", { right: ["nipple_R"], left: ["nipple_L"] }],
+    ["areola", "Areola", { right: ["areola_R", "areolar_tubercles_R"], left: ["areola_L", "areolar_tubercles_L"] }],
+    ["lactiferous-ducts", "Lactiferous ducts and sinuses", { right: ["main_lactiferous_ducts_R", "main_lactiferous_sinuses_R"], left: ["main_lactiferous_ducts_L", "main_lactiferous_sinuses_L"] }],
+    ["mammary-lobes", "Mammary lobes", { right: ["mammary_lobes_R"], left: ["mammary_lobes_L"] }],
+    ["suspensory-ligaments", "Suspensory ligaments (of Cooper)", { right: ["suspensory_ligaments_R"], left: ["suspensory_ligaments_L"] }],
+    ["breast-fat", "Fat", { right: ["fat_R"], left: ["fat_L"] }],
+  ],
+};
+const GLB_OF = { uterus: { null: "uterus" }, "uterine-tube": { right: "fallopian-tube-r", left: "fallopian-tube-l" }, breast: { right: "mammary-gland-r", left: "mammary-gland-l" } };
+for (const [organ, list] of Object.entries(FEMALE_PARTS)) {
+  list.forEach(([id0, name, bySide], i) => {
+    const id = partId(organ, id0);
+    const st = { id, name, system: "organ", sex: "female", paired: "right" in bySide && "left" in bySide, curated: false, sides: new Map(), parent: organ };
+    structures.set(id, st);
+    partOf.set(id, { parent: organ, order: i });
+    for (const [key, nodes] of Object.entries(bySide)) {
+      const side = key === "null" ? null : key;
+      const file = glb[GLB_OF[organ][key]];
+      const found = nodes.map((n) => file.get(`VH_F_${n}`));
+      if (found.some((m) => !m)) throw new Error(`${organ}: ${name} (${key}) is missing a node`);
+      const mesh = weld(found);
+      fit(mesh);
+      if (organ === "breast")
+        for (let j = 0; j < mesh.pos.length; j += 3) {
+          mesh.pos[j + 1] += breastShift[side][0];
+          mesh.pos[j + 2] += breastShift[side][1];
+        }
+      meshes.push({ st, side, sex: "female", layer: `parts-${organ}`, mesh });
+    }
+  });
+  console.log(`parts of ${organ}: ${list.length} parts`);
 }
 
 /* ------------------------------------------------------------ simplify, normalise, regions */
@@ -537,10 +716,16 @@ const catalog = [...structures.values()]
       curated: st.curated,
       meshes: own.map((m) => ({ layer: m.layer, key: m.key, side: m.side, ...(m.sex ? { sex: m.sex } : {}) })),
       centre: main.centre,
+      ...(st.parent ? { parent: st.parent } : {}),
     };
   })
   .filter(Boolean)
   .sort((a, b) => b.centre[1] - a.centre[1]);
+// Parts take their organ's region; each organ lists its parts in study order.
+const byId = new Map(catalog.map((e) => [e.id, e]));
+for (const e of catalog) if (e.parent) e.region = byId.get(e.parent).region;
+for (const organ of new Set([...partOf.values()].map((p) => p.parent)))
+  byId.get(organ).parts = [...partOf].filter(([id, p]) => p.parent === organ && byId.has(id)).sort((a, b) => a[1].order - b[1].order).map(([id]) => id);
 writeFileSync(join(root, "lib/anatomy/catalog.json"), JSON.stringify({ outline, structures: catalog }) + "\n");
 const count = (k) => Object.entries(catalog.reduce((acc, s) => ((acc[s[k]] = (acc[s[k]] ?? 0) + 1), acc), {}));
 console.log(`catalog: ${catalog.length} structures`, count("system"), count("region"));

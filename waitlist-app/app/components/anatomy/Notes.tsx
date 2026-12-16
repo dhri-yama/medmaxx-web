@@ -44,7 +44,7 @@ const Notes = forwardRef<HTMLHeadingElement, { onQuiz: () => void; onClose?: () 
           {entry.name}
         </h2>
         <p className="axn-meta">
-          {region} · {SYSTEM_SINGULAR[entry.system]}
+          {entry.parent ? `Part of the ${entryById(entry.parent)?.name.toLowerCase()}` : `${region} · ${SYSTEM_SINGULAR[entry.system]}`}
           {entry.paired ? (side ? ` · ${side} side` : " · both sides") : ""}
           {entry.sex !== "both" ? ` · ${entry.sex} body` : ""}
         </p>

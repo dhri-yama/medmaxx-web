@@ -60,7 +60,38 @@ const ORGAN: Record<string, string> = {
   "uterine-tube": "#d59a9c",
   breast: "#e6c2a6",
 };
-const colourOf = (e: Entry) => ORGAN[e.id] ?? SWATCH[e.system];
+/** Parts take their organ's colour; vessels and valves inside it take the textbook code. */
+const PART_COLOUR: Record<string, string> = {
+  "right-coronary-artery": SWATCH.artery,
+  "left-coronary-artery": SWATCH.artery,
+  "hepatic-artery-branches": SWATCH.artery,
+  "cardiac-veins": SWATCH.vein,
+  "hepatic-veins": SWATCH.vein,
+  "portal-vein-branches": "#7d5fc4",
+  "intrahepatic-bile-ducts": "#6e8f4f",
+  "tricuspid-valve": "#efe3cf",
+  "pulmonary-valve": "#efe3cf",
+  "mitral-valve": "#efe3cf",
+  "aortic-valve": "#efe3cf",
+  "internal-capsule": "#efe6d6",
+  "cerebral-white-matter": "#efe6d6",
+  "ventricles-of-brain": "#8fb8d9",
+  "lactiferous-ducts": "#e9d9a8",
+  "breast-fat": "#ecd2a2",
+  "upper-lobe": "#e3a7a2",
+  "middle-lobe": "#c8798c",
+  "lower-lobe": "#b8675f",
+};
+/** Parts that wrap the rest of their organ: glassy while the organ is open, so its inside shows. */
+const SHELL = new Set(["breast-fat"]);
+function colourOf(e: Entry): string {
+  if (!e.parent) return ORGAN[e.id] ?? SWATCH[e.system];
+  if (PART_COLOUR[e.id]) return PART_COLOUR[e.id];
+  // Alternate the organ's tone a little so neighbouring parts (lobes, chambers) read apart.
+  const base = new Color(ORGAN[e.parent] ?? SWATCH[e.system]);
+  const i = entryById(e.parent)?.parts?.indexOf(e.id) ?? 0;
+  return "#" + base.offsetHSL(((i % 3) - 1) * 0.02, 0, ((i % 2) * 2 - 1) * 0.06).getHexString();
+}
 
 /* ---------- materials: standard PBR plus a cheap fresnel rim for highlights ---------- */
 
@@ -158,6 +189,7 @@ function requestLayer(layer: string): Promise<Part[]> {
 function layersFor(s: State): string[] {
   const out = SYSTEMS.filter((x) => s.systems[x.id]).map((x) => x.id as string);
   if (s.sex === "female" && (s.systems.bone || s.systems.organ)) out.push("female");
+  if (s.open) out.push(`parts-${s.open}`);
   return out;
 }
 
@@ -165,7 +197,7 @@ function layersFor(s: State): string[] {
 
 /** region: the focus's region (ghosts outside it are dropped). area: a chosen region with
  *  nothing selected; it stays solid and the rest of the body fades. */
-type Look = { focus: Pick | null; ghost: boolean; hover: string | null; flash: string | null; region: string | null; area: string | null };
+type Look = { focus: Pick | null; ghost: boolean; hover: string | null; flash: string | null; region: string | null; area: string | null; open: string | null };
 
 const matches = (p: Part, pick: Pick | null) => !!pick && p.entry.id === pick.id && (!pick.side || pick.side === p.side);
 
@@ -177,8 +209,12 @@ function paint(parts: Part[], look: Look) {
     const focused = matches(p, look.focus);
     const flashing = p.entry.id === look.flash;
     const hovered = p.entry.id === look.hover && !focused;
-    const outside = !look.focus && !!look.area && p.entry.region !== look.area;
-    const ghost = ((look.ghost && !focused) || outside) && !flashing;
+    const outside = look.open ? p.entry.parent !== look.open : !look.focus && !!look.area && p.entry.region !== look.area;
+    // Inside an open organ: the selected part stays solid and its sibling parts turn glassy, so
+    // a chamber or a lobe can be seen within the organ; the organ as a whole stays solid.
+    const sibling =
+      !!look.open && p.entry.parent === look.open && !focused && (SHELL.has(p.entry.id) || (!!look.focus && look.focus.id !== look.open));
+    const ghost = ((look.ghost && !focused && !look.open) || outside || (sibling && (look.ghost || SHELL.has(p.entry.id)))) && !flashing;
     m.emissive.copy(ACCENT);
     m.emissiveIntensity = focused ? 0.06 : hovered ? 0.12 : 0;
     p.rim.colour.value.copy(ACCENT);
@@ -189,8 +225,9 @@ function paint(parts: Part[], look: Look) {
       m.needsUpdate = true;
     }
     // Faint context only, so the void stays void; ghosts outside the focus's region go.
-    m.opacity = ghost ? (p.entry.system === "bone" ? 0.08 : 0.03) : 1;
+    m.opacity = ghost ? (sibling ? 0.22 : p.entry.system === "bone" ? 0.08 : 0.03) : 1;
     p.mesh.visible = !ghost || !look.region || p.entry.region === look.region;
+    p.mesh.userData.pickable = !look.open || p.entry.parent === look.open;
     p.mesh.renderOrder = ghost ? 1 : 0;
   }
 }
@@ -532,14 +569,17 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
   const flashing = flash && flash.at !== flashDone ? flash.id : null;
 
   // Which meshes are drawn: system on, not hidden, and this sex's version of the structure.
+  // An open organ is drawn as its parts once they have arrived.
+  const openReady = state.open && state.layers[`parts-${state.open}`] === "ready" ? state.open : null;
   const shown = useMemo(() => {
     const keys = new Set<string>();
     for (const e of ENTRIES) {
       if (!isVisible(state, e) && e.id !== flashing) continue;
+      if (e.id === openReady) continue;
       for (const m of meshesFor(e, state.sex)) keys.add(m.key);
     }
     return keys;
-  }, [state, flashing]);
+  }, [state, flashing, openReady]);
 
   const focus = state.mode === "quiz-name" ? (quizTarget ? { id: quizTarget, side: null } : null) : selected;
   const ghost = !!focus && (state.xray || state.mode === "quiz-name");
@@ -549,9 +589,9 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
   const area = state.mode === "explore" && !focusId && state.region !== "all" ? state.region : null;
   useEffect(() => {
     const region = focusId ? entryById(focusId)?.region ?? null : null;
-    look.current = { focus: focusId ? { id: focusId, side: focusSide } : null, ghost, hover: hoverId, flash: flashing, region, area };
+    look.current = { focus: focusId ? { id: focusId, side: focusSide } : null, ghost, hover: hoverId, flash: flashing, region, area, open: openReady };
     paint(live.current, look.current);
-  }, [parts, focusId, focusSide, ghost, hoverId, flashing, area]);
+  }, [parts, focusId, focusSide, ghost, hoverId, flashing, area, openReady]);
 
   const anchorOf = useMemo<AnchorOf>(() => {
     return (id, side, out) => {
@@ -616,7 +656,10 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     get().gl.domElement.style.cursor = pick && s.mode !== "quiz-name" ? "pointer" : "";
     if (s.mode === "explore" || s.hover) d({ type: "hover", pick: s.mode === "explore" ? pick : null });
   };
+  /** Inside an open organ only its parts answer the pointer; taps pass through the faded body. */
+  const passThrough = (e: ThreeEvent<PointerEvent | MouseEvent>) => e.object.userData.pickable === false;
   const onMove = (e: ThreeEvent<PointerEvent>) => {
+    if (passThrough(e)) return;
     e.stopPropagation();
     setHoverPick(e.buttons ? null : pickOf(e));
   };
@@ -625,7 +668,7 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     if (hoverKey.current === `${p.id}:${p.side}`) setHoverPick(null);
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 6) return;
+    if (e.delta > 6 || passThrough(e)) return;
     e.stopPropagation();
     const { state: s, dispatch: d } = latest.current;
     interacted.current = true;

@@ -56,7 +56,7 @@ function regionCounts(s: State): Map<Region | "all", number> {
 function systemCounts(s: State): Map<System, number> {
   const out = new Map<System, number>();
   for (const e of ENTRIES) {
-    if (e.sex !== "both" && e.sex !== s.sex) continue;
+    if (e.parent || (e.sex !== "both" && e.sex !== s.sex)) continue;
     if (s.region !== "all" && e.region !== s.region) continue;
     out.set(e.system, (out.get(e.system) ?? 0) + 1);
   }

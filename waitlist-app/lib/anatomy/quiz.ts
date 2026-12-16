@@ -70,18 +70,21 @@ export function makeRound(pool: readonly Entry[], opts: RoundOptions = {}): stri
 }
 
 /**
- * Plausible wrong answers for `targetId`, as ids: same region and system first, then the same
- * system, then the same region, then anything. Never the target, never two with the same name.
+ * Plausible wrong answers for `targetId`, as ids: sibling parts of the same organ first, then
+ * same region and system, then the same system, then the same region, then anything. Never the target, never two with the same name.
  */
 export function distractors(pool: readonly Entry[], targetId: string, n = 3, rand: () => number = Math.random): string[] {
   const t = pool.find((e) => e.id === targetId);
   if (!t) return [];
-  const tiers: Entry[][] = [[], [], [], []];
+  // An organ's part is set against its sibling parts first; parts ("Body", "Fat") are never
+  // wrong answers for anything outside their organ.
+  const tiers: Entry[][] = [[], [], [], [], []];
   for (const e of pool) {
     if (e.id === t.id || !named(e)) continue;
+    if (e.parent && e.parent !== t.parent) continue;
     const sys = e.system === t.system;
     const reg = e.region === t.region;
-    tiers[sys && reg ? 0 : sys ? 1 : reg ? 2 : 3].push(e);
+    tiers[t.parent && e.parent === t.parent ? 0 : sys && reg ? 1 : sys ? 2 : reg ? 3 : 4].push(e);
   }
   const seen = new Set([t.name.trim().toLowerCase()]);
   const out: string[] = [];

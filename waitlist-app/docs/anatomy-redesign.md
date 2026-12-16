@@ -14,14 +14,25 @@ caption, or the arrow keys, and the camera flies to it. The design direction is 
   nerve, organ and female. A layer loads only when its system is switched on.
 - It also writes `lib/anatomy/catalog.json`: each structure with its system, region, sex
   and meshes.
+- Organ parts: `ORGAN_PARTS` (BodyParts3D) and `FEMALE_PARTS` (HRA) in the build script
+  list each organ's parts in study order. Each organ's parts go to their own
+  `parts-<organ>.bin`, loaded only when the student opens that organ. Catalog entries of
+  parts carry `parent`; organs list `parts`. Organs with parts: heart, lung, liver, brain,
+  small and large intestine, uterus, uterine tube, breast.
+- Opening an organ (`state.open`): its parts replace it, the rest of the body fades and
+  ignores taps, up/down step through the parts, the quiz asks about them, and the link
+  carries `?part=` (a part) or `?open=` (the organ). Esc goes part → organ → closed.
 - Notes come from:
   - `lib/anatomy/body.ts` and `skull.ts` (hand-picked bones and organs)
   - `lib/anatomy/notes.ts` (muscles, vessels and female organs)
+  - `lib/anatomy/part-notes.ts` (the parts of organs)
 - All notes are drafts pending clinical review.
 - Gaps in the free data:
   - no peripheral nerves
   - no thyroid gland
   - some named muscles are missing (latissimus dorsi, rectus abdominis, masseter, temporalis)
+  - the lung is drawn as its bronchial tree and pulmonary vessels, not a solid surface
+  - no parts for the kidney, spleen, stomach, pancreas or larynx
 
 Rebuild:
 

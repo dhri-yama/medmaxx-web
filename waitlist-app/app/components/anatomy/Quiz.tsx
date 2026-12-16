@@ -79,7 +79,8 @@ export default function Quiz({ onExit }: { onExit: () => void }) {
   const st = target ? entryById(target) : undefined;
 
   const pool = askable(feed);
-  const label = coverage(state.region, state.systems);
+  const organ = state.open ? entryById(state.open) : undefined;
+  const label = organ ? `the parts of the ${organ.name.toLowerCase()}` : coverage(state.region, state.systems);
 
   const clearTimer = () => {
     if (timer.current) clearTimeout(timer.current);

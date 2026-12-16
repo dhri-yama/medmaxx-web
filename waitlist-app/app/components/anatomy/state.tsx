@@ -5,7 +5,7 @@
 // changes this store through useAnatomy(). Direction: .impeccable/surfaces/app-anatomy-page-tsx.md
 
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from "react";
-import { entriesFor, entryById, REGIONS, SYSTEMS, type Entry, type Region, type Sex, type Side, type System } from "../../../lib/anatomy/catalog";
+import { entriesFor, entryById, partsOf, REGIONS, SYSTEMS, type Entry, type Region, type Sex, type Side, type System } from "../../../lib/anatomy/catalog";
 import type { View } from "../../../lib/anatomy/types";
 
 export type { Entry, Region, Sex, Side, System };
@@ -36,6 +36,8 @@ export type State = {
   region: Region | "all";
   /** The structure the feed is on. */
   selected: Pick | null;
+  /** The organ opened to explore its parts: its parts are drawn instead of it, the rest fades. */
+  open: string | null;
   hover: Pick | null;
   /** Structure ids the student has hidden. */
   hidden: string[];
@@ -60,6 +62,7 @@ export type State = {
 export type Action =
   | { type: "setSex"; sex: Sex }
   | { type: "select"; pick: Pick | null }
+  | { type: "openOrgan"; id: string | null }
   | { type: "step"; dir: 1 | -1 }
   | { type: "hover"; pick: Pick | null }
   | { type: "setRegion"; region: Region | "all" }
@@ -89,6 +92,7 @@ export function initialState(sex: Sex = "male"): State {
     systems: { ...DEFAULT_SYSTEMS },
     region: "all",
     selected: null,
+    open: null,
     hover: null,
     hidden: [],
     xray: true,
@@ -112,14 +116,20 @@ const REGION_ORDER = new Map(REGIONS.map((r, i) => [r.id, i]));
 
 /** Is this structure drawn right now? */
 export function isVisible(s: State, e: Entry): boolean {
+  if (e.parent && e.parent !== s.open) return false; // parts show only inside their open organ
   return s.systems[e.system] && !s.hidden.includes(e.id) && (e.sex === "both" || e.sex === s.sex);
 }
+
+/** The organ to keep open after selecting `e`: its own parent, itself while open, or none. */
+const openFor = (s: State, e: Entry) => e.parent ?? (e.id === s.open ? s.open : null);
 
 /**
  * The feed: every structure the student can step to, in order. The current region (or
  * the whole body), systems that are on, nothing hidden. Region by region, top to bottom.
  */
 export function feedOf(s: State): Entry[] {
+  // Inside an open organ the feed is its parts, in study order.
+  if (s.open) return partsOf(s.open, s.sex).filter((e) => isVisible(s, e));
   return entriesFor(s.sex)
     .filter((e) => isVisible(s, e) && (s.region === "all" || e.region === s.region))
     .sort((a, b) => REGION_ORDER.get(a.region)! - REGION_ORDER.get(b.region)! || b.centre[1] - a.centre[1]);
@@ -132,6 +142,7 @@ export function feedOf(s: State): Entry[] {
  */
 export function trackOf(s: State): Entry[] {
   const all = feedOf(s);
+  if (s.open) return all;
   const sel = s.selected ? entryById(s.selected.id) : undefined;
   if (sel) return all.filter((e) => e.region === sel.region && e.system === sel.system);
   const first = SYSTEMS.find((x) => all.some((e) => e.system === x.id));
@@ -144,23 +155,46 @@ export function reducer(s: State, a: Action): State {
       if (a.sex === s.sex) return s;
       const keep = s.selected && entryById(s.selected.id);
       const stays = keep && (keep.sex === "both" || keep.sex === a.sex);
-      return { ...s, sex: a.sex, selected: stays ? s.selected : null, quizTarget: null, announce: say(a.sex === "female" ? "Female body" : "Male body") };
+      const organ = s.open ? entryById(s.open) : undefined;
+      const open = organ && (organ.sex === "both" || organ.sex === a.sex) ? s.open : null;
+      return { ...s, sex: a.sex, selected: stays ? s.selected : null, open, quizTarget: null, announce: say(a.sex === "female" ? "Female body" : "Male body") };
     }
     case "select": {
-      if (!a.pick) return { ...s, selected: null, announce: s.selected ? say("Selection cleared") : s.announce };
+      if (!a.pick) {
+        // Inside an organ, clearing a part goes back to the organ as a whole.
+        if (s.open && s.selected?.id !== s.open) return { ...s, selected: { id: s.open, side: null }, announce: say(nameOf(s.open)) };
+        return { ...s, selected: null, open: null, announce: s.selected ? say("Selection cleared") : s.announce };
+      }
       const e = entryById(a.pick.id);
       if (!e) return s;
+      const open = openFor(s, e);
       const side = a.pick.side ? `, ${a.pick.side}` : "";
       return {
         ...s,
         selected: a.pick,
+        open,
         sex: e.sex === "both" ? s.sex : e.sex,
         hidden: s.hidden.filter((id) => id !== e.id),
         systems: s.systems[e.system] ? s.systems : { ...s.systems, [e.system]: true },
         region: s.region === "all" || s.region === e.region ? s.region : e.region,
         stepDir: 0,
-        announce: say(`${e.name}${side}. ${REGIONS.find((r) => r.id === e.region)?.name}, ${SYSTEMS.find((x) => x.id === e.system)?.name.toLowerCase()}.`),
+        announce: say(
+          e.parent
+            ? `${e.name}${side}, part of the ${nameOf(e.parent).toLowerCase()}.`
+            : `${e.name}${side}. ${REGIONS.find((r) => r.id === e.region)?.name}, ${SYSTEMS.find((x) => x.id === e.system)?.name.toLowerCase()}.`,
+        ),
       };
+    }
+    case "openOrgan": {
+      if (!a.id) {
+        if (!s.open) return s;
+        return { ...s, open: null, selected: { id: s.open, side: null }, stepDir: 0, announce: say(`Back to the whole ${nameOf(s.open).toLowerCase()}`) };
+      }
+      const e = entryById(a.id);
+      if (!e?.parts?.length) return s;
+      const n = partsOf(e.id, e.sex === "both" ? s.sex : e.sex).length;
+      const base = reducer(s, { type: "select", pick: { id: e.id, side: null } });
+      return { ...base, open: e.id, announce: say(`Exploring the ${e.name.toLowerCase()}: ${n} parts. Use the down arrow to step through them.`) };
     }
     case "step": {
       const feed = trackOf(s);
@@ -177,13 +211,14 @@ export function reducer(s: State, a: Action): State {
       const sel = s.selected ? entryById(s.selected.id) : undefined;
       const keep = a.region !== "all" && sel?.region === a.region;
       const name = a.region === "all" ? "Whole body" : REGIONS.find((r) => r.id === a.region)!.name;
-      return { ...s, region: a.region, selected: keep ? s.selected : null, stepDir: 0, announce: say(name) };
+      return { ...s, region: a.region, selected: keep ? s.selected : null, open: keep ? s.open : null, stepDir: 0, announce: say(name) };
     }
     case "toggleSystem": {
       const systems = { ...s.systems, [a.system]: !s.systems[a.system] };
       const off = s.selected && entryById(s.selected.id)?.system === a.system && !systems[a.system];
       const name = SYSTEMS.find((x) => x.id === a.system)!.name;
-      return { ...s, systems, selected: off ? null : s.selected, announce: say(`${name} ${systems[a.system] ? "shown" : "hidden"}`) };
+      const shut = s.open && entryById(s.open)?.system === a.system && !systems[a.system];
+      return { ...s, systems, selected: off ? null : s.selected, open: shut ? null : s.open, announce: say(`${name} ${systems[a.system] ? "shown" : "hidden"}`) };
     }
     case "setSystems":
       return { ...s, systems: { ...s.systems, ...a.systems } };
@@ -192,6 +227,7 @@ export function reducer(s: State, a: Action): State {
         ...s,
         hidden: s.hidden.includes(a.id) ? s.hidden : [...s.hidden, a.id],
         selected: s.selected?.id === a.id ? null : s.selected,
+        open: s.open === a.id ? null : s.open,
         announce: say(`${nameOf(a.id)} hidden`),
       };
     case "show":
@@ -220,7 +256,7 @@ export function reducer(s: State, a: Action): State {
       return {
         ...s,
         mode: a.mode,
-        selected: a.mode === "explore" ? s.selected : null,
+        selected: a.mode === "explore" ? s.selected ?? (s.open ? { id: s.open, side: null } : null) : null,
         quizPick: null,
         quizTarget: null,
         flash: null,
