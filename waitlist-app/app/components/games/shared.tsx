@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { track } from "../../../lib/analytics";
 import { copyText, useStreaks, useToday } from "../../../lib/games/store";
 import { DOODLES } from "./Doodles";
 
@@ -31,7 +32,11 @@ export function GameShell({
 }) {
   const today = useToday();
   const { streak, best } = useStreaks(streakKeys, today);
-  const t = THEMES[streakKeys[0]] ?? THEMES.case;
+  const gameKey = streakKeys[0];
+  useEffect(() => {
+    track("game_view", { game: gameKey });
+  }, [gameKey]);
+  const t = THEMES[gameKey] ?? THEMES.case;
   const Art = DOODLES[t.art];
   return (
     <main

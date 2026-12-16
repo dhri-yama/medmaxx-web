@@ -1,0 +1,405 @@
+/* Anatomy tab. Built on the site's dark palette (see globals.css). */
+
+.ax-page {
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 5.6rem 1.25rem 3rem;
+  font-family: var(--g-display), system-ui, sans-serif;
+}
+
+.ax-page ::selection {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--ink);
+}
+
+:where(.ax-page) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ax-page button:focus-visible,
+.ax-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ax-head h1 {
+  margin-top: 0.9rem;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.ax-head p {
+  max-width: 34rem;
+  margin-top: 0.7rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.ax-head .badge {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+/* ---- skull on the left, notes on the right ---- */
+
+.ax-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.6rem;
+}
+
+.ax-canvas {
+  position: relative;
+  height: min(72vh, 44rem);
+  min-height: 26rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 50% 42%, #141218 0%, #070707 70%);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.ax-canvas:active {
+  cursor: grabbing;
+}
+
+.ax-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ax-tip {
+  position: absolute;
+  z-index: 2;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #111;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(14px, -130%);
+}
+
+.ax-controls {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.ax-views {
+  display: flex;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(5, 5, 5, 0.85);
+  pointer-events: auto;
+}
+
+.ax-views button,
+.ax-toggle {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: rgba(242, 239, 233, 0.75);
+  transition: background 0.15s, color 0.15s;
+}
+
+.ax-views button:hover,
+.ax-toggle:hover {
+  background: #1b1b1b;
+  color: var(--ink);
+}
+
+.ax-toggle {
+  border: 1px solid var(--line);
+  background: rgba(5, 5, 5, 0.85);
+  pointer-events: auto;
+}
+
+.ax-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- the notes panel ---- */
+
+.ax-panel {
+  max-height: min(72vh, 44rem);
+  min-height: 26rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--card);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ax-bone-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ax-summary {
+  line-height: 1.55;
+}
+
+.ax-bone .ax-summary {
+  margin-top: 0.8rem;
+  font-size: 1.02rem;
+}
+
+.ax-panel section {
+  margin-top: 1.3rem;
+}
+
+.ax-panel h3 {
+  margin-bottom: 0.45rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ax-panel section p,
+.ax-panel li,
+.ax-panel dd {
+  color: rgba(242, 239, 233, 0.86);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.ax-back {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.ax-back:hover {
+  color: var(--ink);
+}
+
+.ax-kicker {
+  margin-top: 0.9rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ax-bone h2 {
+  margin-top: 0.3rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.ax-side {
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.ax-landmarks {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ax-landmarks div {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.75rem;
+  background: #0b0b0b;
+}
+
+.ax-landmarks dt {
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.ax-landmarks dd {
+  margin-top: 0.15rem;
+}
+
+.ax-clinical {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
+}
+
+.ax-clinical li::marker {
+  color: var(--highlight);
+}
+
+.ax-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.ax-step button {
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: left;
+}
+
+.ax-step button:last-child {
+  text-align: right;
+}
+
+.ax-step button:hover {
+  color: var(--ink);
+}
+
+.ax-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.ax-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.ax-list button span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.ax-list button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- where it is in the body ---- */
+
+.ax-locator {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 3.6rem;
+}
+
+.ax-locator svg {
+  width: 100%;
+  height: auto;
+}
+
+.ax-locator-body path {
+  fill: #1c1c1c;
+  stroke: #3a3a3a;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.ax-locator-head {
+  fill: var(--accent);
+}
+
+.ax-locator-glow {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ax-locator figcaption {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* On phones the notes sit below the skull; this chip jumps to them. */
+.ax-picked {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ax-credit {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .ax-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .ax-canvas {
+    height: 58vh;
+    min-height: 22rem;
+  }
+
+  .ax-panel {
+    max-height: none;
+    min-height: 0;
+    scroll-margin-top: 4.5rem;
+  }
+
+  :where(.ax-page) .ax-picked {
+    display: block;
+  }
+
+  .ax-controls {
+    flex-wrap: nowrap;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+  }
+
+  .ax-views button,
+  .ax-toggle {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
+  }
+}

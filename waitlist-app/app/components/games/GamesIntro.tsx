@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CLUES, CROSSWORDS, type Crossword } from "../../../data/games/crossword";
-import { mod, puzzleNumber, useStoredJSON, useToday } from "../../../lib/games/store";
+import type { Crossword } from "../../../lib/games/types";
+import { useDailySet } from "../../../lib/games/content";
+import { puzzleNumber, useStoredJSON, useToday } from "../../../lib/games/store";
 import { cheer } from "../../../lib/games/cheer";
+import { track } from "../../../lib/analytics";
 import { GridChar } from "./Doodles";
 
 const N = 5;
@@ -66,6 +68,9 @@ export default function GamesIntro() {
     return () => window.removeEventListener("mm:open-crossword", openIt);
   }, []);
 
+  const day = useDailySet<Crossword>("crossword", today);
+  const puzzle = day.items?.[0];
+
   if (today === null) return null;
 
   // Auto-opens when arriving from Home or Past year analysis, until today's puzzle is solved.
@@ -74,7 +79,7 @@ export default function GamesIntro() {
 
   return (
     <>
-      {open && <CrosswordModal today={today} onClose={close} onSolved={() => {
+      {open && puzzle && <CrosswordModal puzzle={puzzle} today={today} onClose={close} onSolved={() => {
             // Keep the popup open so the player sees the solved message.
             setManual(true);
             setStatus("done");
@@ -85,16 +90,20 @@ export default function GamesIntro() {
 }
 
 function CrosswordModal({
+  puzzle,
   today,
   onClose,
   onSolved,
 }: {
+  puzzle: Crossword;
   today: number;
   onClose: () => void;
   onSolved: () => void;
 }) {
   const number = puzzleNumber(today);
-  const puzzle = CROSSWORDS[mod(number - 1, CROSSWORDS.length)];
+  useEffect(() => {
+    track("crossword_open");
+  }, []);
   const clues = buildClues(puzzle);
   const [saved, setSaved] = useStoredJSON<Saved>(`mm:cross:${today}`, EMPTY);
   const [sel, setSel] = useState<Sel>({ r: 0, c: 0, dir: "A" });
@@ -151,6 +160,7 @@ function CrosswordModal({
     }).every(Boolean);
     if (done) {
       cheer("win");
+      track("crossword_solved");
       onSolved();
     }
   };
@@ -305,7 +315,7 @@ function CrosswordModal({
                             inputRef.current?.focus();
                           }}
                         >
-                          <b>{cl.n}</b> {CLUES[cl.word]}
+                          <b>{cl.n}</b> {puzzle.clues[cl.word]}
                         </button>
                       </li>
                     ))}

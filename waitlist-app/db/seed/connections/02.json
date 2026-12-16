@@ -1,0 +1,158 @@
+[
+ {"subject": "Microbiology (Bacteria)", "groups": [
+  {"name": "Spore-forming bacteria", "level": 1, "items": ["Bacillus anthracis", "Clostridium tetani", "Clostridium botulinum", "Clostridioides difficile"]},
+  {"name": "Encapsulated organisms", "level": 0, "items": ["Streptococcus pneumoniae", "Haemophilus influenzae type b", "Neisseria meningitidis", "Klebsiella pneumoniae"]},
+  {"name": "Obligate intracellular organisms", "level": 2, "items": ["Chlamydia trachomatis", "Rickettsia prowazekii", "Coxiella burnetii", "Orientia tsutsugamushi"]},
+  {"name": "Spirochaetes", "level": 3, "items": ["Treponema pallidum", "Borrelia burgdorferi", "Leptospira interrogans", "Borrelia recurrentis"]}
+ ]},
+ {"subject": "Pharmacology (Drug interactions)", "groups": [
+  {"name": "CYP450 inducers", "level": 1, "items": ["Rifampicin", "Phenobarbitone", "Griseofulvin", "St John's wort"]},
+  {"name": "CYP450 inhibitors", "level": 2, "items": ["Clarithromycin", "Ketoconazole", "Grapefruit juice", "Ritonavir"]},
+  {"name": "Cause a disulfiram-like reaction", "level": 3, "items": ["Metronidazole", "Cefoperazone", "Chlorpropamide", "Tinidazole"]},
+  {"name": "Cause haemolysis in G6PD deficiency", "level": 0, "items": ["Primaquine", "Dapsone", "Nitrofurantoin", "Sulfamethoxazole"]}
+ ]},
+ {"subject": "Anatomy (Lower limb)", "groups": [
+  {"name": "Contents of the femoral triangle", "level": 1, "items": ["Femoral nerve", "Femoral artery", "Femoral vein", "Deep inguinal lymph nodes"]},
+  {"name": "Hamstring muscles", "level": 0, "items": ["Semitendinosus", "Semimembranosus", "Biceps femoris long head", "Ischial part of adductor magnus"]},
+  {"name": "Tarsal bones", "level": 2, "items": ["Talus", "Calcaneus", "Navicular", "Cuboid"]},
+  {"name": "Structures behind the medial malleolus", "level": 3, "items": ["Tibialis posterior tendon", "Flexor digitorum longus", "Posterior tibial artery", "Flexor hallucis longus"]}
+ ]},
+ {"subject": "Endocrinology", "groups": [
+  {"name": "Features of Cushing's syndrome", "level": 0, "items": ["Moon face", "Purple striae", "Buffalo hump", "Proximal myopathy"]},
+  {"name": "Components of MEN 1", "level": 2, "items": ["Primary hyperparathyroidism", "Pituitary adenoma", "Gastrinoma", "Insulinoma"]},
+  {"name": "Components of MEN 2A", "level": 3, "items": ["Medullary thyroid carcinoma", "Phaeochromocytoma", "Hirschsprung disease", "Cutaneous lichen amyloidosis"]},
+  {"name": "Features of hypothyroidism", "level": 1, "items": ["Cold intolerance", "Weight gain", "Delayed ankle reflex relaxation", "Hoarse voice"]}
+ ]},
+ {"subject": "Gastroenterology", "groups": [
+  {"name": "Extra-intestinal features of IBD", "level": 2, "items": ["Erythema nodosum", "Pyoderma gangrenosum", "Primary sclerosing cholangitis", "Episcleritis"]},
+  {"name": "Causes of upper GI bleeding", "level": 0, "items": ["Peptic ulcer", "Oesophageal varices", "Mallory-Weiss tear", "Dieulafoy lesion"]},
+  {"name": "Child-Pugh score components", "level": 1, "items": ["Bilirubin", "Albumin", "INR", "Ascites"]},
+  {"name": "Polyposis syndromes", "level": 3, "items": ["Familial adenomatous polyposis", "Peutz-Jeghers syndrome", "Gardner syndrome", "Juvenile polyposis"]}
+ ]},
+ {"subject": "Pulmonology", "groups": [
+  {"name": "Obstructive lung diseases", "level": 0, "items": ["Asthma", "COPD", "Bronchiectasis", "Bronchiolitis obliterans"]},
+  {"name": "Occupational lung diseases", "level": 2, "items": ["Silicosis", "Asbestosis", "Byssinosis", "Coal worker's pneumoconiosis"]},
+  {"name": "Causes of an exudative pleural effusion", "level": 1, "items": ["Parapneumonic effusion", "Tuberculous pleurisy", "Malignant effusion", "Pancreatitis"]},
+  {"name": "Light's criteria measurements", "level": 3, "items": ["Pleural protein", "Serum protein", "Pleural LDH", "Serum LDH"]}
+ ]},
+ {"subject": "Nephrology", "groups": [
+  {"name": "Causes of nephrotic syndrome", "level": 1, "items": ["Minimal change disease", "Membranous nephropathy", "FSGS", "Diabetic nephropathy"]},
+  {"name": "Causes of nephritic syndrome", "level": 2, "items": ["Post-streptococcal glomerulonephritis", "IgA nephropathy", "Lupus nephritis", "Goodpasture syndrome"]},
+  {"name": "Indications for urgent dialysis", "level": 0, "items": ["Refractory hyperkalaemia", "Refractory pulmonary oedema", "Severe metabolic acidosis", "Uraemic pericarditis"]},
+  {"name": "Types of renal stone", "level": 3, "items": ["Calcium oxalate", "Struvite", "Uric acid", "Cystine"]}
+ ]},
+ {"subject": "Paediatrics (Exanthems)", "groups": [
+  {"name": "Childhood exanthems", "level": 0, "items": ["Measles", "Rubella", "Erythema infectiosum", "Roseola infantum"]},
+  {"name": "Features of Kawasaki disease", "level": 2, "items": ["Strawberry tongue", "Non-purulent conjunctivitis", "Cervical lymphadenopathy", "Periungual desquamation"]},
+  {"name": "Jones major criteria", "level": 1, "items": ["Carditis", "Migratory polyarthritis", "Sydenham's chorea", "Erythema marginatum"]},
+  {"name": "Features of congenital rubella", "level": 3, "items": ["Cataract", "Sensorineural deafness", "Patent ductus arteriosus", "Blueberry muffin rash"]}
+ ]},
+ {"subject": "Pharmacology (Antihypertensives)", "groups": [
+  {"name": "Safe in pregnancy", "level": 1, "items": ["Labetalol", "Methyldopa", "Nifedipine", "Hydralazine"]},
+  {"name": "Cause a dry cough", "level": 3, "items": ["Enalapril", "Lisinopril", "Captopril", "Perindopril"]},
+  {"name": "Used in a hypertensive emergency", "level": 2, "items": ["Sodium nitroprusside", "Esmolol", "Nicardipine", "Fenoldopam"]},
+  {"name": "Centrally acting", "level": 0, "items": ["Clonidine", "Moxonidine", "Guanfacine", "Rilmenidine"]}
+ ]},
+ {"subject": "Surgery (Thyroid and breast)", "groups": [
+  {"name": "Types of thyroid carcinoma", "level": 0, "items": ["Papillary", "Follicular", "Medullary", "Anaplastic"]},
+  {"name": "Nerves at risk in thyroidectomy", "level": 2, "items": ["Recurrent laryngeal nerve", "External laryngeal nerve", "Ansa cervicalis", "Cervical sympathetic chain"]},
+  {"name": "Triple assessment of a breast lump", "level": 1, "items": ["Clinical examination", "Mammography", "Ultrasound", "Core biopsy"]},
+  {"name": "Features of breast cancer on examination", "level": 3, "items": ["Peau d'orange", "Nipple retraction", "Skin tethering", "Fixity to the chest wall"]}
+ ]},
+ {"subject": "Microbiology (Parasites)", "groups": [
+  {"name": "Transmitted by mosquitoes", "level": 0, "items": ["Plasmodium vivax", "Wuchereria bancrofti", "Dengue virus", "Japanese encephalitis virus"]},
+  {"name": "Transmitted by sandflies", "level": 2, "items": ["Leishmania donovani", "Leishmania tropica", "Sandfly fever virus", "Bartonella bacilliformis"]},
+  {"name": "Infect by skin penetration", "level": 1, "items": ["Ancylostoma duodenale", "Necator americanus", "Schistosoma mansoni", "Schistosoma haematobium"]},
+  {"name": "Cause autoinfection", "level": 3, "items": ["Enterobius vermicularis", "Hymenolepis nana", "Taenia solium", "Cryptosporidium parvum"]}
+ ]},
+ {"subject": "Obstetrics (Antepartum)", "groups": [
+  {"name": "Components of the Bishop score", "level": 2, "items": ["Cervical dilatation", "Cervical effacement", "Station of the head", "Cervical consistency"]},
+  {"name": "Causes of antepartum haemorrhage", "level": 0, "items": ["Placenta praevia", "Abruptio placentae", "Vasa praevia", "Uterine rupture"]},
+  {"name": "Components of the biophysical profile", "level": 3, "items": ["Fetal breathing movements", "Fetal tone", "Amniotic fluid volume", "Non-stress test"]},
+  {"name": "Causes of polyhydramnios", "level": 1, "items": ["Oesophageal atresia", "Anencephaly", "Maternal diabetes", "Twin-twin transfusion"]}
+ ]},
+ {"subject": "Gynaecology", "groups": [
+  {"name": "Features of polycystic ovary syndrome", "level": 0, "items": ["Oligomenorrhoea", "Hirsutism", "Acne", "Acanthosis nigricans"]},
+  {"name": "Germ cell tumours of the ovary", "level": 2, "items": ["Dysgerminoma", "Yolk sac tumour", "Mature cystic teratoma", "Choriocarcinoma"]},
+  {"name": "Types of fibroid by position", "level": 1, "items": ["Submucous", "Intramural", "Subserous", "Cervical"]},
+  {"name": "Sex cord-stromal tumours of the ovary", "level": 3, "items": ["Granulosa cell tumour", "Thecoma", "Fibroma", "Sertoli-Leydig cell tumour"]}
+ ]},
+ {"subject": "Pathology (Tumour markers and genes)", "groups": [
+  {"name": "Tumour suppressor genes", "level": 1, "items": ["TP53", "RB1", "APC", "BRCA1"]},
+  {"name": "Oncogenes", "level": 2, "items": ["KRAS", "MYC", "HER2", "BCR-ABL"]},
+  {"name": "Hallmarks of malignancy on histology", "level": 0, "items": ["Pleomorphism", "Raised N:C ratio", "Atypical mitoses", "Loss of polarity"]},
+  {"name": "Carcinogens and their cancers", "level": 3, "items": ["Aflatoxin", "Vinyl chloride", "Aniline dyes", "Asbestos"]}
+ ]},
+ {"subject": "PSM (Epidemiology)", "groups": [
+  {"name": "Observational study designs", "level": 0, "items": ["Case-control study", "Cohort study", "Cross-sectional study", "Ecological study"]},
+  {"name": "Measures of a screening test", "level": 1, "items": ["Sensitivity", "Specificity", "Positive predictive value", "Negative predictive value"]},
+  {"name": "Types of bias", "level": 2, "items": ["Selection bias", "Recall bias", "Berkson's bias", "Lead-time bias"]},
+  {"name": "Levels of prevention", "level": 3, "items": ["Primordial", "Primary", "Secondary", "Tertiary"]}
+ ]},
+ {"subject": "Anatomy (Thorax)", "groups": [
+  {"name": "At the level of the sternal angle", "level": 2, "items": ["Tracheal bifurcation", "Start and end of the aortic arch", "Second costal cartilage", "Azygos vein entering the SVC"]},
+  {"name": "Branches of the arch of the aorta", "level": 0, "items": ["Brachiocephalic trunk", "Left common carotid", "Left subclavian", "Thyroidea ima"]},
+  {"name": "Contents of the posterior mediastinum", "level": 3, "items": ["Oesophagus", "Descending aorta", "Vagus nerves", "Sympathetic trunk"]},
+  {"name": "Openings into the right atrium", "level": 1, "items": ["Superior vena cava", "Inferior vena cava", "Coronary sinus", "Venae cordis minimae"]}
+ ]},
+ {"subject": "Pharmacology (Antivirals and antifungals)", "groups": [
+  {"name": "Nucleoside reverse transcriptase inhibitors", "level": 1, "items": ["Zidovudine", "Lamivudine", "Tenofovir", "Abacavir"]},
+  {"name": "Drugs for hepatitis C", "level": 3, "items": ["Sofosbuvir", "Daclatasvir", "Velpatasvir", "Ledipasvir"]},
+  {"name": "Echinocandins", "level": 2, "items": ["Caspofungin", "Micafungin", "Anidulafungin", "Rezafungin"]},
+  {"name": "Drugs for influenza", "level": 0, "items": ["Oseltamivir", "Zanamivir", "Baloxavir", "Peramivir"]}
+ ]},
+ {"subject": "Immunology", "groups": [
+  {"name": "Type I hypersensitivity", "level": 0, "items": ["Anaphylaxis", "Allergic rhinitis", "Atopic asthma", "Urticaria"]},
+  {"name": "Type II hypersensitivity", "level": 1, "items": ["Goodpasture syndrome", "Myasthenia gravis", "Graves' disease", "Haemolytic disease of the newborn"]},
+  {"name": "Type III hypersensitivity", "level": 2, "items": ["Serum sickness", "Arthus reaction", "Post-streptococcal GN", "SLE"]},
+  {"name": "Type IV hypersensitivity", "level": 3, "items": ["Contact dermatitis", "Mantoux test", "Tuberculoid leprosy", "Graft-versus-host disease"]}
+ ]},
+ {"subject": "Rheumatology", "groups": [
+  {"name": "Features of rheumatoid arthritis", "level": 0, "items": ["Swan-neck deformity", "Boutonniere deformity", "Ulnar deviation", "Z-thumb"]},
+  {"name": "Seronegative spondyloarthropathies", "level": 1, "items": ["Ankylosing spondylitis", "Reactive arthritis", "Psoriatic arthritis", "Enteropathic arthritis"]},
+  {"name": "Autoantibodies of SLE", "level": 2, "items": ["Anti-dsDNA", "Anti-Smith", "Antinuclear antibody", "Anti-ribosomal P"]},
+  {"name": "Features of systemic sclerosis (CREST)", "level": 3, "items": ["Calcinosis", "Raynaud's phenomenon", "Oesophageal dysmotility", "Telangiectasia"]}
+ ]},
+ {"subject": "Anaesthesia", "groups": [
+  {"name": "Depolarising and non-depolarising muscle relaxants", "level": 1, "items": ["Succinylcholine", "Rocuronium", "Vecuronium", "Atracurium"]},
+  {"name": "Intravenous induction agents", "level": 0, "items": ["Propofol", "Thiopentone", "Ketamine", "Etomidate"]},
+  {"name": "Local anaesthetics", "level": 2, "items": ["Lignocaine", "Bupivacaine", "Ropivacaine", "Chloroprocaine"]},
+  {"name": "Volatile anaesthetics", "level": 3, "items": ["Halothane", "Sevoflurane", "Desflurane", "Isoflurane"]}
+ ]},
+ {"subject": "Microbiology (Fungi)", "groups": [
+  {"name": "Dimorphic fungi", "level": 2, "items": ["Histoplasma", "Blastomyces", "Coccidioides", "Sporothrix"]},
+  {"name": "Cause superficial skin infections", "level": 0, "items": ["Trichophyton", "Microsporum", "Epidermophyton", "Malassezia furfur"]},
+  {"name": "Stains for fungi", "level": 1, "items": ["KOH mount", "Gomori methenamine silver", "India ink", "Calcofluor white"]},
+  {"name": "Causes of mycetoma", "level": 3, "items": ["Madurella mycetomatis", "Nocardia brasiliensis", "Actinomadura madurae", "Streptomyces somaliensis"]}
+ ]},
+ {"subject": "Medicine (Toxicology)", "groups": [
+  {"name": "Cause miosis", "level": 0, "items": ["Morphine", "Organophosphates", "Pontine haemorrhage", "Clonidine overdose"]},
+  {"name": "Cause mydriasis", "level": 1, "items": ["Datura", "Amphetamines", "Cocaine", "Tricyclic overdose"]},
+  {"name": "Removed well by haemodialysis", "level": 3, "items": ["Lithium", "Theophylline", "Phenobarbitone", "Valproate"]},
+  {"name": "Cause a high anion gap metabolic acidosis", "level": 2, "items": ["Diabetic ketoacidosis", "Lactic acidosis", "Uraemia", "Paraldehyde"]}
+ ]},
+ {"subject": "Physiology (Respiration)", "groups": [
+  {"name": "Lung volumes", "level": 0, "items": ["Tidal volume", "Residual volume", "Inspiratory reserve volume", "Expiratory reserve volume"]},
+  {"name": "Shift the O2 dissociation curve to the right", "level": 2, "items": ["Raised CO2", "Raised temperature", "Raised 2,3-BPG", "Fall in pH"]},
+  {"name": "Respiratory centres", "level": 3, "items": ["Dorsal respiratory group", "Ventral respiratory group", "Pneumotaxic centre", "Apneustic centre"]},
+  {"name": "Types of hypoxia", "level": 1, "items": ["Hypoxic", "Anaemic", "Stagnant", "Histotoxic"]}
+ ]},
+ {"subject": "Orthopaedics (Nerve injuries)", "groups": [
+  {"name": "Radial nerve injury", "level": 1, "items": ["Wrist drop", "Saturday night palsy", "Midshaft humerus fracture", "Loss of sensation over the first web space"]},
+  {"name": "Ulnar nerve injury", "level": 2, "items": ["Claw hand", "Froment's sign", "Card test", "Medial epicondyle fracture"]},
+  {"name": "Median nerve injury", "level": 0, "items": ["Ape thumb deformity", "Carpal tunnel syndrome", "Pen test", "Benediction hand"]},
+  {"name": "Common peroneal nerve injury", "level": 3, "items": ["Foot drop", "High-stepping gait", "Fibular neck fracture", "Tight plaster below the knee"]}
+ ]},
+ {"subject": "Biochemistry (Vitamins)", "groups": [
+  {"name": "Fat-soluble vitamins", "level": 0, "items": ["Vitamin A", "Vitamin D", "Vitamin E", "Vitamin K"]},
+  {"name": "Coenzyme forms of B vitamins", "level": 2, "items": ["Thiamine pyrophosphate", "FAD", "NAD", "Pyridoxal phosphate"]},
+  {"name": "Enzymes of the urea cycle", "level": 3, "items": ["Carbamoyl phosphate synthetase I", "Ornithine transcarbamylase", "Argininosuccinate synthetase", "Arginase"]},
+  {"name": "Rate-limiting enzymes", "level": 1, "items": ["HMG-CoA reductase", "Phosphofructokinase-1", "Glycogen phosphorylase", "Carnitine acyltransferase I"]}
+ ]},
+ {"subject": "Pharmacology (Adverse effects mix)", "groups": [
+  {"name": "Cause SLE-like syndrome", "level": 2, "items": ["Hydralazine", "Procainamide", "Isoniazid", "Minocycline"]},
+  {"name": "Cause QT prolongation", "level": 1, "items": ["Azithromycin", "Sotalol", "Methadone", "Ondansetron"]},
+  {"name": "Cause Stevens-Johnson syndrome", "level": 0, "items": ["Carbamazepine", "Lamotrigine", "Allopurinol", "Nevirapine"]},
+  {"name": "Cause hyperprolactinaemia", "level": 3, "items": ["Metoclopramide", "Risperidone", "Methyldopa", "Sulpiride"]}
+ ]}
+]

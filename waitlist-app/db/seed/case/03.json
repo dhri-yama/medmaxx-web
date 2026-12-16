@@ -1,0 +1,229 @@
+[
+ {"id": "diabetic-ketoacidosis", "subject": "Endocrinology", "answer": "Diabetic ketoacidosis",
+  "clues": [
+   "A 17-year-old girl is brought in drowsy after 2 days of vomiting and abdominal pain.",
+   "She has been passing a lot of urine and drinking water constantly for 3 weeks.",
+   "She is breathing deeply and quickly, and her breath smells fruity.",
+   "She is dehydrated with a pulse of 124/min and BP 90/60 mmHg.",
+   "Blood glucose is 480 mg/dL and urine ketones are 3+.",
+   "Arterial pH is 7.08, bicarbonate 8 mmol/L, with a high anion gap."],
+  "followups": [
+   {"q": "What is the deep, rapid breathing called?", "options": ["Cheyne-Stokes breathing", "Kussmaul breathing", "Biot's breathing", "Apneustic breathing"], "answer": 1, "why": "Kussmaul breathing is the respiratory compensation for metabolic acidosis."},
+   {"q": "Before starting insulin, which level must be checked?", "options": ["Sodium", "Potassium", "Calcium", "Phosphate"], "answer": 1, "why": "Insulin drives potassium into cells. If K is under 3.3 mmol/L, replace it before insulin."},
+   {"q": "Which complication is a particular risk in children during treatment?", "options": ["Central pontine myelinolysis", "Cerebral oedema", "Hypercalcaemia", "Pancreatitis"], "answer": 1, "why": "Cerebral oedema, linked to rapid fluid and osmolar shifts. Watch for headache and falling consciousness."}],
+  "facts": [
+   "Triad: hyperglycaemia, ketonaemia and metabolic acidosis.",
+   "Treatment: IV fluids first, then fixed-rate IV insulin 0.1 unit/kg/hour, potassium replacement.",
+   "Add dextrose when glucose falls to about 250 mg/dL, and continue insulin until ketones clear.",
+   "Common triggers: infection, missed insulin, first presentation of type 1 diabetes."],
+  "ref": "Harrison's Principles of Internal Medicine. ISPAD guidelines."},
+
+ {"id": "leprosy", "subject": "Dermatology", "answer": "Leprosy",
+  "clues": [
+   "A 35-year-old labourer has a patch on his forearm for a year.",
+   "The patch is lighter than the surrounding skin and does not itch.",
+   "He burnt his hand on a cooking pot last month without feeling it.",
+   "The patch has lost sensation to touch and temperature, and there is no sweating over it.",
+   "The ulnar nerve at the elbow is thickened and tender.",
+   "A slit-skin smear shows acid-fast bacilli in clumps."],
+  "followups": [
+   {"q": "What are the clumps of bacilli called?", "options": ["Cords", "Globi", "Palisades", "Chinese letters"], "answer": 1, "why": "Globi are clumps of Mycobacterium leprae inside macrophages."},
+   {"q": "How many patches classify leprosy as multibacillary under NLEP?", "options": ["More than 2", "More than 5", "More than 10", "Any number with nerve thickening only"], "answer": 1, "why": "Six or more patches, more than one nerve involved, or a positive smear makes it multibacillary."},
+   {"q": "Which drug in the MDT causes reddish-brown skin discolouration?", "options": ["Rifampicin", "Clofazimine", "Dapsone", "Ofloxacin"], "answer": 1, "why": "Clofazimine causes skin pigmentation. Rifampicin turns body fluids orange."}],
+  "facts": [
+   "Cardinal signs: hypopigmented anaesthetic patch, thickened nerve, positive smear.",
+   "Mycobacterium leprae grows best in cooler parts of the body and cannot be cultured in vitro.",
+   "MDT for MB leprosy: rifampicin, clofazimine and dapsone for 12 months.",
+   "Lepra reactions: type 1 (reversal) and type 2 (erythema nodosum leprosum)."],
+  "ref": "Park's Textbook of PSM. IADVL Textbook of Dermatology."},
+
+ {"id": "pheochromocytoma", "subject": "Endocrinology", "answer": "Pheochromocytoma",
+  "clues": [
+   "A 38-year-old woman has episodes of pounding headache several times a week.",
+   "During the episodes she sweats heavily and her heart races.",
+   "She feels anxious and goes pale during attacks.",
+   "BP during an episode was 220/120 mmHg. Between episodes it is mildly raised.",
+   "Blood glucose is mildly high. She has lost weight.",
+   "Plasma free metanephrines are markedly raised, and CT shows a 4 cm adrenal mass."],
+  "followups": [
+   {"q": "Which drug must be started before surgery?", "options": ["Propranolol alone", "Phenoxybenzamine (alpha-blocker)", "Furosemide", "Spironolactone"], "answer": 1, "why": "Alpha-blockade first (phenoxybenzamine or doxazosin) for 10 to 14 days, then add a beta-blocker."},
+   {"q": "Why must a beta-blocker never be started first?", "options": ["It causes hypoglycaemia", "Unopposed alpha stimulation can cause a hypertensive crisis", "It worsens tachycardia", "It blocks metanephrine testing"], "answer": 1, "why": "Blocking beta-2 vasodilation leaves alpha vasoconstriction unopposed."},
+   {"q": "What is the 'rule of 10' about?", "options": ["10% are bilateral, extra-adrenal, malignant, familial and so on", "10% mortality", "10 mm size cut-off", "10 times normal catecholamines"], "answer": 0, "why": "The old rule says about 10% each are bilateral, extra-adrenal, malignant, familial and in children. More are now known to be familial."}],
+  "facts": [
+   "Classic triad: headache, sweating, palpitations.",
+   "Associations: MEN 2A and 2B, von Hippel-Lindau, neurofibromatosis type 1.",
+   "Imaging after biochemical confirmation: CT or MRI, then MIBG or PET for spread.",
+   "Arises from chromaffin cells of the adrenal medulla."],
+  "ref": "Harrison's Principles of Internal Medicine. Williams Textbook of Endocrinology."},
+
+ {"id": "duodenal-atresia", "subject": "Paediatric Surgery", "answer": "Duodenal atresia",
+  "clues": [
+   "A newborn girl starts vomiting within hours of her first feed.",
+   "The vomit is green.",
+   "Her mother had polyhydramnios in pregnancy.",
+   "The baby has upslanting eyes, a flat nasal bridge and a single palmar crease.",
+   "The upper abdomen is a little full but the lower abdomen is scaphoid.",
+   "Abdominal X-ray shows a double bubble with no gas beyond."],
+  "followups": [
+   {"q": "Which chromosomal condition is most associated?", "options": ["Turner syndrome", "Down syndrome", "Edwards syndrome", "Klinefelter syndrome"], "answer": 1, "why": "About 30% of babies with duodenal atresia have Down syndrome."},
+   {"q": "Why is the vomit green?", "options": ["Gastric outlet obstruction", "The block is usually below the ampulla of Vater", "Swallowed meconium", "Infection"], "answer": 1, "why": "The obstruction is usually distal to the ampulla, so bile enters the vomit."},
+   {"q": "What is the operation?", "options": ["Pyloromyotomy", "Duodenoduodenostomy", "Gastrojejunostomy alone", "Ladd's procedure"], "answer": 1, "why": "A diamond-shaped duodenoduodenostomy (Kimura) bypasses the atresia."}],
+  "facts": [
+   "Failure of recanalisation of the duodenum in the 8th to 10th week.",
+   "A double bubble can be seen on antenatal ultrasound.",
+   "Associated: annular pancreas, malrotation, cardiac defects, VACTERL.",
+   "Pyloric stenosis, by contrast, has non-bilious vomiting at 3 to 6 weeks."],
+  "ref": "Bailey and Love's Short Practice of Surgery. Nelson Textbook of Pediatrics."},
+
+ {"id": "datura-poisoning", "subject": "Forensic Medicine", "answer": "Datura poisoning",
+  "clues": [
+   "A 28-year-old man is brought in confused and agitated after eating sweets offered by a stranger on a train.",
+   "His wallet and phone are missing.",
+   "He is picking at imaginary threads in the air and talking nonsense.",
+   "His skin is hot, dry and flushed. Temperature is 38.8 °C.",
+   "Pupils are widely dilated and do not react. Pulse is 140/min and his bladder is full.",
+   "Seeds that are kidney-shaped, flat and yellowish-brown are found in the sweets."],
+  "followups": [
+   {"q": "Which alkaloids are responsible?", "options": ["Nicotine and lobeline", "Atropine, hyoscine and hyoscyamine", "Strychnine and brucine", "Aconitine"], "answer": 1, "why": "Datura contains the belladonna alkaloids, which block muscarinic receptors."},
+   {"q": "Which antidote may be used in severe cases?", "options": ["Atropine", "Physostigmine", "Pralidoxime", "Naloxone"], "answer": 1, "why": "Physostigmine crosses the blood-brain barrier and reverses central anticholinergic effects."},
+   {"q": "What is this crime called when used to rob people?", "options": ["Road poisoning", "Stupefying for robbery", "Cattle poisoning", "Homicidal poisoning"], "answer": 1, "why": "Datura is a classic stupefying poison, given to travellers to rob them (road poisoning)."}],
+  "facts": [
+   "Mnemonic: dry as a bone, red as a beet, blind as a bat, hot as a hare, mad as a hatter.",
+   "Seeds resemble chilli seeds but are larger, kidney-shaped and have no pungent smell.",
+   "Treatment: gastric lavage, activated charcoal, sedation with benzodiazepines, cooling.",
+   "Urinary retention is common; catheterise."],
+  "ref": "Reddy's Synopsis of Forensic Medicine and Toxicology."},
+
+ {"id": "infective-endocarditis", "subject": "Cardiology", "answer": "Infective endocarditis",
+  "clues": [
+   "A 32-year-old man has had low-grade fever and tiredness for 5 weeks.",
+   "He had rheumatic heart disease as a child and had a tooth extracted 2 months ago.",
+   "He has lost weight and his joints ache. The spleen tip is palpable.",
+   "There is a new pansystolic murmur at the apex. His fingers show splinter haemorrhages.",
+   "There are painful red nodules on his finger pulps and flame haemorrhages with pale centres in the retina.",
+   "Three blood cultures grow Streptococcus viridans, and echo shows a vegetation on the mitral valve."],
+  "followups": [
+   {"q": "What are the painful finger-pulp nodules called?", "options": ["Janeway lesions", "Osler's nodes", "Heberden's nodes", "Bouchard's nodes"], "answer": 1, "why": "Osler's nodes are painful (immune complex). Janeway lesions are painless (septic emboli) on palms and soles."},
+   {"q": "Which criteria are used to diagnose it?", "options": ["Jones criteria", "Modified Duke criteria", "Light's criteria", "Centor criteria"], "answer": 1, "why": "Modified Duke criteria: blood cultures and echo are the two major criteria."},
+   {"q": "Which organism is commonest in IV drug users with tricuspid valve disease?", "options": ["Streptococcus viridans", "Staphylococcus aureus", "Enterococcus", "HACEK"], "answer": 1, "why": "Staphylococcus aureus, often on the tricuspid valve."}],
+  "facts": [
+   "Take at least 3 sets of blood cultures from separate sites before antibiotics.",
+   "Subacute disease: viridans streptococci on damaged valves. Acute: S. aureus on normal valves.",
+   "Treatment: 4 to 6 weeks of IV antibiotics; surgery for heart failure, abscess or large vegetations.",
+   "Streptococcus gallolyticus (bovis) endocarditis calls for a colonoscopy."],
+  "ref": "Harrison's Principles of Internal Medicine. ESC endocarditis guidelines."},
+
+ {"id": "congenital-hypothyroidism", "subject": "Paediatrics", "answer": "Congenital hypothyroidism",
+  "clues": [
+   "A 6-week-old baby girl is brought in because she sleeps most of the day and feeds poorly.",
+   "She was born after 42 weeks and weighed 4 kg.",
+   "Her jaundice has lasted since the first week.",
+   "She is constipated, has a hoarse cry and her tongue looks large.",
+   "There is an umbilical hernia and the posterior fontanelle is still wide open.",
+   "TSH is 120 mIU/L and free T4 is low."],
+  "followups": [
+   {"q": "What is the most common cause worldwide (outside iodine-deficient areas)?", "options": ["Dyshormonogenesis", "Thyroid dysgenesis", "Maternal antibodies", "Pituitary failure"], "answer": 1, "why": "Thyroid dysgenesis (an absent, small or ectopic gland) causes about 85%."},
+   {"q": "When should treatment be started for the best IQ outcome?", "options": ["Within the first 2 weeks of life", "By 6 months", "By 1 year", "Once symptoms appear"], "answer": 0, "why": "Levothyroxine within 2 weeks of birth gives near-normal intelligence. This is why newborn screening matters."},
+   {"q": "What is the starting dose of levothyroxine?", "options": ["1 to 2 µg/kg/day", "10 to 15 µg/kg/day", "50 µg/kg/day", "100 µg per day for all"], "answer": 1, "why": "10 to 15 µg/kg/day, aiming to normalise T4 quickly."}],
+  "facts": [
+   "Most babies look normal at birth because maternal T4 crosses the placenta.",
+   "Newborn screening uses TSH on a heel-prick sample after 48 to 72 hours.",
+   "Signs: prolonged jaundice, large tongue, hoarse cry, umbilical hernia, delayed bone age.",
+   "Untreated, it causes intellectual disability and short stature (cretinism)."],
+  "ref": "OP Ghai Essential Pediatrics. Nelson Textbook of Pediatrics."},
+
+ {"id": "paracetamol-poisoning", "subject": "Pharmacology / Toxicology", "answer": "Paracetamol poisoning",
+  "clues": [
+   "A 19-year-old student took a handful of tablets after failing an exam, 6 hours ago.",
+   "She had nausea and vomited once but now says she feels fine.",
+   "Examination is normal apart from mild tenderness under the right ribs.",
+   "She says the tablets were the ones her mother uses for fever and headache.",
+   "Two days later her ALT is 4,200 U/L and INR is 2.8.",
+   "The drug level at 6 hours was well above the treatment line on the nomogram."],
+  "followups": [
+   {"q": "What is the antidote?", "options": ["Flumazenil", "N-acetylcysteine", "Naloxone", "Fomepizole"], "answer": 1, "why": "N-acetylcysteine refills glutathione, which neutralises the toxic metabolite NAPQI."},
+   {"q": "Which zone of the liver lobule is damaged most?", "options": ["Zone 1 (periportal)", "Zone 3 (centrilobular)", "Zone 2", "Bile ducts"], "answer": 1, "why": "Zone 3 has the most CYP2E1 activity, where NAPQI is made."},
+   {"q": "When is NAC most effective?", "options": ["Within 8 hours of ingestion", "Only after 24 hours", "Only when the liver tests are abnormal", "Only if the patient vomits"], "answer": 0, "why": "Most effective within 8 to 10 hours, but still given in late presentations and liver failure."}],
+  "facts": [
+   "Toxic dose: over 150 mg/kg. Patients look well for the first day, which is why it is missed.",
+   "Plot a level taken 4 hours or more after ingestion on the Rumack-Matthew nomogram.",
+   "Risk is higher with alcohol use, malnutrition and enzyme-inducing drugs.",
+   "King's College criteria guide referral for liver transplant."],
+  "ref": "KD Tripathi's Essentials of Medical Pharmacology. Harrison's Principles of Internal Medicine."},
+
+ {"id": "henoch-schonlein-purpura", "subject": "Paediatrics", "answer": "Henoch-Schönlein purpura",
+  "clues": [
+   "A 6-year-old boy has a rash on his legs and buttocks for 3 days.",
+   "He had a cold a week ago.",
+   "His knees and ankles hurt and are a little swollen.",
+   "The rash is made of raised, purple spots that do not fade on pressing.",
+   "He has colicky abdominal pain and his stool tests positive for blood. Urine shows red cells.",
+   "His platelet count and clotting tests are normal."],
+  "followups": [
+   {"q": "Which immunoglobulin is deposited in the vessel walls?", "options": ["IgG", "IgA", "IgM", "IgE"], "answer": 1, "why": "IgA, which is why it is now also called IgA vasculitis."},
+   {"q": "Which abdominal complication should be watched for?", "options": ["Volvulus", "Intussusception", "Appendicitis", "Pancreatitis"], "answer": 1, "why": "Ileo-ileal intussusception is the classic complication."},
+   {"q": "What determines long-term outcome?", "options": ["Skin involvement", "Kidney involvement", "Joint involvement", "Age at onset"], "answer": 1, "why": "Kidney involvement decides the prognosis, so urine and BP are checked for months."}],
+  "facts": [
+   "The most common vasculitis of childhood, usually after an upper respiratory infection.",
+   "Palpable purpura with a normal platelet count is the key.",
+   "Mostly self-limiting. Steroids help severe abdominal pain.",
+   "Follow urine and BP for at least 6 months."],
+  "ref": "OP Ghai Essential Pediatrics. Nelson Textbook of Pediatrics."},
+
+ {"id": "pulmonary-embolism", "subject": "Medicine", "answer": "Pulmonary embolism",
+  "clues": [
+   "A 48-year-old woman is suddenly short of breath on day 5 after a hip replacement.",
+   "She has sharp pain on the right side of the chest that is worse when she breathes in.",
+   "She coughed up a little blood.",
+   "Pulse is 118/min, respiratory rate 28/min and SpO2 is 88% on room air. The chest is clear.",
+   "Her right calf is swollen and tender. ECG shows sinus tachycardia with S1Q3T3.",
+   "CT pulmonary angiography shows a filling defect in the right pulmonary artery."],
+  "followups": [
+   {"q": "Which scoring rule estimates the pre-test probability?", "options": ["CURB-65", "Wells score", "CHA2DS2-VASc", "Glasgow-Blatchford"], "answer": 1, "why": "The Wells score. A low score with a negative D-dimer rules it out."},
+   {"q": "What is the most common ECG finding?", "options": ["S1Q3T3", "Sinus tachycardia", "Right bundle branch block", "Atrial fibrillation"], "answer": 1, "why": "Sinus tachycardia. S1Q3T3 is classic but uncommon."},
+   {"q": "When is thrombolysis indicated?", "options": ["All PE", "Massive PE with shock or hypotension", "Small subsegmental PE", "PE in pregnancy only"], "answer": 1, "why": "Thrombolysis for high-risk (massive) PE with sustained hypotension."}],
+  "facts": [
+   "Virchow's triad: stasis, endothelial injury and hypercoagulability.",
+   "Most emboli come from deep veins of the legs and pelvis.",
+   "Treatment: anticoagulation with heparin or a DOAC for at least 3 months.",
+   "Prevent it with early mobilisation and thromboprophylaxis after surgery."],
+  "ref": "Harrison's Principles of Internal Medicine. ESC pulmonary embolism guidelines."},
+
+ {"id": "multiple-myeloma", "subject": "Haematology", "answer": "Multiple myeloma",
+  "clues": [
+   "A 66-year-old man has had back pain for 3 months that is worse at night.",
+   "He is tired and has had two chest infections this winter.",
+   "He is constipated, thirsty and passes a lot of urine.",
+   "Hb is 8.5 g/dL, ESR is 110 mm/h, calcium is 12.4 mg/dL and creatinine is 2.3 mg/dL.",
+   "Skull X-ray shows multiple punched-out lytic lesions. The smear shows rouleaux.",
+   "Serum protein electrophoresis shows an M spike, and the marrow has 35% plasma cells."],
+  "followups": [
+   {"q": "What does CRAB stand for?", "options": ["Cough, rash, anaemia, bleeding", "Calcium high, renal failure, anaemia, bone lesions", "Cachexia, renal stones, arthritis, back pain", "Cytopenia, rouleaux, amyloid, Bence Jones"], "answer": 1, "why": "Hypercalcaemia, renal impairment, anaemia and bone lesions define end-organ damage."},
+   {"q": "Which urine protein is characteristic?", "options": ["Tamm-Horsfall protein", "Bence Jones protein (free light chains)", "Albumin only", "Myoglobin"], "answer": 1, "why": "Free light chains, which can damage the kidney (cast nephropathy)."},
+   {"q": "Why can an isotope bone scan miss the lesions?", "options": ["The lesions are too small", "The lesions are purely lytic with little osteoblastic activity", "Calcium blocks the isotope", "Renal failure"], "answer": 1, "why": "Myeloma lesions are lytic with little new bone formation, so a skeletal survey, CT or MRI is used."}],
+  "facts": [
+   "Malignant proliferation of plasma cells, making a monoclonal immunoglobulin.",
+   "Most common M protein: IgG, then IgA.",
+   "Treatment: bortezomib-lenalidomide-dexamethasone, then autologous stem cell transplant if fit.",
+   "Complications include AL amyloidosis, hyperviscosity and infections."],
+  "ref": "Harrison's Principles of Internal Medicine. Robbins Basic Pathology."},
+
+ {"id": "acute-cholecystitis", "subject": "Surgery", "answer": "Acute cholecystitis",
+  "clues": [
+   "A 45-year-old woman has pain in the upper right abdomen for 2 days.",
+   "The pain began after a heavy fried meal and has not eased.",
+   "She has fever of 38.4 °C and has vomited twice. She is not jaundiced.",
+   "The pain spreads to the tip of her right shoulder.",
+   "When pressing below the right ribs, she stops breathing in halfway because of pain.",
+   "Ultrasound shows gallstones, a thickened gallbladder wall and fluid around the gallbladder."],
+  "followups": [
+   {"q": "What is the sign in clue 5 called?", "options": ["Boas' sign", "Murphy's sign", "Courvoisier's sign", "McBurney's sign"], "answer": 1, "why": "Murphy's sign: inspiration stops when the inflamed gallbladder meets the examining hand."},
+   {"q": "Which criteria grade the severity?", "options": ["Ranson criteria", "Tokyo guidelines", "Rome criteria", "Glasgow criteria"], "answer": 1, "why": "The Tokyo guidelines grade acute cholecystitis and cholangitis."},
+   {"q": "What is the preferred timing of cholecystectomy in a fit patient?", "options": ["Within 72 hours to 1 week (early)", "After 6 months", "Never", "Only after recurrence"], "answer": 0, "why": "Early laparoscopic cholecystectomy in the same admission is preferred for fit patients."}],
+  "facts": [
+   "Over 90% are due to a stone blocking the cystic duct.",
+   "Pain is referred to the right shoulder tip through the phrenic nerve. Boas' sign is an area of increased sensation below the right scapula.",
+   "Acalculous cholecystitis occurs in very sick ICU patients.",
+   "Charcot's triad (fever, jaundice, pain) suggests cholangitis instead."],
+  "ref": "Bailey and Love's Short Practice of Surgery. SRB's Manual of Surgery."}
+]

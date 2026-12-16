@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CASES, DIAGNOSES, type Case } from "../../../data/games/cases";
+import type { Case } from "../../../lib/games/types";
+import { useDailySet, usePools } from "../../../lib/games/content";
 import {
   SHARE_FOOTER,
-  mod,
   puzzleNumber,
   recordDaily,
   useStoredJSON,
@@ -22,12 +22,13 @@ const isRight = (c: Case, guess: string) => guess === c.answer || !!c.also?.incl
 
 export default function CaseGame() {
   const today = useToday();
-  // null = today's case. A number = a practice case that never touches the streak.
-  const [practice, setPractice] = useState<number | null>(null);
+  // 0 = today's case. n > 0 = a practice case (from n scheduled days earlier) that never touches the streak.
+  const [back, setBack] = useState(0);
 
   const number = today === null ? 0 : puzzleNumber(today);
-  const dailyIndex = mod(number - 1, CASES.length);
-  const index = practice ?? dailyIndex;
+  const day = useDailySet<Case>("case", today, back);
+  const pools = usePools();
+  const c = day.items?.[0];
 
   return (
     <GameShell
@@ -42,19 +43,20 @@ export default function CaseGame() {
         "Everyone gets the same case each day. Your streak counts days you finish.",
       ]}
     >
-      {today === null ? (
+      {day.error ? (
+        <p className="g-muted">Couldn&rsquo;t load today&rsquo;s case. Check your connection and refresh.</p>
+      ) : today === null || !c || !pools ? (
         <p className="g-muted">Loading today&rsquo;s case…</p>
       ) : (
         <CaseRound
-          key={practice ?? "daily"}
-          c={CASES[index]}
-          storageKey={practice === null ? `mm:case:${today}` : null}
-          label={practice === null ? `Case #${number}` : "Practice case"}
-          onDone={() => practice === null && recordDaily("case", today)}
-          onNext={() =>
-            setPractice(practice === null ? mod(dailyIndex + 1, CASES.length) : mod(practice + 1, CASES.length))
-          }
-          onBackToDaily={practice === null ? undefined : () => setPractice(null)}
+          key={back}
+          c={c}
+          diagnoses={pools.diagnoses}
+          storageKey={back === 0 ? `mm:case:${today}` : null}
+          label={back === 0 ? `Case #${number}` : "Practice case"}
+          onDone={() => back === 0 && recordDaily("case", today)}
+          onNext={() => setBack((b) => b + 1)}
+          onBackToDaily={back === 0 ? undefined : () => setBack(0)}
           number={number}
         />
       )}
@@ -64,6 +66,7 @@ export default function CaseGame() {
 
 function CaseRound({
   c,
+  diagnoses,
   storageKey,
   label,
   number,
@@ -72,6 +75,7 @@ function CaseRound({
   onBackToDaily,
 }: {
   c: Case;
+  diagnoses: string[];
   storageKey: string | null;
   label: string;
   number: number;
@@ -148,7 +152,7 @@ function CaseRound({
       {!diagnosed && (
         <div className="g-input-row">
           <Picker
-            options={DIAGNOSES}
+            options={diagnoses}
             taken={round.g}
             onPick={guess}
             placeholder={`Guess ${round.g.length + 1} of ${MAX_GUESSES}: type a diagnosis`}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { track } from "../analytics";
 
 /* ------------------------------------------------------------------ */
 /* Daily numbering. Puzzles roll over at midnight IST, same for all.   */
@@ -116,6 +117,7 @@ export const NO_STREAK: Streak = { last: -1, streak: 0, best: 0, played: 0 };
 const streakKey = (game: string) => `mm:streak:${game}`;
 
 export function recordDaily(game: string, day: number) {
+  track("game_complete", { game });
   let prev = NO_STREAK;
   try {
     const raw = readRaw(streakKey(game));

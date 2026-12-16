@@ -1,0 +1,830 @@
+[
+ {
+  "id": "neurotoxic-snakebite",
+  "subject": "Medicine / Toxicology",
+  "answer": "Neurotoxic snakebite",
+  "clues": [
+   "A 25-year-old farmer woke at 3 am with abdominal pain and vomiting.",
+   "He had been sleeping on the floor of his hut. There is no obvious wound.",
+   "By morning his eyelids are drooping and he sees double.",
+   "He cannot swallow his saliva and his voice is nasal. The 20-minute whole blood clotting test is normal.",
+   "He is struggling to breathe and his neck muscles are weak (broken-neck sign).",
+   "Two tiny fang marks are found on his little finger, and a black-and-white banded snake is found in the hut."
+  ],
+  "followups": [
+   {
+    "q": "Which snake most likely bit him?",
+    "options": [
+     "Russell's viper",
+     "Common krait",
+     "Saw-scaled viper",
+     "Cobra"
+    ],
+    "answer": 1,
+    "why": "The common krait bites at night, often painlessly, while people sleep on the floor. Its venom is neurotoxic."
+   },
+   {
+    "q": "What is the Indian polyvalent antivenom effective against?",
+    "options": [
+     "Only cobra",
+     "The Big Four: cobra, krait, Russell's viper, saw-scaled viper",
+     "All snakes in India",
+     "Only vipers"
+    ],
+    "answer": 1,
+    "why": "Polyvalent ASV covers the Big Four."
+   },
+   {
+    "q": "Which drugs are tried with cobra bites (but help less with krait)?",
+    "options": [
+     "Atropine and neostigmine",
+     "Steroids and antihistamines",
+     "Vitamin K and FFP",
+     "Heparin"
+    ],
+    "answer": 0,
+    "why": "Neostigmine with atropine can reverse postsynaptic block in cobra bites. Krait toxin acts presynaptically and responds poorly."
+   }
+  ],
+  "facts": [
+   "Neurotoxic bites cause descending paralysis: ptosis first, then bulbar and respiratory muscles.",
+   "The 20WBCT detects viper coagulopathy. It is normal in krait and cobra bites.",
+   "Give ASV and support breathing with ventilation if needed.",
+   "Avoid tourniquets, cutting and sucking the wound."
+  ],
+  "ref": "National Snakebite Management Protocol (India). Reddy's Synopsis of Forensic Medicine and Toxicology."
+ },
+ {
+  "id": "typhoid",
+  "subject": "Medicine",
+  "answer": "Typhoid fever",
+  "clues": [
+   "A 20-year-old hostel student has had fever for 9 days.",
+   "The fever rose step by step, higher each evening, with headache and dull abdominal pain.",
+   "He was constipated at first, now has pea-soup diarrhoea. He eats outside every day.",
+   "His pulse is 84/min despite a temperature of 39.5 °C. His tongue is coated.",
+   "There are a few rose-coloured spots on his trunk and the spleen is just palpable.",
+   "Blood culture grows Salmonella Typhi."
+  ],
+  "followups": [
+   {
+    "q": "What is the pulse-temperature mismatch called?",
+    "options": [
+     "Relative bradycardia (Faget's sign)",
+     "Pulsus paradoxus",
+     "Water-hammer pulse",
+     "Pulsus alternans"
+    ],
+    "answer": 0,
+    "why": "Relative bradycardia, a pulse slower than the fever would suggest."
+   },
+   {
+    "q": "Which test is most useful in the first week?",
+    "options": [
+     "Widal test",
+     "Blood culture",
+     "Stool culture",
+     "Urine culture"
+    ],
+    "answer": 1,
+    "why": "Blood culture is positive in the first week. Widal rises later and is unreliable."
+   },
+   {
+    "q": "Which is the serious complication in the third week?",
+    "options": [
+     "Meningitis",
+     "Intestinal perforation and bleeding",
+     "Pancreatitis",
+     "Endocarditis"
+    ],
+    "answer": 1,
+    "why": "Ulceration of Peyer's patches in the ileum can perforate or bleed in the third week."
+   }
+  ],
+  "facts": [
+   "Faeco-oral spread. Humans are the only reservoir; the gallbladder harbours carriers.",
+   "Culture by week: Blood, Antibodies (Widal), Stool, Urine (BASU).",
+   "Treatment in India: ceftriaxone or azithromycin because of fluoroquinolone resistance.",
+   "Typhoid conjugate vaccine is given from 6 months of age."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Park's Textbook of PSM."
+ },
+ {
+  "id": "systemic-lupus",
+  "subject": "Rheumatology",
+  "answer": "Systemic lupus erythematosus",
+  "clues": [
+   "A 24-year-old woman has had joint pains in her hands and wrists for 3 months.",
+   "She feels tired and has lost hair. She gets mouth ulcers that do not hurt.",
+   "A red rash on her cheeks and nose gets worse in the sun, sparing the folds beside the nose.",
+   "She has had chest pain on breathing and her ankles are swollen.",
+   "Urine shows protein and red cell casts. Platelets are 80,000/µL.",
+   "Anti-dsDNA is positive and complement C3 and C4 are low."
+  ],
+  "followups": [
+   {
+    "q": "Which antibody is the most sensitive screening test?",
+    "options": [
+     "Anti-dsDNA",
+     "Antinuclear antibody",
+     "Anti-Smith",
+     "Anti-histone"
+    ],
+    "answer": 1,
+    "why": "ANA is positive in about 95% or more of patients. Anti-dsDNA and anti-Smith are more specific."
+   },
+   {
+    "q": "Which antibody suggests drug-induced lupus?",
+    "options": [
+     "Anti-Ro",
+     "Anti-histone",
+     "Anti-centromere",
+     "Anti-Jo-1"
+    ],
+    "answer": 1,
+    "why": "Anti-histone antibodies, seen with hydralazine, procainamide and isoniazid."
+   },
+   {
+    "q": "Which drug is advised for nearly all patients with SLE?",
+    "options": [
+     "Methotrexate",
+     "Hydroxychloroquine",
+     "Cyclophosphamide",
+     "Rituximab"
+    ],
+    "answer": 1,
+    "why": "Hydroxychloroquine reduces flares and improves survival. Check the eyes yearly for retinopathy."
+   }
+  ],
+  "facts": [
+   "Type III hypersensitivity: immune complexes deposit in the kidneys, skin, joints and serosa.",
+   "Libman-Sacks endocarditis: sterile vegetations on both sides of the valves.",
+   "Neonatal lupus with heart block is linked to maternal anti-Ro antibodies.",
+   "Lupus nephritis is graded by biopsy and treated with mycophenolate or cyclophosphamide."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Robbins Basic Pathology."
+ },
+ {
+  "id": "tension-pneumothorax",
+  "subject": "Emergency Medicine",
+  "answer": "Pneumothorax",
+  "clues": [
+   "A 21-year-old man is brought in after a motorbike crash with injuries to the left chest.",
+   "He is getting more breathless and anxious by the minute.",
+   "Pulse is 136/min, BP 80/50 mmHg and SpO2 is 82%. His neck veins are distended.",
+   "The left side of the chest moves less and is hyper-resonant to percussion.",
+   "Breath sounds are absent on the left and the trachea is pushed to the right.",
+   "A needle placed in the second intercostal space releases a rush of air and his BP rises."
+  ],
+  "followups": [
+   {
+    "q": "Should a chest X-ray be done before decompression?",
+    "options": [
+     "Yes, always",
+     "No, it is a clinical diagnosis and needs immediate decompression",
+     "Only CT",
+     "Only if stable"
+    ],
+    "answer": 1,
+    "why": "Tension pneumothorax is diagnosed clinically. Imaging delays life-saving treatment."
+   },
+   {
+    "q": "Where is needle decompression done in adults per current ATLS?",
+    "options": [
+     "2nd intercostal space, midclavicular line only",
+     "4th or 5th intercostal space, just anterior to the midaxillary line",
+     "7th intercostal space, posterior",
+     "Subxiphoid"
+    ],
+    "answer": 1,
+    "why": "ATLS 10th edition prefers the 4th or 5th space, anterior to the midaxillary line, in adults. The 2nd space midclavicular is still used."
+   },
+   {
+    "q": "What is the definitive treatment after decompression?",
+    "options": [
+     "Observation",
+     "Intercostal chest drain",
+     "Thoracotomy for all",
+     "Pleurodesis"
+    ],
+    "answer": 1,
+    "why": "A chest drain in the safe triangle."
+   }
+  ],
+  "facts": [
+   "A one-way valve lets air in but not out, shifting the mediastinum and kinking the great veins.",
+   "Shock comes from reduced venous return, not blood loss.",
+   "Primary spontaneous pneumothorax is seen in tall thin young men; secondary in COPD and TB.",
+   "Safe triangle: lateral edge of pectoralis major, anterior edge of latissimus dorsi, 5th intercostal space."
+  ],
+  "ref": "ATLS Student Course Manual. Bailey and Love's Short Practice of Surgery."
+ },
+ {
+  "id": "gout",
+  "subject": "Rheumatology",
+  "answer": "Gout",
+  "clues": [
+   "A 50-year-old man woke at night with severe pain in his right big toe.",
+   "He had a big meal of mutton and beer the evening before.",
+   "Even the bedsheet touching his toe is unbearable.",
+   "The joint at the base of the big toe is red, hot and swollen. He takes a thiazide for BP.",
+   "There are hard chalky nodules on the rim of his ear.",
+   "Joint fluid shows needle-shaped crystals that are negatively birefringent under polarised light."
+  ],
+  "followups": [
+   {
+    "q": "What is acute gout of the big toe called?",
+    "options": [
+     "Hallux valgus",
+     "Podagra",
+     "Bunion",
+     "Pseudogout"
+    ],
+    "answer": 1,
+    "why": "Podagra, inflammation of the first metatarsophalangeal joint."
+   },
+   {
+    "q": "Which drug should NOT be started during an acute attack?",
+    "options": [
+     "Colchicine",
+     "Allopurinol (start or change dose)",
+     "NSAIDs",
+     "Steroids"
+    ],
+    "answer": 1,
+    "why": "Starting allopurinol in an attack can prolong it. Start after the attack settles, with colchicine cover."
+   },
+   {
+    "q": "What crystals are seen in pseudogout?",
+    "options": [
+     "Monosodium urate, negatively birefringent",
+     "Calcium pyrophosphate, rhomboid and weakly positively birefringent",
+     "Cholesterol, flat plates",
+     "Calcium oxalate"
+    ],
+    "answer": 1,
+    "why": "CPPD crystals are rhomboid and weakly positively birefringent."
+   }
+  ],
+  "facts": [
+   "Caused by urate crystal deposition, usually from under-excretion.",
+   "Triggers: alcohol, red meat, seafood, thiazides, low-dose aspirin, dehydration.",
+   "The chalky nodules are tophi.",
+   "Long-term: urate-lowering therapy to a target uric acid under 6 mg/dL."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Davidson's Principles and Practice of Medicine."
+ },
+ {
+  "id": "acute-glomerulonephritis",
+  "subject": "Paediatrics",
+  "answer": "Acute glomerulonephritis",
+  "clues": [
+   "A 7-year-old boy has puffy eyes and passes less urine for 3 days.",
+   "He had a skin infection with pustules on his legs 3 weeks ago.",
+   "His urine looks like cola.",
+   "BP is 140/95 mmHg, high for his age. He has a headache.",
+   "Urine shows red cell casts and mild proteinuria.",
+   "ASO titre is high and serum C3 is low."
+  ],
+  "followups": [
+   {
+    "q": "What is the typical latent period after a skin infection?",
+    "options": [
+     "1 to 2 days",
+     "3 to 6 weeks",
+     "6 months",
+     "Same day"
+    ],
+    "answer": 1,
+    "why": "About 3 to 6 weeks after skin infection, and 1 to 2 weeks after pharyngitis."
+   },
+   {
+    "q": "What does electron microscopy of the kidney show?",
+    "options": [
+     "Spike and dome",
+     "Subepithelial humps",
+     "Tram-track basement membrane",
+     "Effacement of foot processes only"
+    ],
+    "answer": 1,
+    "why": "Subepithelial immune complex humps are typical of post-streptococcal GN."
+   },
+   {
+    "q": "When should C3 return to normal?",
+    "options": [
+     "Within 1 week",
+     "Within 6 to 8 weeks",
+     "After 1 year",
+     "It never does"
+    ],
+    "answer": 1,
+    "why": "C3 normalises within about 8 weeks. Persistent low C3 suggests another cause such as MPGN or lupus."
+   }
+  ],
+  "facts": [
+   "Nephritic syndrome: haematuria, oedema, hypertension and oliguria.",
+   "Caused by nephritogenic strains of Group A Streptococcus.",
+   "Treatment: salt and fluid restriction, diuretics and antihypertensives. Treat the infection.",
+   "Most children recover fully."
+  ],
+  "ref": "OP Ghai Essential Pediatrics. Robbins Basic Pathology."
+ },
+ {
+  "id": "cerebral-malaria",
+  "subject": "Medicine",
+  "answer": "Cerebral malaria",
+  "also": [
+   "Malaria"
+  ],
+  "clues": [
+   "A 30-year-old man returned from a work trip to the forests of Odisha 2 weeks ago.",
+   "He has had high fever with chills and sweating for 5 days.",
+   "Today he became confused and then could not be woken.",
+   "He has had a seizure. There is no neck stiffness. He is pale and mildly jaundiced.",
+   "Blood glucose is 50 mg/dL and creatinine is 2.8 mg/dL.",
+   "The blood smear shows many ring forms with double chromatin dots and banana-shaped gametocytes."
+  ],
+  "followups": [
+   {
+    "q": "Which species causes this?",
+    "options": [
+     "Plasmodium vivax",
+     "Plasmodium falciparum",
+     "Plasmodium malariae",
+     "Plasmodium ovale"
+    ],
+    "answer": 1,
+    "why": "P. falciparum. Infected red cells stick to brain capillaries (cytoadherence)."
+   },
+   {
+    "q": "What is the drug of choice for severe malaria?",
+    "options": [
+     "Oral chloroquine",
+     "IV artesunate",
+     "Oral primaquine",
+     "IV quinine as first choice"
+    ],
+    "answer": 1,
+    "why": "IV artesunate for at least 24 hours, then a full course of oral ACT."
+   },
+   {
+    "q": "Why must glucose be checked often?",
+    "options": [
+     "Malaria causes hyperglycaemia",
+     "Hypoglycaemia from the parasite and from quinine is common and mimics coma",
+     "Artesunate raises glucose",
+     "It is not needed"
+    ],
+    "answer": 1,
+    "why": "Hypoglycaemia is common in severe falciparum malaria, especially with quinine and in pregnancy."
+   }
+  ],
+  "facts": [
+   "Severe malaria: impaired consciousness, seizures, severe anaemia, AKI, jaundice, hypoglycaemia, acidosis, ARDS or shock.",
+   "Banana-shaped gametocytes are typical of falciparum.",
+   "Only falciparum causes cerebral malaria and multi-organ failure in adults (knowlesi can also be severe).",
+   "Do not give steroids or mannitol for cerebral malaria."
+  ],
+  "ref": "National Drug Policy on Malaria (NCVBDC). Harrison's Principles of Internal Medicine."
+ },
+ {
+  "id": "rabies",
+  "subject": "Medicine",
+  "answer": "Rabies",
+  "clues": [
+   "A 40-year-old man has fever, headache and anxiety for 3 days.",
+   "He has tingling and itching at the site of an old wound on his leg.",
+   "He was bitten by a stray dog 2 months ago and only washed the wound with water.",
+   "He becomes agitated and hallucinates, with periods of calm in between.",
+   "When offered water, his throat goes into painful spasm and he pushes the glass away. A fan blowing on his face sets off the same spasm.",
+   "Corneal impression smear shows viral antigen on immunofluorescence."
+  ],
+  "followups": [
+   {
+    "q": "What is the fear triggered by moving air called?",
+    "options": [
+     "Hydrophobia",
+     "Aerophobia",
+     "Photophobia",
+     "Agoraphobia"
+    ],
+    "answer": 1,
+    "why": "Aerophobia. Hydrophobia is spasm triggered by trying to drink."
+   },
+   {
+    "q": "What are the brain inclusion bodies called?",
+    "options": [
+     "Guarnieri bodies",
+     "Negri bodies",
+     "Cowdry bodies",
+     "Lipschutz bodies"
+    ],
+    "answer": 1,
+    "why": "Negri bodies, mostly in the hippocampus and Purkinje cells."
+   },
+   {
+    "q": "Which category of exposure needs rabies immunoglobulin in addition to vaccine?",
+    "options": [
+     "Category I",
+     "Category II",
+     "Category III",
+     "None"
+    ],
+    "answer": 2,
+    "why": "Category III: bites or scratches that break the skin, licks on broken skin or mucosa. Give RIG and vaccine."
+   }
+  ],
+  "facts": [
+   "Once symptoms start, rabies is almost always fatal.",
+   "Wash the wound with soap and running water for 15 minutes as first aid.",
+   "Do not suture the wound early. Infiltrate RIG into and around it.",
+   "India has about a third of the world's rabies deaths; most come from dog bites."
+  ],
+  "ref": "National Guidelines for Rabies Prophylaxis (NCDC). Park's Textbook of PSM."
+ },
+ {
+  "id": "cushing-syndrome",
+  "subject": "Endocrinology",
+  "answer": "Cushing syndrome",
+  "clues": [
+   "A 35-year-old woman has gained weight over the past year, mostly on her trunk.",
+   "Her face has become round and red and she bruises easily.",
+   "She finds it hard to get up from a squatting position.",
+   "There are wide purple stretch marks on her abdomen. BP is 160/100 mmHg and blood glucose is high.",
+   "She has a fat pad over the back of her neck. She takes no steroid medicines.",
+   "Cortisol is not suppressed after 1 mg overnight dexamethasone, and ACTH is high."
+  ],
+  "followups": [
+   {
+    "q": "What is the most common cause of Cushing syndrome overall?",
+    "options": [
+     "Pituitary adenoma",
+     "Exogenous steroid use",
+     "Adrenal adenoma",
+     "Ectopic ACTH"
+    ],
+    "answer": 1,
+    "why": "Iatrogenic steroid use is the commonest. Among endogenous causes, a pituitary adenoma (Cushing's disease) is commonest."
+   },
+   {
+    "q": "With high ACTH, which test separates a pituitary from an ectopic source?",
+    "options": [
+     "Low-dose dexamethasone test",
+     "High-dose dexamethasone test and inferior petrosal sinus sampling",
+     "Serum potassium",
+     "Urine metanephrines"
+    ],
+    "answer": 1,
+    "why": "Pituitary tumours usually suppress on high-dose dexamethasone. Petrosal sinus sampling confirms a central source."
+   },
+   {
+    "q": "What is the treatment of choice for a pituitary adenoma causing it?",
+    "options": [
+     "Bilateral adrenalectomy",
+     "Transsphenoidal surgery",
+     "Radiotherapy first",
+     "Ketoconazole for life"
+    ],
+    "answer": 1,
+    "why": "Transsphenoidal removal of the adenoma."
+   }
+  ],
+  "facts": [
+   "Screening tests: 1 mg overnight dexamethasone test, 24-hour urine free cortisol, late-night salivary cortisol.",
+   "Low ACTH means an adrenal cause. High ACTH means pituitary or ectopic.",
+   "Ectopic ACTH (small cell lung cancer) causes marked hypokalaemia and pigmentation.",
+   "Nelson syndrome can follow bilateral adrenalectomy."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Williams Textbook of Endocrinology."
+ },
+ {
+  "id": "leptospirosis",
+  "subject": "Medicine",
+  "answer": "Leptospirosis",
+  "clues": [
+   "A 35-year-old man in Mumbai has had high fever and severe muscle pain for 5 days in July.",
+   "He waded through flood water to get to work last week.",
+   "His calves are very tender to squeeze.",
+   "His eyes are red without any discharge.",
+   "He is now jaundiced and passing little urine. Creatinine is 4.2 mg/dL.",
+   "Leptospira IgM ELISA is positive."
+  ],
+  "followups": [
+   {
+    "q": "Which animal is the main source of infection?",
+    "options": [
+     "Dogs",
+     "Rats",
+     "Pigs only",
+     "Bats"
+    ],
+    "answer": 1,
+    "why": "Rats shed leptospires in urine, which contaminates water and soil."
+   },
+   {
+    "q": "What is the severe form with jaundice and kidney failure called?",
+    "options": [
+     "Weil's disease",
+     "Well's disease",
+     "Reiter's disease",
+     "Waterhouse-Friderichsen syndrome"
+    ],
+    "answer": 0,
+    "why": "Weil's disease: jaundice, acute kidney injury and bleeding, sometimes lung haemorrhage."
+   },
+   {
+    "q": "What is used for prophylaxis in high-risk exposure?",
+    "options": [
+     "Ciprofloxacin",
+     "Doxycycline 200 mg weekly",
+     "Azithromycin daily",
+     "Penicillin daily"
+    ],
+    "answer": 1,
+    "why": "Weekly doxycycline 200 mg during exposure, as used after floods."
+   }
+  ],
+  "facts": [
+   "Spirochaete enters through cut skin or mucosa from water contaminated with animal urine.",
+   "Biphasic illness: septicaemic phase then immune phase.",
+   "Treatment: doxycycline for mild cases, IV penicillin or ceftriaxone for severe cases.",
+   "MAT (microscopic agglutination test) is the reference test."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Park's Textbook of PSM."
+ },
+ {
+  "id": "addisonian-crisis",
+  "subject": "Endocrinology",
+  "answer": "Addisonian crisis",
+  "clues": [
+   "A 40-year-old woman is brought in with vomiting, abdominal pain and collapse.",
+   "She has felt tired and lost weight for 6 months, and craves salty food.",
+   "She was treated for pulmonary tuberculosis years ago.",
+   "BP is 70/40 mmHg and does not respond well to fluids. Her skin is dark, including the palmar creases and gums.",
+   "Sodium is 122 mmol/L, potassium 6.1 mmol/L and glucose 55 mg/dL.",
+   "Serum cortisol is low and ACTH is very high."
+  ],
+  "followups": [
+   {
+    "q": "What is the first drug to give?",
+    "options": [
+     "Fludrocortisone",
+     "IV hydrocortisone 100 mg",
+     "Dexamethasone 0.5 mg orally",
+     "Insulin"
+    ],
+    "answer": 1,
+    "why": "IV hydrocortisone 100 mg at once, with IV saline and dextrose. Do not wait for test results."
+   },
+   {
+    "q": "Why is the skin dark?",
+    "options": [
+     "High cortisol",
+     "High ACTH and POMC-derived MSH",
+     "Iron overload",
+     "Jaundice"
+    ],
+    "answer": 1,
+    "why": "Low cortisol removes feedback, so POMC rises and MSH activity darkens the skin."
+   },
+   {
+    "q": "What is the most common cause in India?",
+    "options": [
+     "Autoimmune adrenalitis",
+     "Tuberculosis",
+     "Metastases",
+     "Haemorrhage"
+    ],
+    "answer": 1,
+    "why": "Tuberculosis remains a major cause in India. Autoimmune adrenalitis is commonest in Western countries."
+   }
+  ],
+  "facts": [
+   "Primary adrenal insufficiency: both cortisol and aldosterone are lost, so hyponatraemia and hyperkalaemia occur.",
+   "The short Synacthen (ACTH stimulation) test confirms the diagnosis.",
+   "Long term: hydrocortisone and fludrocortisone, with double doses on sick days.",
+   "Patients should carry a steroid card and an emergency injection."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. Williams Textbook of Endocrinology."
+ },
+ {
+  "id": "hemophilia-a",
+  "subject": "Haematology",
+  "answer": "Hemophilia A",
+  "clues": [
+   "A 2-year-old boy has a painful swollen knee after a small fall.",
+   "He bled for a long time after his circumcision as a baby.",
+   "His maternal uncle had the same problem and died young.",
+   "He has large bruises on his legs. His platelet count is normal.",
+   "Bleeding time and prothrombin time are normal, but the aPTT is prolonged and corrects with mixing.",
+   "Factor VIII activity is 2%."
+  ],
+  "followups": [
+   {
+    "q": "How is it inherited?",
+    "options": [
+     "Autosomal dominant",
+     "X-linked recessive",
+     "Autosomal recessive",
+     "Y-linked"
+    ],
+    "answer": 1,
+    "why": "X-linked recessive. Women are usually carriers."
+   },
+   {
+    "q": "What is the long-term joint complication?",
+    "options": [
+     "Septic arthritis",
+     "Haemophilic arthropathy",
+     "Gout",
+     "Osteoporosis only"
+    ],
+    "answer": 1,
+    "why": "Repeated bleeds into joints cause synovitis and destructive arthropathy."
+   },
+   {
+    "q": "Which drug helps mild haemophilia A?",
+    "options": [
+     "Vitamin K",
+     "Desmopressin (DDAVP)",
+     "Aspirin",
+     "Warfarin"
+    ],
+    "answer": 1,
+    "why": "Desmopressin releases stored factor VIII and von Willebrand factor in mild disease."
+   }
+  ],
+  "facts": [
+   "Severity: under 1% severe, 1 to 5% moderate, 5 to 40% mild.",
+   "Treatment: factor VIII concentrate, as needed or as prophylaxis; emicizumab for prophylaxis.",
+   "Some patients develop inhibitors against factor VIII.",
+   "Avoid intramuscular injections and NSAIDs."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. OP Ghai Essential Pediatrics."
+ },
+ {
+  "id": "pcos",
+  "subject": "Obstetrics & Gynaecology",
+  "answer": "Polycystic ovary syndrome",
+  "clues": [
+   "A 22-year-old woman has periods only 3 or 4 times a year.",
+   "She has acne on her face and back.",
+   "She has excess hair on her chin and around her nipples.",
+   "Her BMI is 31 and there is dark velvety skin on the back of her neck.",
+   "LH is high compared with FSH. Testosterone is mildly raised. TSH and prolactin are normal.",
+   "Ultrasound shows 20 small follicles in each ovary, lined up at the edge."
+  ],
+  "followups": [
+   {
+    "q": "Which criteria are used to diagnose it?",
+    "options": [
+     "Amsterdam",
+     "Rotterdam",
+     "Rome IV",
+     "Manning"
+    ],
+    "answer": 1,
+    "why": "Rotterdam: 2 of 3 of oligo-anovulation, hyperandrogenism and polycystic ovaries, after excluding other causes."
+   },
+   {
+    "q": "What is the skin change on the neck called, and what does it suggest?",
+    "options": [
+     "Vitiligo, autoimmunity",
+     "Acanthosis nigricans, insulin resistance",
+     "Melasma, pregnancy",
+     "Xanthoma, high lipids"
+    ],
+    "answer": 1,
+    "why": "Acanthosis nigricans is a marker of insulin resistance."
+   },
+   {
+    "q": "Which drug is first-line for ovulation induction in PCOS?",
+    "options": [
+     "Clomiphene",
+     "Letrozole",
+     "Metformin alone",
+     "Gonadotropins"
+    ],
+    "answer": 1,
+    "why": "Letrozole now gives better live birth rates than clomiphene in PCOS."
+   }
+  ],
+  "facts": [
+   "The most common endocrine disorder of women of reproductive age.",
+   "Long-term risks: type 2 diabetes, endometrial hyperplasia and cancer, dyslipidaemia.",
+   "Lifestyle change and weight loss of even 5 to 10% can restore ovulation.",
+   "Combined oral contraceptives control periods and hirsutism if fertility is not wanted."
+  ],
+  "ref": "Shaw's Textbook of Gynaecology. Rotterdam consensus 2003, international PCOS guideline 2023."
+ },
+ {
+  "id": "tuberculous-meningitis",
+  "subject": "Neurology",
+  "answer": "Tuberculous meningitis",
+  "clues": [
+   "A 28-year-old man has had headache and low-grade fever for 3 weeks.",
+   "He has vomited several times and has become withdrawn and irritable.",
+   "His brother is on treatment for pulmonary tuberculosis.",
+   "There is neck stiffness, and his right eye cannot move outward.",
+   "CSF: 220 cells/µL, mostly lymphocytes, protein 260 mg/dL, glucose 28 mg/dL. A cobweb clot forms on standing.",
+   "CSF GeneXpert detects Mycobacterium tuberculosis."
+  ],
+  "followups": [
+   {
+    "q": "Which cranial nerve is most often involved?",
+    "options": [
+     "Third",
+     "Sixth",
+     "Seventh",
+     "Fifth"
+    ],
+    "answer": 1,
+    "why": "The sixth (abducens) nerve, which has a long course at the base of the brain where the exudate collects."
+   },
+   {
+    "q": "What does MRI with contrast typically show?",
+    "options": [
+     "Temporal lobe haemorrhage",
+     "Basal meningeal enhancement with hydrocephalus",
+     "Ring lesions in the basal ganglia only",
+     "Normal brain"
+    ],
+    "answer": 1,
+    "why": "Thick basal exudates enhance, often with hydrocephalus and infarcts."
+   },
+   {
+    "q": "Which drug added to anti-TB treatment reduces deaths?",
+    "options": [
+     "Mannitol",
+     "Dexamethasone",
+     "Aspirin",
+     "Phenytoin"
+    ],
+    "answer": 1,
+    "why": "Adjunctive dexamethasone reduces mortality in TB meningitis."
+   }
+  ],
+  "facts": [
+   "Subacute onset over weeks, unlike bacterial meningitis.",
+   "Treatment is longer than for lung TB: usually 9 to 12 months.",
+   "Complications: hydrocephalus, vasculitic infarcts, SIADH, cranial nerve palsies.",
+   "Graded by the British Medical Research Council staging."
+  ],
+  "ref": "Harrison's Principles of Internal Medicine. NTEP guidelines."
+ },
+ {
+  "id": "pulmonary-tuberculosis",
+  "subject": "Respiratory Medicine",
+  "answer": "Tuberculosis",
+  "clues": [
+   "A 32-year-old construction worker has had a cough for 5 weeks.",
+   "He has evening fevers and night sweats and has lost 6 kg.",
+   "He lives in a crowded room with 6 others and smokes.",
+   "Last week he coughed up streaks of blood. There are crackles at the right apex.",
+   "Chest X-ray shows a cavity in the right upper lobe.",
+   "Sputum CBNAAT detects Mycobacterium tuberculosis with no rifampicin resistance."
+  ],
+  "followups": [
+   {
+    "q": "What is the treatment regimen for drug-sensitive TB under NTEP?",
+    "options": [
+     "2HRZE + 4HRE",
+     "2HRZE + 4HR only",
+     "6 months of isoniazid only",
+     "9 months HRZE"
+    ],
+    "answer": 0,
+    "why": "Two months of HRZE then four months of HRE (with ethambutol continued), given daily with fixed-dose combinations."
+   },
+   {
+    "q": "Which drug can cause red-green colour blindness?",
+    "options": [
+     "Isoniazid",
+     "Ethambutol",
+     "Rifampicin",
+     "Pyrazinamide"
+    ],
+    "answer": 1,
+    "why": "Ethambutol causes optic neuritis, first noticed as loss of red-green discrimination."
+   },
+   {
+    "q": "What is given with isoniazid to prevent neuropathy?",
+    "options": [
+     "Thiamine",
+     "Pyridoxine",
+     "Folic acid",
+     "Vitamin C"
+    ],
+    "answer": 1,
+    "why": "Pyridoxine (vitamin B6), as isoniazid causes B6 deficiency."
+   }
+  ],
+  "facts": [
+   "Presumptive TB under NTEP: cough of 2 weeks or more, fever, weight loss, night sweats.",
+   "Every patient gets HIV and diabetes testing and Ni-kshay Poshan Yojana support.",
+   "Contacts are screened and household contacts get TB preventive treatment.",
+   "Upper lobes are favoured because of high oxygen tension."
+  ],
+  "ref": "NTEP Technical and Operational Guidelines. Harrison's Principles of Internal Medicine."
+ }
+]

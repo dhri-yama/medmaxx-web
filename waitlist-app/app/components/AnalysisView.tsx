@@ -10,6 +10,7 @@ import {
   type ExamKey,
   type Row,
 } from "../../lib/analysis";
+import { track } from "../../lib/analytics";
 
 type Mode = "subjects" | "topics" | "mylist";
 type SortBy = "name" | "avg" | "asked" | "delta" | `p:${string}`;
@@ -313,7 +314,10 @@ export default function AnalysisView() {
 
   const pinsRaw = useSyncExternalStore(subscribePins, readPins, noPins);
   const pins: string[] = JSON.parse(pinsRaw);
-  const togglePin = (id: string) => writePins(pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]);
+  const togglePin = (id: string) => {
+    if (!pins.includes(id)) track("analysis_pin", { item: id });
+    writePins(pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]);
+  };
 
   const data = analysis.exams[exam];
   const examLabel = EXAMS.find((e) => e.key === exam)!.label;
@@ -386,6 +390,7 @@ export default function AnalysisView() {
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const changeExam = (key: ExamKey) => {
+    track("analysis_exam", { exam: key });
     setExam(key);
     setOff([]);
     setOpen([]);

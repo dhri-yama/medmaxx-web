@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { PAIRS, type Pair } from "../../../data/games/thisorthat";
+import type { Pair } from "../../../lib/games/types";
+import { useDailySet } from "../../../lib/games/content";
 import {
   SHARE_FOOTER,
-  mod,
   puzzleNumber,
   recordDaily,
   useStoredJSON,
@@ -29,8 +29,10 @@ function ordered(p: Pair, idx: number): [string, string] {
 
 export default function ThisOrThatGame() {
   const today = useToday();
+  // 0 = today's set. n > 0 = practice: the set from n scheduled days earlier.
   const [extra, setExtra] = useState(0);
   const number = today === null ? 0 : puzzleNumber(today);
+  const day = useDailySet<Pair>("thisorthat", today, extra);
 
   return (
     <GameShell
@@ -45,11 +47,14 @@ export default function ThisOrThatGame() {
         "After each answer you see exactly which finding gave it away.",
       ]}
     >
-      {today === null ? (
+      {day.error ? (
+        <p className="g-muted">Couldn&rsquo;t load today&rsquo;s rounds. Check your connection and refresh.</p>
+      ) : today === null || !day.items ? (
         <p className="g-muted">Loading today&rsquo;s rounds…</p>
       ) : (
         <Rounds
           key={extra}
+          pairs={day.items}
           start={(number - 1 + extra) * PER_DAY}
           storageKey={extra === 0 ? `mm:thisorthat:${today}` : null}
           label={extra === 0 ? `Set #${number}` : "Practice set"}
@@ -64,6 +69,7 @@ export default function ThisOrThatGame() {
 }
 
 function Rounds({
+  pairs,
   start,
   storageKey,
   label,
@@ -72,6 +78,7 @@ function Rounds({
   onNext,
   onBackToDaily,
 }: {
+  pairs: Pair[];
   start: number;
   storageKey: string | null;
   label: string;
@@ -80,13 +87,14 @@ function Rounds({
   onNext: () => void;
   onBackToDaily?: () => void;
 }) {
-  const idxs = Array.from({ length: PER_DAY }, (_, k) => mod(start + k, PAIRS.length));
+  // `start + k` only seeds the option order, so the answer is not always in the same spot.
+  const idxs = pairs.map((_, k) => start + k);
   const [saved, setSaved] = useStoredJSON<Saved>(storageKey, EMPTY);
 
   const done = saved.r.length >= PER_DAY;
   const at = saved.r.length;
-  const pair = PAIRS[idxs[at]];
-  const total = saved.r.reduce((sum, a, i) => sum + score(PAIRS[idxs[i]], a), 0);
+  const pair = pairs[at];
+  const total = saved.r.reduce((sum, a, i) => sum + score(pairs[i], a), 0);
 
   const choose = (pick: string) => {
     const next = { r: [...saved.r, { pick, hint: saved.hint }], hint: false };
@@ -100,7 +108,7 @@ function Rounds({
     `MedMaxx This or That #${number}`,
     saved.r
       .map((a, i) => {
-        const s = score(PAIRS[idxs[i]], a);
+        const s = score(pairs[i], a);
         return s === 2 ? "🟩" : s === 1 ? "🟨" : "🟥";
       })
       .join(""),
@@ -118,7 +126,7 @@ function Rounds({
       </div>
 
       {saved.r.map((a, i) => {
-        const p = PAIRS[idxs[i]];
+        const p = pairs[i];
         const ok = a.pick === p.options[p.answer];
         return (
           <div key={p.options.join("|")} className={`g-tt-done ${ok ? "is-ok" : "is-bad"}`}>

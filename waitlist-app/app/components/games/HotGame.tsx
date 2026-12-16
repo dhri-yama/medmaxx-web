@@ -1,18 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BUGS,
-  BUG_LEVELS,
-  DRUGS,
-  DRUG_LEVELS,
-  compare,
-  type Entity,
-  type Temp,
-} from "../../../data/games/hot";
+import { BUG_LEVELS, DRUG_LEVELS, compare, type Entity, type Temp } from "../../../lib/games/types";
+import { usePools, useDailySet } from "../../../lib/games/content";
 import {
   SHARE_FOOTER,
-  mod,
   puzzleNumber,
   recordDaily,
   useStoredJSON,
@@ -29,19 +21,21 @@ const EMPTY: Saved = { g: [] };
 const TEMP_EMOJI: Record<Temp, string> = { Cold: "🟦", Cool: "🟩", Warm: "🟨", Hot: "🟧", Burning: "🟥" };
 
 const CONFIG = {
-  drug: { list: DRUGS, levels: DRUG_LEVELS, noun: "drug", salt: 7, label: "Hot Drug" },
-  bug: { list: BUGS, levels: BUG_LEVELS, noun: "bug", salt: 31, label: "Hot Bug" },
+  drug: { pool: "drugs", levels: DRUG_LEVELS, noun: "drug", label: "Hot Drug" },
+  bug: { pool: "bugs", levels: BUG_LEVELS, noun: "bug", label: "Hot Bug" },
 } as const;
 
 export default function HotGame() {
   const today = useToday();
   const [mode, setMode] = useState<Mode>("drug");
-  const [practice, setPractice] = useState<number | null>(null);
+  // 0 = today's mystery. n > 0 = practice: the mystery from n scheduled days earlier.
+  const [back, setBack] = useState(0);
   const number = today === null ? 0 : puzzleNumber(today);
   const cfg = CONFIG[mode];
-
-  const dailyIndex = mod(number * 3 + cfg.salt, cfg.list.length);
-  const index = practice ?? dailyIndex;
+  const pools = usePools();
+  const day = useDailySet<Entity>(`hot-${mode}`, today, back);
+  const list = pools?.[cfg.pool];
+  const target = day.items?.[0];
 
   return (
     <GameShell
@@ -66,7 +60,7 @@ export default function HotGame() {
             className={mode === m ? "is-on" : ""}
             onClick={() => {
               setMode(m);
-              setPractice(null);
+              setBack(0);
             }}
           >
             {CONFIG[m].label}
@@ -74,19 +68,22 @@ export default function HotGame() {
         ))}
       </div>
 
-      {today === null ? (
+      {day.error ? (
+        <p className="g-muted">Couldn&rsquo;t load today&rsquo;s mystery. Check your connection and refresh.</p>
+      ) : today === null || !target || !list ? (
         <p className="g-muted">Loading today&rsquo;s mystery…</p>
       ) : (
         <Hunt
-          key={`${mode}-${practice ?? "daily"}`}
+          key={`${mode}-${back}`}
           mode={mode}
-          target={cfg.list[index]}
-          storageKey={practice === null ? `mm:hot:${mode}:${today}` : null}
-          label={practice === null ? `${cfg.label} #${number}` : "Practice round"}
+          list={list}
+          target={target}
+          storageKey={back === 0 ? `mm:hot:${mode}:${today}` : null}
+          label={back === 0 ? `${cfg.label} #${number}` : "Practice round"}
           number={number}
-          onDone={() => practice === null && recordDaily(`hot-${mode}`, today)}
-          onNext={() => setPractice(practice === null ? mod(dailyIndex + 5, cfg.list.length) : mod(practice + 5, cfg.list.length))}
-          onBackToDaily={practice === null ? undefined : () => setPractice(null)}
+          onDone={() => back === 0 && recordDaily(`hot-${mode}`, today)}
+          onNext={() => setBack((b) => b + 1)}
+          onBackToDaily={back === 0 ? undefined : () => setBack(0)}
         />
       )}
     </GameShell>
@@ -95,6 +92,7 @@ export default function HotGame() {
 
 function Hunt({
   mode,
+  list,
   target,
   storageKey,
   label,
@@ -104,6 +102,7 @@ function Hunt({
   onBackToDaily,
 }: {
   mode: Mode;
+  list: Entity[];
   target: Entity;
   storageKey: string | null;
   label: string;
@@ -113,7 +112,7 @@ function Hunt({
   onBackToDaily?: () => void;
 }) {
   const cfg = CONFIG[mode];
-  const byName = new Map<string, Entity>(cfg.list.map((x) => [x.name, x]));
+  const byName = new Map<string, Entity>(list.map((x) => [x.name, x]));
   const [saved, setSaved] = useStoredJSON<Saved>(storageKey, EMPTY);
 
   const rows = saved.g.map((n) => byName.get(n)).filter((x): x is Entity => !!x).map((x) => compare(x, target));
@@ -146,7 +145,7 @@ function Hunt({
       {!over && (
         <div className="g-input-row">
           <Picker
-            options={cfg.list.map((x) => x.name)}
+            options={list.map((x) => x.name)}
             taken={saved.g}
             onPick={guess}
             placeholder={`Guess a ${cfg.noun}`}

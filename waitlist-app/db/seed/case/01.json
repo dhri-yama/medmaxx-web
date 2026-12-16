@@ -1,0 +1,248 @@
+[
+ {"id": "dengue", "subject": "Medicine", "answer": "Dengue fever",
+  "clues": [
+   "A 22-year-old student in Delhi has had high fever for 4 days in late September.",
+   "He has severe headache, pain behind the eyes and aches in his muscles and bones.",
+   "His face is flushed and there is a faint blanching rash on the trunk.",
+   "A tourniquet test is positive. Platelets are 60,000/µL and haematocrit has risen by 20%.",
+   "On day 5 the fever settles, but he becomes restless with cold hands and abdominal pain.",
+   "NS1 antigen is positive."],
+  "followups": [
+   {"q": "Which mosquito transmits this infection?", "options": ["Anopheles culicifacies", "Aedes aegypti", "Culex quinquefasciatus", "Mansonia"], "answer": 1, "why": "Aedes aegypti, a day-biting mosquito that breeds in clean stored water."},
+   {"q": "When is the patient at the highest risk of plasma leakage and shock?", "options": ["First 24 hours of fever", "Around defervescence (critical phase)", "Recovery phase", "Before the fever starts"], "answer": 1, "why": "The critical phase is around defervescence, usually days 3 to 7, when capillary leak peaks."},
+   {"q": "Which drug should be avoided for fever?", "options": ["Paracetamol", "Ibuprofen", "Tepid sponging", "Oral fluids"], "answer": 1, "why": "NSAIDs and aspirin raise the risk of bleeding. Paracetamol is used for fever."}],
+  "facts": [
+   "Warning signs: abdominal pain, persistent vomiting, mucosal bleeding, lethargy, liver enlargement and a rising haematocrit with falling platelets.",
+   "NS1 antigen is best in the first 5 days. IgM ELISA turns positive after day 5.",
+   "Treatment is supportive with careful fluids. Platelet transfusion is not given just for a low count without bleeding.",
+   "Four serotypes. A second infection with a different serotype raises the risk of severe dengue."],
+  "ref": "National Guidelines for Clinical Management of Dengue (NCVBDC). Park's Textbook of PSM."},
+
+ {"id": "acute-appendicitis", "subject": "Surgery", "answer": "Acute appendicitis",
+  "clues": [
+   "A 19-year-old man has had abdominal pain since last night.",
+   "The pain began around the umbilicus and he has lost his appetite.",
+   "He vomited once after the pain started. Temperature is 37.9 °C.",
+   "The pain has now moved to the right iliac fossa and is worse on coughing.",
+   "Pressing the left iliac fossa causes pain in the right iliac fossa.",
+   "Ultrasound shows a non-compressible tubular structure of 9 mm in the right iliac fossa."],
+  "followups": [
+   {"q": "What is the sign elicited in clue 5 called?", "options": ["Psoas sign", "Rovsing's sign", "Murphy's sign", "Obturator sign"], "answer": 1, "why": "Rovsing's sign: pressure in the left iliac fossa causes pain in the right iliac fossa."},
+   {"q": "Which scoring system is commonly used for this condition?", "options": ["Ranson score", "Alvarado score", "Glasgow-Blatchford score", "Wells score"], "answer": 1, "why": "The Alvarado (MANTRELS) score combines symptoms, signs and the white count."},
+   {"q": "What is the most common position of the appendix?", "options": ["Pelvic", "Retrocaecal", "Subcaecal", "Pre-ileal"], "answer": 1, "why": "Retrocaecal is the most common position (about 65%), followed by pelvic."}],
+  "facts": [
+   "Obstruction of the lumen (faecolith, lymphoid hyperplasia) is the usual trigger.",
+   "Pain shifts from the umbilicus (visceral, T10) to the right iliac fossa (parietal peritoneum).",
+   "Treatment: appendicectomy, laparoscopic or open. An appendicular mass is often managed conservatively first (Ochsner-Sherren).",
+   "In pregnancy the appendix is pushed upwards, so pain may be higher."],
+  "ref": "Bailey and Love's Short Practice of Surgery. SRB's Manual of Surgery."},
+
+ {"id": "thalassaemia-major", "subject": "Paediatrics", "answer": "Thalassaemia major",
+  "clues": [
+   "A 9-month-old boy is brought in because he looks pale and is not gaining weight.",
+   "His parents are first cousins from a Sindhi family.",
+   "He has a large spleen and liver on examination.",
+   "Haemoglobin is 5.2 g/dL with an MCV of 58 fL. Serum ferritin is high.",
+   "The smear shows target cells, nucleated red cells and marked anisopoikilocytosis.",
+   "Haemoglobin electrophoresis shows mostly HbF with almost no HbA."],
+  "followups": [
+   {"q": "What is the skull X-ray finding in long-standing disease?", "options": ["Pepper-pot skull", "Hair-on-end appearance", "Beaten-silver skull", "Punched-out lesions"], "answer": 1, "why": "Marrow expansion gives the hair-on-end appearance. Facial bones give chipmunk facies."},
+   {"q": "Which chelating agent is given by mouth?", "options": ["Desferrioxamine", "Deferasirox", "Dimercaprol", "EDTA"], "answer": 1, "why": "Deferasirox and deferiprone are oral. Desferrioxamine is given as a subcutaneous infusion."},
+   {"q": "What is the only cure?", "options": ["Splenectomy", "Haematopoietic stem cell transplant", "Hydroxyurea", "Folic acid"], "answer": 1, "why": "Stem cell transplant from a matched donor is curative. Gene therapy is emerging."}],
+  "facts": [
+   "Beta thalassaemia major: little or no beta chain, so excess alpha chains damage red cells (ineffective erythropoiesis).",
+   "It shows after 6 months, when HbF switches to HbA.",
+   "Treatment: regular transfusion to keep Hb about 9.5 to 10.5 g/dL, plus iron chelation.",
+   "Carrier screening: MCV under 80 with HbA2 above 3.5%."],
+  "ref": "Nelson Textbook of Pediatrics. OP Ghai Essential Pediatrics."},
+
+ {"id": "acute-mi", "subject": "Medicine", "answer": "Acute myocardial infarction",
+  "clues": [
+   "A 52-year-old man has had chest discomfort for 40 minutes.",
+   "He is a smoker with diabetes and high cholesterol.",
+   "The pain is a heavy pressure in the centre of the chest that spreads to the left arm and jaw.",
+   "He is sweating and nauseated. Pulse is 96/min and BP 140/90 mmHg.",
+   "ECG shows ST elevation in leads II, III and aVF with ST depression in I and aVL.",
+   "High-sensitivity troponin is markedly raised."],
+  "followups": [
+   {"q": "Which artery is most likely blocked?", "options": ["Left anterior descending", "Right coronary artery", "Left circumflex", "Left main"], "answer": 1, "why": "Inferior ST elevation (II, III, aVF) usually means the right coronary artery."},
+   {"q": "What is the target door-to-balloon time for primary PCI?", "options": ["30 minutes", "90 minutes", "3 hours", "12 hours"], "answer": 1, "why": "Under 90 minutes. If PCI is not available, thrombolysis within 30 minutes of arrival."},
+   {"q": "In an inferior MI, which drug should be used with caution?", "options": ["Aspirin", "Nitroglycerin", "Heparin", "Atorvastatin"], "answer": 1, "why": "Right ventricular involvement makes the patient preload-dependent, so nitrates can drop the BP sharply."}],
+  "facts": [
+   "Give aspirin and a P2Y12 inhibitor at once, then reperfuse (primary PCI or thrombolysis).",
+   "Check right-sided leads (V4R) in inferior MI for right ventricular infarction.",
+   "Inferior MI can cause bradycardia and heart block, as the RCA usually supplies the AV node.",
+   "Troponin starts rising at 3 to 4 hours and stays high for 7 to 14 days."],
+  "ref": "Harrison's Principles of Internal Medicine. ESC STEMI guidelines."},
+
+ {"id": "molar-pregnancy", "subject": "Obstetrics & Gynaecology", "answer": "Molar pregnancy",
+  "clues": [
+   "A 19-year-old woman has missed her periods for 12 weeks and has vaginal bleeding.",
+   "She has had severe vomiting for weeks.",
+   "The uterus feels like 18 weeks, larger than her dates.",
+   "BP is 150/100 mmHg and there is proteinuria, unusually early for pre-eclampsia.",
+   "She has passed some grape-like vesicles per vagina.",
+   "Serum beta-hCG is over 2,00,000 mIU/mL and ultrasound shows a snowstorm appearance."],
+  "followups": [
+   {"q": "What is the karyotype of a complete mole?", "options": ["69,XXY", "46,XX of paternal origin", "47,XX,+21", "46,XY of maternal origin"], "answer": 1, "why": "A complete mole is usually 46,XX, all from the father (an empty ovum fertilised by one sperm that duplicates)."},
+   {"q": "What is the treatment of choice?", "options": ["Hysterotomy", "Suction evacuation", "Medical induction with misoprostol", "Hysterectomy in all"], "answer": 1, "why": "Suction evacuation, followed by serial hCG monitoring."},
+   {"q": "Which ovarian finding is associated with it?", "options": ["Dermoid cyst", "Theca lutein cysts", "Endometrioma", "Krukenberg tumour"], "answer": 1, "why": "High hCG stimulates theca lutein cysts, which regress after evacuation."}],
+  "facts": [
+   "Follow with weekly hCG until normal for 3 weeks, then monthly for 6 months.",
+   "Reliable contraception during follow-up so a new pregnancy does not confuse the hCG.",
+   "A plateau or rise in hCG suggests gestational trophoblastic neoplasia. Methotrexate is first-line for low-risk disease.",
+   "Complete moles carry a higher risk of malignant change than partial moles."],
+  "ref": "DC Dutta's Textbook of Obstetrics. Williams Obstetrics."},
+
+ {"id": "guillain-barre", "subject": "Neurology", "answer": "Guillain-Barré syndrome",
+  "clues": [
+   "A 30-year-old man has tingling in his feet and hands for 3 days.",
+   "Two weeks ago he had a bout of diarrhoea.",
+   "Now he cannot climb stairs, and the weakness is spreading upwards.",
+   "Knee and ankle jerks are absent. Plantars are flexor. There is no sensory level.",
+   "He has bilateral facial weakness and his single-breath count is falling.",
+   "CSF: protein 180 mg/dL with 3 cells/µL."],
+  "followups": [
+   {"q": "Which organism is the classic preceding infection?", "options": ["Salmonella typhi", "Campylobacter jejuni", "Shigella", "E. coli O157"], "answer": 1, "why": "Campylobacter jejuni, through molecular mimicry with nerve gangliosides."},
+   {"q": "What is the CSF finding called?", "options": ["Froin's syndrome", "Albuminocytological dissociation", "Xanthochromia", "Oligoclonal bands"], "answer": 1, "why": "High protein with a normal cell count is albuminocytological dissociation."},
+   {"q": "Which treatment is NOT used?", "options": ["IV immunoglobulin", "Plasma exchange", "High-dose IV steroids", "Ventilatory support"], "answer": 2, "why": "Steroids do not help in GBS. IVIG or plasma exchange are equally effective."}],
+  "facts": [
+   "Acute inflammatory demyelinating polyneuropathy: ascending, symmetrical, areflexic weakness.",
+   "Monitor vital capacity. Intubate if it falls below about 20 mL/kg.",
+   "Autonomic involvement can cause dangerous swings in BP and heart rhythm.",
+   "Miller Fisher variant: ophthalmoplegia, ataxia, areflexia, with anti-GQ1b antibodies."],
+  "ref": "Harrison's Principles of Internal Medicine. Adams and Victor's Principles of Neurology."},
+
+ {"id": "nephrotic-syndrome", "subject": "Paediatrics", "answer": "Nephrotic syndrome",
+  "clues": [
+   "A 4-year-old boy has puffiness around the eyes every morning for a week.",
+   "His mother says his urine is frothy.",
+   "Now his legs and scrotum are swollen and he has gained 2 kg.",
+   "BP is normal and there is no blood in the urine.",
+   "Urine protein is 4+, and the spot urine protein-creatinine ratio is 3.5 mg/mg.",
+   "Serum albumin is 1.8 g/dL and cholesterol is 380 mg/dL."],
+  "followups": [
+   {"q": "What is the most likely histology in this child?", "options": ["Membranous nephropathy", "Minimal change disease", "FSGS", "MPGN"], "answer": 1, "why": "Minimal change disease causes about 80% of nephrotic syndrome in young children. Electron microscopy shows effacement of podocyte foot processes."},
+   {"q": "What is the first-line treatment?", "options": ["Cyclophosphamide", "Oral prednisolone", "Rituximab", "ACE inhibitor alone"], "answer": 1, "why": "Prednisolone 60 mg/m²/day for 6 weeks, then 40 mg/m² on alternate days for 6 weeks (ISPN)."},
+   {"q": "Which complication is the child at risk of?", "options": ["Hypercalcaemia", "Spontaneous bacterial peritonitis", "Polycythaemia", "Hyperkalaemic paralysis"], "answer": 1, "why": "Loss of immunoglobulins and complement raises infection risk, especially pneumococcal peritonitis. Thrombosis is another risk."}],
+  "facts": [
+   "Nephrotic syndrome: proteinuria over 40 mg/m²/hour, albumin under 2.5 g/dL, oedema and hyperlipidaemia.",
+   "A biopsy is done only if it is steroid-resistant, or if the child is under 1 or over 12, or has features of nephritis.",
+   "Relapses are common. Steroid-sparing drugs: levamisole, MMF, cyclophosphamide, calcineurin inhibitors, rituximab.",
+   "Selective proteinuria (mainly albumin) predicts a good steroid response."],
+  "ref": "Indian Society of Pediatric Nephrology guidelines. OP Ghai Essential Pediatrics."},
+
+ {"id": "aluminium-phosphide", "subject": "Forensic Medicine", "answer": "Aluminium phosphide poisoning",
+  "clues": [
+   "A 24-year-old man is brought in 1 hour after swallowing something at home after a quarrel.",
+   "He is vomiting repeatedly and complains of burning pain in the abdomen.",
+   "He is fully conscious but restless and anxious.",
+   "BP is 70/40 mmHg and does not rise with fluids. There is a metabolic acidosis.",
+   "His breath smells of rotten fish or garlic.",
+   "A silver nitrate paper test on gastric contents turns black."],
+  "followups": [
+   {"q": "What toxic gas is released from this compound?", "options": ["Hydrogen sulphide", "Phosphine", "Hydrogen cyanide", "Carbon monoxide"], "answer": 1, "why": "Aluminium phosphide reacts with water and stomach acid to release phosphine gas."},
+   {"q": "Which is the main cause of death?", "options": ["Respiratory paralysis", "Refractory shock from myocardial toxicity", "Liver failure", "Seizures"], "answer": 1, "why": "Phosphine blocks cytochrome c oxidase and damages the myocardium, causing refractory shock and arrhythmias."},
+   {"q": "Is there a specific antidote?", "options": ["Yes, atropine", "Yes, pralidoxime", "No specific antidote", "Yes, methylene blue"], "answer": 2, "why": "There is no specific antidote. Treatment is supportive: gastric lavage with potassium permanganate or oils, vasopressors, magnesium, correction of acidosis."}],
+  "facts": [
+   "Sold as 'celphos' tablets for grain storage, a common suicidal poison in North India.",
+   "Fatal dose is about 150 to 500 mg (one 3 g tablet releases 1 g of phosphine).",
+   "Patients stay conscious until late, unlike many other poisons.",
+   "Post-mortem: the body may stay fresh and the smell of phosphine persists."],
+  "ref": "Reddy's Synopsis of Forensic Medicine and Toxicology."},
+
+ {"id": "graves-disease", "subject": "Endocrinology", "answer": "Graves' disease", "also": ["Thyrotoxicosis"],
+  "clues": [
+   "A 28-year-old woman has lost 6 kg in 3 months despite eating well.",
+   "She feels hot and sweaty, has palpitations and her periods have become scanty.",
+   "There is a fine tremor of her outstretched hands. Pulse is 118/min, irregular.",
+   "A smooth, diffusely enlarged thyroid has a bruit over it.",
+   "Her eyes look prominent with lid retraction, and there is pinkish thickened skin over the shins.",
+   "TSH is suppressed, free T4 is high and TSH receptor antibodies are positive."],
+  "followups": [
+   {"q": "Which antithyroid drug is preferred in the first trimester of pregnancy?", "options": ["Carbimazole", "Propylthiouracil", "Radioiodine", "Lugol's iodine"], "answer": 1, "why": "PTU in the first trimester (carbimazole can cause aplasia cutis and embryopathy), then switch to carbimazole."},
+   {"q": "What is the skin finding over the shins called?", "options": ["Necrobiosis lipoidica", "Pretibial myxoedema", "Erythema nodosum", "Pyoderma gangrenosum"], "answer": 1, "why": "Pretibial myxoedema (thyroid dermopathy) is specific to Graves' disease."},
+   {"q": "Which serious side effect of carbimazole needs urgent action if she gets a sore throat?", "options": ["Hepatitis", "Agranulocytosis", "Vasculitis", "Alopecia"], "answer": 1, "why": "Agranulocytosis. Stop the drug and check a white count at once if fever or sore throat develops."}],
+  "facts": [
+   "Autoimmune: TSH receptor stimulating antibodies (TRAb).",
+   "Radioiodine uptake scan shows diffuse increased uptake.",
+   "Beta-blockers (propranolol) control symptoms quickly.",
+   "Options: antithyroid drugs, radioiodine or surgery. Radioiodine can worsen eye disease."],
+  "ref": "Harrison's Principles of Internal Medicine. Williams Textbook of Endocrinology."},
+
+ {"id": "tetanus", "subject": "Medicine", "answer": "Tetanus",
+  "clues": [
+   "A 45-year-old farmer has had difficulty opening his mouth for 2 days.",
+   "Ten days ago he stepped on a rusty nail in the field and did not see a doctor.",
+   "His neck and back feel stiff and he has trouble swallowing.",
+   "He has a fixed grin with raised eyebrows.",
+   "Loud noise or touch sets off painful spasms that arch his back. He stays fully conscious.",
+   "He has never been immunised."],
+  "followups": [
+   {"q": "What is the fixed grin called?", "options": ["Risus sardonicus", "Trismus", "Opisthotonus", "Mask facies"], "answer": 0, "why": "Risus sardonicus. Trismus is lockjaw and opisthotonus is the arched back."},
+   {"q": "How does tetanospasmin act?", "options": ["Blocks acetylcholine release at the neuromuscular junction", "Blocks release of GABA and glycine from inhibitory interneurons", "Destroys anterior horn cells", "Blocks sodium channels"], "answer": 1, "why": "It blocks release of the inhibitory transmitters GABA and glycine, so motor neurons fire unchecked."},
+   {"q": "Which drug is the antibiotic of choice?", "options": ["Penicillin G", "Metronidazole", "Ceftriaxone", "Doxycycline"], "answer": 1, "why": "Metronidazole is preferred. Penicillin is a GABA antagonist and may add to the spasms."}],
+  "facts": [
+   "Give human tetanus immunoglobulin, wound debridement, metronidazole and supportive care in a quiet dark room.",
+   "Diazepam or magnesium sulphate control spasms. Severe cases need ventilation.",
+   "Autonomic instability is a major cause of death.",
+   "Having tetanus does not give immunity, so the patient must also be vaccinated."],
+  "ref": "Harrison's Principles of Internal Medicine. Park's Textbook of PSM."},
+
+ {"id": "intussusception", "subject": "Paediatric Surgery", "answer": "Intussusception",
+  "clues": [
+   "An 8-month-old boy has bouts of inconsolable crying for 12 hours.",
+   "During each bout he draws up his legs, then lies quiet between attacks.",
+   "He has vomited several times. He recently had a cold.",
+   "A sausage-shaped mass is felt in the right upper abdomen and the right iliac fossa feels empty.",
+   "He passed a stool that looks like red currant jelly.",
+   "Ultrasound shows a target sign."],
+  "followups": [
+   {"q": "What is the most common type?", "options": ["Ileo-ileal", "Ileocolic", "Colocolic", "Jejunojejunal"], "answer": 1, "why": "Ileocolic is the most common type in infants."},
+   {"q": "What is the first-line treatment in a stable child?", "options": ["Laparotomy", "Pneumatic or hydrostatic reduction", "Antibiotics and wait", "Colonoscopy"], "answer": 1, "why": "Air (pneumatic) or saline (hydrostatic) enema reduction under imaging guidance, if there are no signs of perforation or peritonitis."},
+   {"q": "What is the usual lead point in infants?", "options": ["Meckel's diverticulum", "Hypertrophied Peyer's patches", "Polyp", "Lymphoma"], "answer": 1, "why": "Hypertrophied Peyer's patches after a viral infection. A pathological lead point is more likely in older children."}],
+  "facts": [
+   "Peak age 6 to 18 months.",
+   "Classic triad: colicky pain, a mass and red currant jelly stool (seen in under a third).",
+   "The empty right iliac fossa is Dance's sign.",
+   "Rotavirus vaccine carries a very small increased risk."],
+  "ref": "Bailey and Love's Short Practice of Surgery. Nelson Textbook of Pediatrics."},
+
+ {"id": "acute-angle-closure-glaucoma", "subject": "Ophthalmology", "answer": "Acute angle-closure glaucoma",
+  "clues": [
+   "A 60-year-old woman has sudden severe pain in her right eye and headache since evening.",
+   "She is vomiting and the pain started after she sat in a dark cinema hall.",
+   "Vision in that eye is blurred and she sees coloured haloes around lights.",
+   "The eye is red with circumcorneal congestion and a hazy cornea.",
+   "The pupil is mid-dilated, vertically oval and does not react to light.",
+   "The eye feels stony hard. Intraocular pressure is 55 mmHg."],
+  "followups": [
+   {"q": "Which refractive error is a risk factor?", "options": ["Myopia", "Hypermetropia", "Astigmatism", "Presbyopia"], "answer": 1, "why": "Hypermetropic eyes are short with a shallow anterior chamber and a narrow angle."},
+   {"q": "What is the definitive treatment?", "options": ["Trabeculectomy in all", "Laser peripheral iridotomy", "Atropine drops", "Cataract surgery only"], "answer": 1, "why": "Laser peripheral iridotomy, done in both eyes since the other eye is at risk too."},
+   {"q": "Which drug must be avoided?", "options": ["Pilocarpine", "Atropine", "Timolol", "Acetazolamide"], "answer": 1, "why": "Mydriatics like atropine can precipitate or worsen angle closure."}],
+  "facts": [
+   "Emergency: lower IOP with IV acetazolamide, IV mannitol, topical beta-blocker and pilocarpine once IOP falls.",
+   "Risk factors: older age, female sex, hypermetropia, shallow anterior chamber and a large lens.",
+   "Dim light dilates the pupil and can trigger an attack.",
+   "Laser iridotomy is offered to the fellow eye as prevention."],
+  "ref": "Khurana's Comprehensive Ophthalmology. Parsons' Diseases of the Eye."},
+
+ {"id": "kala-azar", "subject": "Medicine", "answer": "Kala-azar",
+  "clues": [
+   "A 30-year-old man from Bihar has had fever on and off for 3 months.",
+   "He has lost weight but his appetite is still good.",
+   "His skin has become darker, especially on the face and hands.",
+   "There is massive, soft, non-tender splenomegaly and moderate hepatomegaly.",
+   "Blood counts show pancytopenia and serum globulin is high.",
+   "The rK39 rapid test is positive."],
+  "followups": [
+   {"q": "Which vector transmits it?", "options": ["Anopheles mosquito", "Phlebotomus argentipes sandfly", "Reduviid bug", "Tsetse fly"], "answer": 1, "why": "Phlebotomus argentipes, the sandfly, transmits Leishmania donovani in India."},
+   {"q": "What is the preferred treatment under the national programme?", "options": ["Sodium stibogluconate", "Single-dose liposomal amphotericin B", "Chloroquine", "Pentamidine alone"], "answer": 1, "why": "A single dose of liposomal amphotericin B (10 mg/kg) is the first choice in India."},
+   {"q": "Which form are the parasites in when seen in a splenic aspirate?", "options": ["Promastigote", "Amastigote (LD bodies)", "Trypomastigote", "Sporozoite"], "answer": 1, "why": "Amastigotes, called Leishman-Donovan bodies, inside macrophages."}],
+  "facts": [
+   "Visceral leishmaniasis due to Leishmania donovani. India aims to eliminate it.",
+   "Splenic aspirate has the highest sensitivity but risks bleeding. Bone marrow is safer.",
+   "Post-kala-azar dermal leishmaniasis (PKDL) can follow and acts as a reservoir.",
+   "Sandflies breed in cracks of mud walls; indoor residual spraying is the main vector control."],
+  "ref": "Park's Textbook of PSM. Harrison's Principles of Internal Medicine."}
+]

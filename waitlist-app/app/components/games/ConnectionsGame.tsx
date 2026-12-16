@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PUZZLES, type Puzzle } from "../../../data/games/connections";
+import type { Puzzle } from "../../../lib/games/types";
+import { useDailySet } from "../../../lib/games/content";
 import {
   SHARE_FOOTER,
-  mod,
   puzzleNumber,
   recordDaily,
   seededShuffle,
@@ -28,10 +28,11 @@ function groupOf(p: Puzzle, guess: string[]): number {
 
 export default function ConnectionsGame() {
   const today = useToday();
-  const [practice, setPractice] = useState<number | null>(null);
+  // 0 = today's puzzle. n > 0 = practice: the puzzle from n scheduled days earlier.
+  const [back, setBack] = useState(0);
   const number = today === null ? 0 : puzzleNumber(today);
-  const dailyIndex = mod(number - 1, PUZZLES.length);
-  const index = practice ?? dailyIndex;
+  const day = useDailySet<Puzzle>("connections", today, back);
+  const puzzle = day.items?.[0];
 
   return (
     <GameShell
@@ -46,21 +47,21 @@ export default function ConnectionsGame() {
         "Four mistakes and the round ends. The same board is shown to everyone each day.",
       ]}
     >
-      {today === null ? (
+      {day.error ? (
+        <p className="g-muted">Couldn&rsquo;t load today&rsquo;s puzzle. Check your connection and refresh.</p>
+      ) : today === null || !puzzle ? (
         <p className="g-muted">Loading today&rsquo;s puzzle…</p>
       ) : (
         <Board
-          key={practice ?? "daily"}
-          puzzle={PUZZLES[index]}
-          seed={practice === null ? number : 1000 + practice}
-          storageKey={practice === null ? `mm:connections:${today}` : null}
-          label={practice === null ? `Puzzle #${number}` : "Practice puzzle"}
+          key={back}
+          puzzle={puzzle}
+          seed={back === 0 ? number : 1000 + back}
+          storageKey={back === 0 ? `mm:connections:${today}` : null}
+          label={back === 0 ? `Puzzle #${number}` : "Practice puzzle"}
           number={number}
-          onDone={() => practice === null && recordDaily("connections", today)}
-          onNext={() =>
-            setPractice(practice === null ? mod(dailyIndex + 1, PUZZLES.length) : mod(practice + 1, PUZZLES.length))
-          }
-          onBackToDaily={practice === null ? undefined : () => setPractice(null)}
+          onDone={() => back === 0 && recordDaily("connections", today)}
+          onNext={() => setBack((b) => b + 1)}
+          onBackToDaily={back === 0 ? undefined : () => setBack(0)}
         />
       )}
     </GameShell>

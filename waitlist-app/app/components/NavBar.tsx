@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/analysis", label: "Past year analysis" },
   { href: "/games", label: "Games" },
+  { href: "/anatomy", label: "Anatomy" },
 ];
 
 export default function NavBar() {

@@ -1,0 +1,680 @@
+[
+ {
+  "name": "Staphylococcus aureus",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Staphylococcus",
+  "tags": [
+   "Catalase-positive",
+   "Coagulase-positive",
+   "Toxin-mediated disease"
+  ]
+ },
+ {
+  "name": "Staphylococcus epidermidis",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Staphylococcus",
+  "tags": [
+   "Catalase-positive",
+   "Coagulase-negative",
+   "Biofilm formation"
+  ]
+ },
+ {
+  "name": "Staphylococcus saprophyticus",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Staphylococcus",
+  "tags": [
+   "Catalase-positive",
+   "Coagulase-negative",
+   "Causes UTI"
+  ]
+ },
+ {
+  "name": "Streptococcus pyogenes",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Streptococcus",
+  "tags": [
+   "Catalase-negative",
+   "Beta-haemolytic",
+   "Post-infectious sequelae"
+  ]
+ },
+ {
+  "name": "Streptococcus pneumoniae",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Streptococcus",
+  "tags": [
+   "Catalase-negative",
+   "Alpha-haemolytic",
+   "Encapsulated"
+  ]
+ },
+ {
+  "name": "Enterococcus faecalis",
+  "l1": "Bacteria",
+  "l2": "Gram-positive cocci",
+  "l3": "Enterococcus",
+  "tags": [
+   "Catalase-negative",
+   "Causes UTI"
+  ]
+ },
+ {
+  "name": "Clostridium tetani",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Clostridium",
+  "tags": [
+   "Spore-forming",
+   "Anaerobic",
+   "Toxin-mediated disease",
+   "Motile"
+  ]
+ },
+ {
+  "name": "Clostridium botulinum",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Clostridium",
+  "tags": [
+   "Spore-forming",
+   "Anaerobic",
+   "Toxin-mediated disease",
+   "Motile"
+  ]
+ },
+ {
+  "name": "Clostridium perfringens",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Clostridium",
+  "tags": [
+   "Spore-forming",
+   "Anaerobic",
+   "Toxin-mediated disease",
+   "Non-motile"
+  ]
+ },
+ {
+  "name": "Bacillus anthracis",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Bacillus",
+  "tags": [
+   "Spore-forming",
+   "Encapsulated",
+   "Zoonosis",
+   "Non-motile",
+   "Toxin-mediated disease"
+  ]
+ },
+ {
+  "name": "Corynebacterium diphtheriae",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Corynebacterium",
+  "tags": [
+   "Toxin-mediated disease",
+   "Non-motile"
+  ]
+ },
+ {
+  "name": "Listeria monocytogenes",
+  "l1": "Bacteria",
+  "l2": "Gram-positive bacilli",
+  "l3": "Listeria",
+  "tags": [
+   "Motile",
+   "Intracellular"
+  ]
+ },
+ {
+  "name": "Mycobacterium tuberculosis",
+  "l1": "Bacteria",
+  "l2": "Acid-fast bacilli",
+  "l3": "Mycobacterium",
+  "tags": [
+   "Acid-fast",
+   "Intracellular",
+   "Slow-growing"
+  ]
+ },
+ {
+  "name": "Mycobacterium leprae",
+  "l1": "Bacteria",
+  "l2": "Acid-fast bacilli",
+  "l3": "Mycobacterium",
+  "tags": [
+   "Acid-fast",
+   "Intracellular",
+   "Slow-growing",
+   "Cannot be cultured in vitro"
+  ]
+ },
+ {
+  "name": "Neisseria gonorrhoeae",
+  "l1": "Bacteria",
+  "l2": "Gram-negative cocci",
+  "l3": "Neisseria",
+  "tags": [
+   "Oxidase-positive",
+   "Diplococci",
+   "Intracellular"
+  ]
+ },
+ {
+  "name": "Neisseria meningitidis",
+  "l1": "Bacteria",
+  "l2": "Gram-negative cocci",
+  "l3": "Neisseria",
+  "tags": [
+   "Oxidase-positive",
+   "Diplococci",
+   "Encapsulated"
+  ]
+ },
+ {
+  "name": "Escherichia coli",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Enterobacterales",
+  "tags": [
+   "Lactose fermenter",
+   "Oxidase-negative",
+   "Motile",
+   "Causes UTI"
+  ]
+ },
+ {
+  "name": "Klebsiella pneumoniae",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Enterobacterales",
+  "tags": [
+   "Lactose fermenter",
+   "Oxidase-negative",
+   "Non-motile",
+   "Encapsulated",
+   "Urease-positive"
+  ]
+ },
+ {
+  "name": "Proteus mirabilis",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Enterobacterales",
+  "tags": [
+   "Non-lactose fermenter",
+   "Oxidase-negative",
+   "Motile",
+   "Urease-positive",
+   "Causes UTI"
+  ]
+ },
+ {
+  "name": "Salmonella Typhi",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Enterobacterales",
+  "tags": [
+   "Non-lactose fermenter",
+   "Oxidase-negative",
+   "Motile",
+   "Intracellular"
+  ]
+ },
+ {
+  "name": "Shigella dysenteriae",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Enterobacterales",
+  "tags": [
+   "Non-lactose fermenter",
+   "Oxidase-negative",
+   "Non-motile"
+  ]
+ },
+ {
+  "name": "Pseudomonas aeruginosa",
+  "l1": "Bacteria",
+  "l2": "Gram-negative bacilli",
+  "l3": "Non-fermenter",
+  "tags": [
+   "Oxidase-positive",
+   "Non-lactose fermenter",
+   "Motile"
+  ]
+ },
+ {
+  "name": "Vibrio cholerae",
+  "l1": "Bacteria",
+  "l2": "Curved gram-negative bacilli",
+  "l3": "Vibrio",
+  "tags": [
+   "Oxidase-positive",
+   "Motile",
+   "Toxin-mediated disease"
+  ]
+ },
+ {
+  "name": "Helicobacter pylori",
+  "l1": "Bacteria",
+  "l2": "Curved gram-negative bacilli",
+  "l3": "Helicobacter",
+  "tags": [
+   "Oxidase-positive",
+   "Urease-positive",
+   "Motile"
+  ]
+ },
+ {
+  "name": "Haemophilus influenzae",
+  "l1": "Bacteria",
+  "l2": "Gram-negative coccobacilli",
+  "l3": "Haemophilus",
+  "tags": [
+   "Oxidase-positive",
+   "Encapsulated"
+  ]
+ },
+ {
+  "name": "Brucella melitensis",
+  "l1": "Bacteria",
+  "l2": "Gram-negative coccobacilli",
+  "l3": "Brucella",
+  "tags": [
+   "Oxidase-positive",
+   "Urease-positive",
+   "Zoonosis",
+   "Intracellular",
+   "Non-motile"
+  ]
+ },
+ {
+  "name": "Treponema pallidum",
+  "l1": "Bacteria",
+  "l2": "Spirochaetes",
+  "l3": "Treponema",
+  "tags": [
+   "Motile",
+   "Cannot be cultured in vitro"
+  ]
+ },
+ {
+  "name": "Leptospira interrogans",
+  "l1": "Bacteria",
+  "l2": "Spirochaetes",
+  "l3": "Leptospira",
+  "tags": [
+   "Motile",
+   "Zoonosis"
+  ]
+ },
+ {
+  "name": "Orientia tsutsugamushi",
+  "l1": "Bacteria",
+  "l2": "Obligate intracellular bacteria",
+  "l3": "Rickettsiae",
+  "tags": [
+   "Obligate intracellular",
+   "Arthropod-borne"
+  ]
+ },
+ {
+  "name": "Rickettsia prowazekii",
+  "l1": "Bacteria",
+  "l2": "Obligate intracellular bacteria",
+  "l3": "Rickettsiae",
+  "tags": [
+   "Obligate intracellular",
+   "Arthropod-borne"
+  ]
+ },
+ {
+  "name": "Chlamydia trachomatis",
+  "l1": "Bacteria",
+  "l2": "Obligate intracellular bacteria",
+  "l3": "Chlamydiae",
+  "tags": [
+   "Obligate intracellular"
+  ]
+ },
+ {
+  "name": "Herpes simplex virus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Herpesviridae",
+  "tags": [
+   "Enveloped",
+   "Latent infection"
+  ]
+ },
+ {
+  "name": "Varicella-zoster virus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Herpesviridae",
+  "tags": [
+   "Enveloped",
+   "Latent infection",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Epstein-Barr virus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Herpesviridae",
+  "tags": [
+   "Enveloped",
+   "Latent infection",
+   "Oncogenic"
+  ]
+ },
+ {
+  "name": "Cytomegalovirus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Herpesviridae",
+  "tags": [
+   "Enveloped",
+   "Latent infection"
+  ]
+ },
+ {
+  "name": "Hepatitis B virus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Hepadnaviridae",
+  "tags": [
+   "Enveloped",
+   "Oncogenic",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Human papillomavirus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Papillomaviridae",
+  "tags": [
+   "Non-enveloped",
+   "Oncogenic",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Adenovirus",
+  "l1": "Virus",
+  "l2": "DNA virus",
+  "l3": "Adenoviridae",
+  "tags": [
+   "Non-enveloped"
+  ]
+ },
+ {
+  "name": "HIV-1",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Retroviridae",
+  "tags": [
+   "Enveloped",
+   "Reverse transcriptase"
+  ]
+ },
+ {
+  "name": "HTLV-1",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Retroviridae",
+  "tags": [
+   "Enveloped",
+   "Reverse transcriptase",
+   "Oncogenic"
+  ]
+ },
+ {
+  "name": "Influenza virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Orthomyxoviridae",
+  "tags": [
+   "Enveloped",
+   "Segmented genome",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Measles virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Paramyxoviridae",
+  "tags": [
+   "Enveloped",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Mumps virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Paramyxoviridae",
+  "tags": [
+   "Enveloped",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Rabies virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Rhabdoviridae",
+  "tags": [
+   "Enveloped",
+   "Zoonosis",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Dengue virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Flaviviridae",
+  "tags": [
+   "Enveloped",
+   "Arthropod-borne"
+  ]
+ },
+ {
+  "name": "Hepatitis C virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Flaviviridae",
+  "tags": [
+   "Enveloped",
+   "Oncogenic"
+  ]
+ },
+ {
+  "name": "Poliovirus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Picornaviridae",
+  "tags": [
+   "Non-enveloped",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Hepatitis A virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Picornaviridae",
+  "tags": [
+   "Non-enveloped",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Rotavirus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Reoviridae",
+  "tags": [
+   "Non-enveloped",
+   "Segmented genome",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Rubella virus",
+  "l1": "Virus",
+  "l2": "RNA virus",
+  "l3": "Togaviridae",
+  "tags": [
+   "Enveloped",
+   "Vaccine available"
+  ]
+ },
+ {
+  "name": "Candida albicans",
+  "l1": "Fungus",
+  "l2": "Yeast",
+  "l3": "Candida",
+  "tags": [
+   "Opportunistic",
+   "Germ tube positive"
+  ]
+ },
+ {
+  "name": "Cryptococcus neoformans",
+  "l1": "Fungus",
+  "l2": "Yeast",
+  "l3": "Cryptococcus",
+  "tags": [
+   "Opportunistic",
+   "Encapsulated"
+  ]
+ },
+ {
+  "name": "Aspergillus fumigatus",
+  "l1": "Fungus",
+  "l2": "Mould",
+  "l3": "Aspergillus",
+  "tags": [
+   "Opportunistic",
+   "Septate hyphae"
+  ]
+ },
+ {
+  "name": "Mucor",
+  "l1": "Fungus",
+  "l2": "Mould",
+  "l3": "Mucorales",
+  "tags": [
+   "Opportunistic",
+   "Non-septate hyphae"
+  ]
+ },
+ {
+  "name": "Histoplasma capsulatum",
+  "l1": "Fungus",
+  "l2": "Dimorphic fungus",
+  "l3": "Histoplasma",
+  "tags": [
+   "Dimorphic",
+   "Intracellular"
+  ]
+ },
+ {
+  "name": "Plasmodium falciparum",
+  "l1": "Parasite",
+  "l2": "Protozoa",
+  "l3": "Plasmodium",
+  "tags": [
+   "Arthropod-borne",
+   "Intracellular"
+  ]
+ },
+ {
+  "name": "Plasmodium vivax",
+  "l1": "Parasite",
+  "l2": "Protozoa",
+  "l3": "Plasmodium",
+  "tags": [
+   "Arthropod-borne",
+   "Intracellular",
+   "Relapses"
+  ]
+ },
+ {
+  "name": "Entamoeba histolytica",
+  "l1": "Parasite",
+  "l2": "Protozoa",
+  "l3": "Amoeba",
+  "tags": [
+   "Faeco-oral",
+   "Cyst stage"
+  ]
+ },
+ {
+  "name": "Giardia lamblia",
+  "l1": "Parasite",
+  "l2": "Protozoa",
+  "l3": "Flagellate",
+  "tags": [
+   "Faeco-oral",
+   "Cyst stage"
+  ]
+ },
+ {
+  "name": "Ascaris lumbricoides",
+  "l1": "Parasite",
+  "l2": "Helminth",
+  "l3": "Nematode",
+  "tags": [
+   "Faeco-oral"
+  ]
+ },
+ {
+  "name": "Ancylostoma duodenale",
+  "l1": "Parasite",
+  "l2": "Helminth",
+  "l3": "Nematode",
+  "tags": [
+   "Skin penetration"
+  ]
+ },
+ {
+  "name": "Wuchereria bancrofti",
+  "l1": "Parasite",
+  "l2": "Helminth",
+  "l3": "Nematode",
+  "tags": [
+   "Arthropod-borne"
+  ]
+ },
+ {
+  "name": "Taenia solium",
+  "l1": "Parasite",
+  "l2": "Helminth",
+  "l3": "Cestode",
+  "tags": [
+   "Faeco-oral"
+  ]
+ },
+ {
+  "name": "Schistosoma haematobium",
+  "l1": "Parasite",
+  "l2": "Helminth",
+  "l3": "Trematode",
+  "tags": [
+   "Skin penetration"
+  ]
+ }
+]

@@ -1,0 +1,661 @@
+[
+ {
+  "name": "Atenolol",
+  "l1": "Cardiovascular",
+  "l2": "Beta blocker",
+  "l3": "Beta-1 selective",
+  "tags": [
+   "Bradycardia",
+   "Masks hypoglycaemia"
+  ]
+ },
+ {
+  "name": "Metoprolol",
+  "l1": "Cardiovascular",
+  "l2": "Beta blocker",
+  "l3": "Beta-1 selective",
+  "tags": [
+   "Bradycardia",
+   "Masks hypoglycaemia"
+  ]
+ },
+ {
+  "name": "Propranolol",
+  "l1": "Cardiovascular",
+  "l2": "Beta blocker",
+  "l3": "Non-selective",
+  "tags": [
+   "Bradycardia",
+   "Bronchospasm",
+   "Masks hypoglycaemia"
+  ]
+ },
+ {
+  "name": "Enalapril",
+  "l1": "Cardiovascular",
+  "l2": "RAAS inhibitor",
+  "l3": "ACE inhibitor",
+  "tags": [
+   "Dry cough",
+   "Hyperkalaemia",
+   "Teratogenic",
+   "Angioedema"
+  ]
+ },
+ {
+  "name": "Ramipril",
+  "l1": "Cardiovascular",
+  "l2": "RAAS inhibitor",
+  "l3": "ACE inhibitor",
+  "tags": [
+   "Dry cough",
+   "Hyperkalaemia",
+   "Teratogenic",
+   "Angioedema"
+  ]
+ },
+ {
+  "name": "Losartan",
+  "l1": "Cardiovascular",
+  "l2": "RAAS inhibitor",
+  "l3": "ARB",
+  "tags": [
+   "Hyperkalaemia",
+   "Teratogenic"
+  ]
+ },
+ {
+  "name": "Amlodipine",
+  "l1": "Cardiovascular",
+  "l2": "Calcium channel blocker",
+  "l3": "Dihydropyridine",
+  "tags": [
+   "Pedal oedema",
+   "Gingival hyperplasia"
+  ]
+ },
+ {
+  "name": "Nifedipine",
+  "l1": "Cardiovascular",
+  "l2": "Calcium channel blocker",
+  "l3": "Dihydropyridine",
+  "tags": [
+   "Gingival hyperplasia",
+   "Reflex tachycardia"
+  ]
+ },
+ {
+  "name": "Verapamil",
+  "l1": "Cardiovascular",
+  "l2": "Calcium channel blocker",
+  "l3": "Non-dihydropyridine",
+  "tags": [
+   "Bradycardia",
+   "Constipation",
+   "Gingival hyperplasia"
+  ]
+ },
+ {
+  "name": "Diltiazem",
+  "l1": "Cardiovascular",
+  "l2": "Calcium channel blocker",
+  "l3": "Non-dihydropyridine",
+  "tags": [
+   "Bradycardia"
+  ]
+ },
+ {
+  "name": "Furosemide",
+  "l1": "Cardiovascular",
+  "l2": "Diuretic",
+  "l3": "Loop diuretic",
+  "tags": [
+   "Ototoxic",
+   "Hypokalaemia",
+   "Hyperuricaemia"
+  ]
+ },
+ {
+  "name": "Hydrochlorothiazide",
+  "l1": "Cardiovascular",
+  "l2": "Diuretic",
+  "l3": "Thiazide",
+  "tags": [
+   "Hypokalaemia",
+   "Hyperuricaemia",
+   "Hyperglycaemia"
+  ]
+ },
+ {
+  "name": "Spironolactone",
+  "l1": "Cardiovascular",
+  "l2": "Diuretic",
+  "l3": "Potassium-sparing",
+  "tags": [
+   "Hyperkalaemia",
+   "Gynaecomastia"
+  ]
+ },
+ {
+  "name": "Amiodarone",
+  "l1": "Cardiovascular",
+  "l2": "Antiarrhythmic",
+  "l3": "Class III",
+  "tags": [
+   "QT prolongation",
+   "Pulmonary fibrosis",
+   "Thyroid dysfunction"
+  ]
+ },
+ {
+  "name": "Digoxin",
+  "l1": "Cardiovascular",
+  "l2": "Cardiac glycoside",
+  "l3": "",
+  "tags": [
+   "Narrow therapeutic index",
+   "Bradycardia",
+   "Gynaecomastia"
+  ]
+ },
+ {
+  "name": "Atorvastatin",
+  "l1": "Cardiovascular",
+  "l2": "Lipid-lowering",
+  "l3": "Statin",
+  "tags": [
+   "Myopathy",
+   "Hepatotoxic"
+  ]
+ },
+ {
+  "name": "Warfarin",
+  "l1": "Blood",
+  "l2": "Anticoagulant",
+  "l3": "Vitamin K antagonist",
+  "tags": [
+   "Teratogenic",
+   "Narrow therapeutic index",
+   "Bleeding"
+  ]
+ },
+ {
+  "name": "Heparin",
+  "l1": "Blood",
+  "l2": "Anticoagulant",
+  "l3": "Heparin",
+  "tags": [
+   "Bleeding",
+   "Thrombocytopenia"
+  ]
+ },
+ {
+  "name": "Aspirin",
+  "l1": "Blood",
+  "l2": "Antiplatelet",
+  "l3": "COX inhibitor",
+  "tags": [
+   "Bleeding",
+   "Gastric irritation"
+  ]
+ },
+ {
+  "name": "Clopidogrel",
+  "l1": "Blood",
+  "l2": "Antiplatelet",
+  "l3": "P2Y12 inhibitor",
+  "tags": [
+   "Bleeding"
+  ]
+ },
+ {
+  "name": "Phenytoin",
+  "l1": "CNS",
+  "l2": "Antiepileptic",
+  "l3": "Sodium channel blocker",
+  "tags": [
+   "Gingival hyperplasia",
+   "Teratogenic",
+   "CYP inducer",
+   "Narrow therapeutic index"
+  ]
+ },
+ {
+  "name": "Carbamazepine",
+  "l1": "CNS",
+  "l2": "Antiepileptic",
+  "l3": "Sodium channel blocker",
+  "tags": [
+   "Teratogenic",
+   "CYP inducer",
+   "Hyponatraemia"
+  ]
+ },
+ {
+  "name": "Sodium valproate",
+  "l1": "CNS",
+  "l2": "Antiepileptic",
+  "l3": "Broad-spectrum",
+  "tags": [
+   "Teratogenic",
+   "Hepatotoxic",
+   "Weight gain"
+  ]
+ },
+ {
+  "name": "Lithium",
+  "l1": "CNS",
+  "l2": "Mood stabiliser",
+  "l3": "",
+  "tags": [
+   "Narrow therapeutic index",
+   "Teratogenic",
+   "Hypothyroidism",
+   "Nephrogenic diabetes insipidus"
+  ]
+ },
+ {
+  "name": "Haloperidol",
+  "l1": "CNS",
+  "l2": "Antipsychotic",
+  "l3": "Typical",
+  "tags": [
+   "Extrapyramidal effects",
+   "QT prolongation",
+   "Hyperprolactinaemia"
+  ]
+ },
+ {
+  "name": "Chlorpromazine",
+  "l1": "CNS",
+  "l2": "Antipsychotic",
+  "l3": "Typical",
+  "tags": [
+   "Extrapyramidal effects",
+   "QT prolongation",
+   "Hyperprolactinaemia"
+  ]
+ },
+ {
+  "name": "Olanzapine",
+  "l1": "CNS",
+  "l2": "Antipsychotic",
+  "l3": "Atypical",
+  "tags": [
+   "Weight gain",
+   "Metabolic syndrome"
+  ]
+ },
+ {
+  "name": "Clozapine",
+  "l1": "CNS",
+  "l2": "Antipsychotic",
+  "l3": "Atypical",
+  "tags": [
+   "Agranulocytosis",
+   "Weight gain",
+   "Metabolic syndrome"
+  ]
+ },
+ {
+  "name": "Fluoxetine",
+  "l1": "CNS",
+  "l2": "Antidepressant",
+  "l3": "SSRI",
+  "tags": [
+   "Serotonin syndrome",
+   "CYP inhibitor"
+  ]
+ },
+ {
+  "name": "Amitriptyline",
+  "l1": "CNS",
+  "l2": "Antidepressant",
+  "l3": "Tricyclic",
+  "tags": [
+   "Anticholinergic effects",
+   "Weight gain",
+   "QT prolongation"
+  ]
+ },
+ {
+  "name": "Diazepam",
+  "l1": "CNS",
+  "l2": "Sedative",
+  "l3": "Benzodiazepine",
+  "tags": [
+   "Respiratory depression",
+   "Dependence"
+  ]
+ },
+ {
+  "name": "Metformin",
+  "l1": "Endocrine",
+  "l2": "Antidiabetic",
+  "l3": "Biguanide",
+  "tags": [
+   "Lactic acidosis",
+   "Vitamin B12 deficiency"
+  ]
+ },
+ {
+  "name": "Glibenclamide",
+  "l1": "Endocrine",
+  "l2": "Antidiabetic",
+  "l3": "Sulfonylurea",
+  "tags": [
+   "Hypoglycaemia",
+   "Weight gain"
+  ]
+ },
+ {
+  "name": "Pioglitazone",
+  "l1": "Endocrine",
+  "l2": "Antidiabetic",
+  "l3": "Thiazolidinedione",
+  "tags": [
+   "Weight gain",
+   "Fluid retention"
+  ]
+ },
+ {
+  "name": "Carbimazole",
+  "l1": "Endocrine",
+  "l2": "Antithyroid",
+  "l3": "Thioamide",
+  "tags": [
+   "Agranulocytosis",
+   "Teratogenic"
+  ]
+ },
+ {
+  "name": "Propylthiouracil",
+  "l1": "Endocrine",
+  "l2": "Antithyroid",
+  "l3": "Thioamide",
+  "tags": [
+   "Agranulocytosis",
+   "Hepatotoxic"
+  ]
+ },
+ {
+  "name": "Prednisolone",
+  "l1": "Endocrine",
+  "l2": "Corticosteroid",
+  "l3": "",
+  "tags": [
+   "Hyperglycaemia",
+   "Osteoporosis",
+   "Cushingoid features"
+  ]
+ },
+ {
+  "name": "Amoxicillin",
+  "l1": "Anti-infective",
+  "l2": "Beta-lactam",
+  "l3": "Penicillin",
+  "tags": [
+   "Hypersensitivity"
+  ]
+ },
+ {
+  "name": "Ceftriaxone",
+  "l1": "Anti-infective",
+  "l2": "Beta-lactam",
+  "l3": "Cephalosporin",
+  "tags": [
+   "Hypersensitivity",
+   "Biliary sludging"
+  ]
+ },
+ {
+  "name": "Gentamicin",
+  "l1": "Anti-infective",
+  "l2": "Aminoglycoside",
+  "l3": "",
+  "tags": [
+   "Ototoxic",
+   "Nephrotoxic"
+  ]
+ },
+ {
+  "name": "Ciprofloxacin",
+  "l1": "Anti-infective",
+  "l2": "Fluoroquinolone",
+  "l3": "",
+  "tags": [
+   "Tendon rupture",
+   "QT prolongation",
+   "CYP inhibitor"
+  ]
+ },
+ {
+  "name": "Doxycycline",
+  "l1": "Anti-infective",
+  "l2": "Tetracycline",
+  "l3": "",
+  "tags": [
+   "Photosensitivity",
+   "Tooth discolouration"
+  ]
+ },
+ {
+  "name": "Erythromycin",
+  "l1": "Anti-infective",
+  "l2": "Macrolide",
+  "l3": "",
+  "tags": [
+   "QT prolongation",
+   "CYP inhibitor"
+  ]
+ },
+ {
+  "name": "Azithromycin",
+  "l1": "Anti-infective",
+  "l2": "Macrolide",
+  "l3": "",
+  "tags": [
+   "QT prolongation"
+  ]
+ },
+ {
+  "name": "Metronidazole",
+  "l1": "Anti-infective",
+  "l2": "Nitroimidazole",
+  "l3": "",
+  "tags": [
+   "Disulfiram-like reaction",
+   "Metallic taste"
+  ]
+ },
+ {
+  "name": "Rifampicin",
+  "l1": "Anti-infective",
+  "l2": "Antitubercular",
+  "l3": "First-line",
+  "tags": [
+   "CYP inducer",
+   "Hepatotoxic",
+   "Orange body fluids"
+  ]
+ },
+ {
+  "name": "Isoniazid",
+  "l1": "Anti-infective",
+  "l2": "Antitubercular",
+  "l3": "First-line",
+  "tags": [
+   "Hepatotoxic",
+   "Peripheral neuropathy"
+  ]
+ },
+ {
+  "name": "Pyrazinamide",
+  "l1": "Anti-infective",
+  "l2": "Antitubercular",
+  "l3": "First-line",
+  "tags": [
+   "Hepatotoxic",
+   "Hyperuricaemia"
+  ]
+ },
+ {
+  "name": "Ethambutol",
+  "l1": "Anti-infective",
+  "l2": "Antitubercular",
+  "l3": "First-line",
+  "tags": [
+   "Optic neuritis"
+  ]
+ },
+ {
+  "name": "Fluconazole",
+  "l1": "Anti-infective",
+  "l2": "Antifungal",
+  "l3": "Azole",
+  "tags": [
+   "CYP inhibitor",
+   "Hepatotoxic"
+  ]
+ },
+ {
+  "name": "Ketoconazole",
+  "l1": "Anti-infective",
+  "l2": "Antifungal",
+  "l3": "Azole",
+  "tags": [
+   "CYP inhibitor",
+   "Hepatotoxic",
+   "Gynaecomastia"
+  ]
+ },
+ {
+  "name": "Amphotericin B",
+  "l1": "Anti-infective",
+  "l2": "Antifungal",
+  "l3": "Polyene",
+  "tags": [
+   "Nephrotoxic",
+   "Infusion reactions"
+  ]
+ },
+ {
+  "name": "Chloroquine",
+  "l1": "Anti-infective",
+  "l2": "Antimalarial",
+  "l3": "4-aminoquinoline",
+  "tags": [
+   "Retinopathy",
+   "QT prolongation"
+  ]
+ },
+ {
+  "name": "Primaquine",
+  "l1": "Anti-infective",
+  "l2": "Antimalarial",
+  "l3": "8-aminoquinoline",
+  "tags": [
+   "Haemolysis in G6PD deficiency"
+  ]
+ },
+ {
+  "name": "Acyclovir",
+  "l1": "Anti-infective",
+  "l2": "Antiviral",
+  "l3": "Nucleoside analogue",
+  "tags": [
+   "Nephrotoxic"
+  ]
+ },
+ {
+  "name": "Salbutamol",
+  "l1": "Respiratory & GI",
+  "l2": "Bronchodilator",
+  "l3": "Beta-2 agonist",
+  "tags": [
+   "Tremor",
+   "Tachycardia",
+   "Hypokalaemia"
+  ]
+ },
+ {
+  "name": "Theophylline",
+  "l1": "Respiratory & GI",
+  "l2": "Bronchodilator",
+  "l3": "Methylxanthine",
+  "tags": [
+   "Narrow therapeutic index",
+   "Tachycardia"
+  ]
+ },
+ {
+  "name": "Omeprazole",
+  "l1": "Respiratory & GI",
+  "l2": "Acid suppressant",
+  "l3": "Proton pump inhibitor",
+  "tags": [
+   "CYP inhibitor",
+   "Hypomagnesaemia"
+  ]
+ },
+ {
+  "name": "Cimetidine",
+  "l1": "Respiratory & GI",
+  "l2": "Acid suppressant",
+  "l3": "H2 blocker",
+  "tags": [
+   "CYP inhibitor",
+   "Gynaecomastia"
+  ]
+ },
+ {
+  "name": "Ondansetron",
+  "l1": "Respiratory & GI",
+  "l2": "Antiemetic",
+  "l3": "5-HT3 antagonist",
+  "tags": [
+   "QT prolongation",
+   "Constipation"
+  ]
+ },
+ {
+  "name": "Ibuprofen",
+  "l1": "Pain & inflammation",
+  "l2": "NSAID",
+  "l3": "Non-selective COX inhibitor",
+  "tags": [
+   "Gastric irritation",
+   "Nephrotoxic"
+  ]
+ },
+ {
+  "name": "Celecoxib",
+  "l1": "Pain & inflammation",
+  "l2": "NSAID",
+  "l3": "COX-2 selective",
+  "tags": [
+   "Thrombotic risk",
+   "Nephrotoxic"
+  ]
+ },
+ {
+  "name": "Paracetamol",
+  "l1": "Pain & inflammation",
+  "l2": "Analgesic",
+  "l3": "",
+  "tags": [
+   "Hepatotoxic"
+  ]
+ },
+ {
+  "name": "Morphine",
+  "l1": "Pain & inflammation",
+  "l2": "Opioid",
+  "l3": "",
+  "tags": [
+   "Respiratory depression",
+   "Constipation",
+   "Miosis"
+  ]
+ }
+]

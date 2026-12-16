@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# games database (rebuilt from db/seed by `npm run db:seed`) and its export
+/db/medmaxx.db
+/public/games-data/

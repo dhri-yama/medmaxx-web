@@ -1,0 +1,164 @@
+[
+ {"subject": "Anatomy (Upper limb)", "groups": [
+  {"name": "Branches of the posterior cord", "level": 1, "items": ["Axillary nerve", "Radial nerve", "Thoracodorsal nerve", "Upper subscapular nerve"]},
+  {"name": "Rotator cuff muscles", "level": 0, "items": ["Supraspinatus", "Infraspinatus", "Teres minor", "Subscapularis"]},
+  {"name": "Carpal bones", "level": 2, "items": ["Scaphoid", "Lunate", "Triquetrum", "Hamate"]},
+  {"name": "Muscles supplied by the ulnar nerve in the hand", "level": 3, "items": ["Adductor pollicis", "Palmar interossei", "Abductor digiti minimi", "Medial two lumbricals"]}
+ ]},
+ {"subject": "Pharmacology (Toxicology antidotes)", "groups": [
+  {"name": "Antidotes", "level": 0, "items": ["Naloxone", "Flumazenil", "N-acetylcysteine", "Fomepizole"]},
+  {"name": "Chelating agents", "level": 1, "items": ["Dimercaprol", "Desferrioxamine", "Penicillamine", "Succimer"]},
+  {"name": "Cholinesterase inhibitors", "level": 2, "items": ["Neostigmine", "Pyridostigmine", "Physostigmine", "Edrophonium"]},
+  {"name": "Drugs given by inhalation for anaesthesia", "level": 3, "items": ["Sevoflurane", "Isoflurane", "Desflurane", "Halothane"]}
+ ]},
+ {"subject": "Pathology (Inclusion bodies)", "groups": [
+  {"name": "Viral inclusion bodies", "level": 2, "items": ["Negri bodies", "Guarnieri bodies", "Owl's eye inclusions", "Cowdry type A bodies"]},
+  {"name": "Seen in Alzheimer's disease", "level": 1, "items": ["Neurofibrillary tangles", "Senile plaques", "Hirano bodies", "Granulovacuolar degeneration"]},
+  {"name": "Red cell inclusions", "level": 0, "items": ["Howell-Jolly bodies", "Heinz bodies", "Pappenheimer bodies", "Basophilic stippling"]},
+  {"name": "Liver biopsy findings", "level": 3, "items": ["Mallory-Denk bodies", "Councilman bodies", "Ground-glass hepatocytes", "Nutmeg liver"]}
+ ]},
+ {"subject": "Microbiology (Culture media)", "groups": [
+  {"name": "Media for Mycobacterium tuberculosis", "level": 1, "items": ["Lowenstein-Jensen", "Middlebrook 7H10", "Dorset egg", "MGIT broth"]},
+  {"name": "Media for Vibrio cholerae", "level": 2, "items": ["TCBS agar", "Monsur's medium", "Alkaline peptone water", "Venkatraman-Ramakrishnan medium"]},
+  {"name": "Media for Corynebacterium diphtheriae", "level": 3, "items": ["Loeffler's serum slope", "Potassium tellurite agar", "McLeod's medium", "Tinsdale medium"]},
+  {"name": "Selective for Gram-negative enteric bacilli", "level": 0, "items": ["MacConkey agar", "Deoxycholate citrate agar", "XLD agar", "Wilson and Blair medium"]}
+ ]},
+ {"subject": "Physiology (Cardiac cycle)", "groups": [
+  {"name": "Waves of the JVP", "level": 1, "items": ["a wave", "c wave", "v wave", "x descent"]},
+  {"name": "Parts of the ECG", "level": 0, "items": ["P wave", "QRS complex", "T wave", "PR interval"]},
+  {"name": "Heart sounds", "level": 2, "items": ["S1", "S2", "S3", "S4"]},
+  {"name": "Phases of ventricular systole and diastole", "level": 3, "items": ["Isovolumetric contraction", "Rapid ejection", "Isovolumetric relaxation", "Rapid filling"]}
+ ]},
+ {"subject": "Paediatrics (Milestones)", "groups": [
+  {"name": "Gross motor milestones", "level": 0, "items": ["Head holding", "Sits without support", "Walks alone", "Rolls over"]},
+  {"name": "Primitive reflexes", "level": 1, "items": ["Moro reflex", "Rooting reflex", "Palmar grasp", "Asymmetric tonic neck reflex"]},
+  {"name": "Fine motor milestones", "level": 2, "items": ["Pincer grasp", "Bidextrous reach", "Transfers objects", "Scribbles"]},
+  {"name": "Social milestones", "level": 3, "items": ["Social smile", "Stranger anxiety", "Waves bye-bye", "Parallel play"]}
+ ]},
+ {"subject": "Pharmacology (Diabetes)", "groups": [
+  {"name": "DPP-4 inhibitors", "level": 0, "items": ["Sitagliptin", "Vildagliptin", "Saxagliptin", "Linagliptin"]},
+  {"name": "SGLT2 inhibitors", "level": 1, "items": ["Dapagliflozin", "Empagliflozin", "Canagliflozin", "Ertugliflozin"]},
+  {"name": "GLP-1 receptor agonists", "level": 2, "items": ["Liraglutide", "Exenatide", "Semaglutide", "Dulaglutide"]},
+  {"name": "Long-acting insulins", "level": 3, "items": ["Glargine", "Detemir", "Degludec", "Insulin icodec"]}
+ ]},
+ {"subject": "Medicine (Eponymous signs)", "groups": [
+  {"name": "Signs of meningeal irritation", "level": 0, "items": ["Kernig's sign", "Brudzinski's sign", "Neck stiffness", "Jolt accentuation"]},
+  {"name": "Signs of infective endocarditis", "level": 1, "items": ["Janeway lesions", "Osler's nodes", "Roth spots", "Splinter haemorrhages"]},
+  {"name": "Signs of hypocalcaemia", "level": 2, "items": ["Trousseau's sign", "Chvostek's sign", "Carpopedal spasm", "Prolonged QT"]},
+  {"name": "Signs of aortic regurgitation", "level": 3, "items": ["Corrigan's pulse", "de Musset's sign", "Quincke's sign", "Traube's sign"]}
+ ]},
+ {"subject": "Obstetrics", "groups": [
+  {"name": "Diameters of the fetal skull", "level": 2, "items": ["Suboccipitobregmatic", "Occipitofrontal", "Mentovertical", "Submentobregmatic"]},
+  {"name": "Types of breech", "level": 1, "items": ["Frank breech", "Complete breech", "Footling breech", "Knee presentation"]},
+  {"name": "Tocolytics", "level": 3, "items": ["Nifedipine", "Atosiban", "Terbutaline", "Indomethacin"]},
+  {"name": "Uterotonics", "level": 0, "items": ["Oxytocin", "Methylergometrine", "Carboprost", "Misoprostol"]}
+ ]},
+ {"subject": "Microbiology (Viral hepatitis and more)", "groups": [
+  {"name": "Hepatitis B serology markers", "level": 1, "items": ["HBsAg", "HBeAg", "Anti-HBc IgM", "Anti-HBs"]},
+  {"name": "Spread by the faeco-oral route", "level": 0, "items": ["Hepatitis A", "Hepatitis E", "Poliovirus", "Rotavirus"]},
+  {"name": "Oncogenic viruses", "level": 3, "items": ["Epstein-Barr virus", "HHV-8", "Merkel cell polyomavirus", "HTLV-1"]},
+  {"name": "Herpesviruses that cause encephalitis", "level": 2, "items": ["HSV-1", "Varicella zoster virus", "Cytomegalovirus", "HHV-6"]}
+ ]},
+ {"subject": "Pathology (Amyloid and more)", "groups": [
+  {"name": "Types of amyloid protein", "level": 2, "items": ["AL", "AA", "ATTR", "Beta-2 microglobulin"]},
+  {"name": "Types of necrosis", "level": 0, "items": ["Coagulative", "Liquefactive", "Caseous", "Fat necrosis"]},
+  {"name": "Types of giant cell", "level": 1, "items": ["Langhans", "Foreign body", "Touton", "Reed-Sternberg"]},
+  {"name": "Types of calcification", "level": 3, "items": ["Dystrophic", "Metastatic", "Psammomatous", "Calciphylaxis"]}
+ ]},
+ {"subject": "Ophthalmology", "groups": [
+  {"name": "Extraocular muscles supplied by the oculomotor nerve", "level": 1, "items": ["Superior rectus", "Inferior rectus", "Medial rectus", "Inferior oblique"]},
+  {"name": "Layers of the cornea", "level": 2, "items": ["Epithelium", "Bowman's layer", "Stroma", "Descemet's membrane"]},
+  {"name": "Drugs for glaucoma", "level": 0, "items": ["Timolol", "Latanoprost", "Brimonidine", "Dorzolamide"]},
+  {"name": "Types of cataract", "level": 3, "items": ["Nuclear", "Cortical", "Posterior subcapsular", "Snowflake"]}
+ ]},
+ {"subject": "PSM (Vaccines)", "groups": [
+  {"name": "Live attenuated vaccines", "level": 0, "items": ["BCG", "MMR", "Oral polio vaccine", "Rotavirus vaccine"]},
+  {"name": "Cold chain equipment", "level": 1, "items": ["Ice-lined refrigerator", "Deep freezer", "Cold box", "Vaccine carrier"]},
+  {"name": "Killed or inactivated vaccines", "level": 2, "items": ["IPV", "Rabies cell culture vaccine", "Hepatitis A inactivated", "Whole-cell pertussis"]},
+  {"name": "Polysaccharide or conjugate vaccines", "level": 3, "items": ["Hib", "PCV", "Meningococcal", "Typhoid Vi"]}
+ ]},
+ {"subject": "Biochemistry (Enzyme defects)", "groups": [
+  {"name": "Glycogen storage diseases", "level": 1, "items": ["Von Gierke", "Pompe", "Cori", "McArdle"]},
+  {"name": "Lysosomal storage diseases", "level": 2, "items": ["Gaucher", "Niemann-Pick", "Tay-Sachs", "Fabry"]},
+  {"name": "Disorders of amino acid metabolism", "level": 0, "items": ["Phenylketonuria", "Alkaptonuria", "Maple syrup urine disease", "Homocystinuria"]},
+  {"name": "Mucopolysaccharidoses", "level": 3, "items": ["Hurler", "Hunter", "Sanfilippo", "Morquio"]}
+ ]},
+ {"subject": "Surgery (Hernia and abdomen)", "groups": [
+  {"name": "Types of hernia", "level": 0, "items": ["Inguinal", "Femoral", "Umbilical", "Incisional"]},
+  {"name": "Named surgical incisions", "level": 1, "items": ["Kocher's", "Pfannenstiel", "Lanz", "Rutherford Morison"]},
+  {"name": "Rare hernias", "level": 3, "items": ["Spigelian", "Obturator", "Littre's", "Richter's"]},
+  {"name": "Signs of acute appendicitis", "level": 2, "items": ["Rovsing's sign", "Psoas sign", "Obturator sign", "McBurney's point tenderness"]}
+ ]},
+ {"subject": "Pharmacology (Autonomic)", "groups": [
+  {"name": "Alpha-1 blockers", "level": 1, "items": ["Prazosin", "Tamsulosin", "Terazosin", "Doxazosin"]},
+  {"name": "Muscarinic antagonists", "level": 0, "items": ["Atropine", "Ipratropium", "Glycopyrrolate", "Tropicamide"]},
+  {"name": "Beta blockers with intrinsic sympathomimetic activity", "level": 3, "items": ["Pindolol", "Acebutolol", "Oxprenolol", "Celiprolol"]},
+  {"name": "Direct-acting catecholamines", "level": 2, "items": ["Adrenaline", "Noradrenaline", "Dopamine", "Dobutamine"]}
+ ]},
+ {"subject": "Neurology (Localisation)", "groups": [
+  {"name": "Features of an upper motor neuron lesion", "level": 0, "items": ["Spasticity", "Hyperreflexia", "Extensor plantar", "Clasp-knife rigidity"]},
+  {"name": "Features of a cerebellar lesion", "level": 1, "items": ["Intention tremor", "Dysdiadochokinesia", "Nystagmus", "Pendular knee jerk"]},
+  {"name": "Features of Parkinson's disease", "level": 2, "items": ["Resting tremor", "Bradykinesia", "Cogwheel rigidity", "Festinant gait"]},
+  {"name": "Features of a lateral medullary syndrome", "level": 3, "items": ["Ipsilateral Horner's", "Dysphagia", "Contralateral loss of pain and temperature", "Ipsilateral facial numbness"]}
+ ]},
+ {"subject": "Dermatology", "groups": [
+  {"name": "Primary skin lesions", "level": 0, "items": ["Macule", "Papule", "Vesicle", "Nodule"]},
+  {"name": "Signs in pemphigus and pemphigoid", "level": 2, "items": ["Nikolsky's sign", "Asboe-Hansen sign", "Tzanck smear", "Row of tombstones"]},
+  {"name": "Features of psoriasis", "level": 1, "items": ["Auspitz sign", "Koebner phenomenon", "Silvery scales", "Nail pitting"]},
+  {"name": "Features of lichen planus", "level": 3, "items": ["Wickham's striae", "Violaceous papules", "Sawtooth rete ridges", "Max-Joseph spaces"]}
+ ]},
+ {"subject": "ENT", "groups": [
+  {"name": "Tuning fork tests", "level": 1, "items": ["Rinne", "Weber", "Absolute bone conduction", "Schwabach"]},
+  {"name": "Parts of the ossicular chain", "level": 0, "items": ["Malleus", "Incus", "Stapes", "Incudostapedial joint"]},
+  {"name": "Contents of Little's area", "level": 3, "items": ["Anterior ethmoidal artery", "Sphenopalatine artery", "Greater palatine artery", "Superior labial artery"]},
+  {"name": "Paranasal sinuses", "level": 2, "items": ["Maxillary", "Frontal", "Ethmoid", "Sphenoid"]}
+ ]},
+ {"subject": "Forensic Medicine", "groups": [
+  {"name": "Postmortem changes", "level": 0, "items": ["Rigor mortis", "Livor mortis", "Algor mortis", "Putrefaction"]},
+  {"name": "Types of firearm wound findings", "level": 2, "items": ["Tattooing", "Blackening", "Singeing", "Abrasion collar"]},
+  {"name": "Types of asphyxial death", "level": 1, "items": ["Hanging", "Strangulation", "Smothering", "Drowning"]},
+  {"name": "Signs of antemortem drowning", "level": 3, "items": ["Froth at the mouth", "Diatoms in bone marrow", "Emphysema aquosum", "Paltauf's haemorrhages"]}
+ ]},
+ {"subject": "Pharmacology (Cancer chemotherapy)", "groups": [
+  {"name": "Alkylating agents", "level": 1, "items": ["Cyclophosphamide", "Ifosfamide", "Chlorambucil", "Melphalan"]},
+  {"name": "Antimetabolites", "level": 0, "items": ["Methotrexate", "5-Fluorouracil", "Cytarabine", "6-Mercaptopurine"]},
+  {"name": "Microtubule inhibitors", "level": 2, "items": ["Vincristine", "Vinblastine", "Paclitaxel", "Docetaxel"]},
+  {"name": "Topoisomerase inhibitors", "level": 3, "items": ["Etoposide", "Irinotecan", "Topotecan", "Doxorubicin"]}
+ ]},
+ {"subject": "Physiology (Renal)", "groups": [
+  {"name": "Mostly reabsorbed in the proximal tubule", "level": 2, "items": ["Glucose", "Amino acids", "Bicarbonate", "Phosphate"]},
+  {"name": "Parts of the nephron", "level": 0, "items": ["Bowman's capsule", "Loop of Henle", "Distal convoluted tubule", "Collecting duct"]},
+  {"name": "Cells of the juxtaglomerular apparatus", "level": 1, "items": ["Macula densa", "JG cells", "Extraglomerular mesangial cells", "Lacis cells"]},
+  {"name": "Markers used to measure renal function", "level": 3, "items": ["Inulin", "Creatinine", "PAH", "Cystatin C"]}
+ ]},
+ {"subject": "Orthopaedics (Named fractures)", "groups": [
+  {"name": "Fractures around the wrist", "level": 0, "items": ["Colles'", "Smith's", "Barton's", "Chauffeur's"]},
+  {"name": "Fractures around the ankle", "level": 2, "items": ["Pott's", "Maisonneuve", "Tillaux", "Cotton's"]},
+  {"name": "Fractures of the hand", "level": 1, "items": ["Bennett's", "Rolando", "Boxer's", "Gamekeeper's thumb"]},
+  {"name": "Fractures of the cervical spine", "level": 3, "items": ["Jefferson", "Hangman's", "Clay shoveller's", "Teardrop"]}
+ ]},
+ {"subject": "Psychiatry", "groups": [
+  {"name": "Defence mechanisms", "level": 2, "items": ["Projection", "Denial", "Sublimation", "Reaction formation"]},
+  {"name": "Anxiety disorders", "level": 0, "items": ["Panic disorder", "Generalised anxiety disorder", "Social phobia", "Agoraphobia"]},
+  {"name": "Cluster B personality disorders", "level": 1, "items": ["Antisocial", "Borderline", "Histrionic", "Narcissistic"]},
+  {"name": "First-rank symptoms of schizophrenia", "level": 3, "items": ["Thought insertion", "Thought broadcasting", "Third-person auditory hallucinations", "Delusional perception"]}
+ ]},
+ {"subject": "Haematology", "groups": [
+  {"name": "Causes of microcytic anaemia", "level": 0, "items": ["Iron deficiency", "Thalassaemia trait", "Sideroblastic anaemia", "Lead poisoning"]},
+  {"name": "Vitamin K-dependent clotting factors", "level": 1, "items": ["Factor II", "Factor VII", "Factor IX", "Factor X"]},
+  {"name": "Causes of schistocytes on a smear", "level": 2, "items": ["TTP", "HUS", "DIC", "Prosthetic heart valve"]},
+  {"name": "Myeloproliferative neoplasms", "level": 3, "items": ["Polycythaemia vera", "Essential thrombocythaemia", "Primary myelofibrosis", "Chronic myeloid leukaemia"]}
+ ]},
+ {"subject": "Anatomy (Neuroanatomy)", "groups": [
+  {"name": "Basal ganglia", "level": 1, "items": ["Caudate nucleus", "Putamen", "Globus pallidus", "Subthalamic nucleus"]},
+  {"name": "Lobes of the cerebrum", "level": 0, "items": ["Frontal lobe", "Parietal lobe", "Temporal lobe", "Occipital lobe"]},
+  {"name": "Deep cerebellar nuclei", "level": 3, "items": ["Dentate", "Emboliform", "Globose", "Fastigial"]},
+  {"name": "Circumventricular organs", "level": 2, "items": ["Area postrema", "Median eminence", "Subfornical organ", "OVLT"]}
+ ]},
+ {"subject": "Cardiology (Murmurs and drugs)", "groups": [
+  {"name": "Causes of a pansystolic murmur", "level": 1, "items": ["Mitral regurgitation", "Tricuspid regurgitation", "Ventricular septal defect", "Papillary muscle rupture"]},
+  {"name": "Causes of an early diastolic murmur", "level": 2, "items": ["Aortic regurgitation", "Pulmonary regurgitation", "Graham Steell murmur", "Dilated aortic root"]},
+  {"name": "Drugs that improve survival in HFrEF", "level": 0, "items": ["Sacubitril-valsartan", "Bisoprolol", "Eplerenone", "Dapagliflozin"]},
+  {"name": "Cyanotic congenital heart diseases", "level": 3, "items": ["Tetralogy of Fallot", "Transposition of great arteries", "Tricuspid atresia", "Total anomalous pulmonary venous return"]}
+ ]}
+]

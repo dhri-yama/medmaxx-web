@@ -1,0 +1,229 @@
+[
+ {"id": "aortic-dissection", "subject": "Cardiology", "answer": "Aortic dissection",
+  "clues": [
+   "A 58-year-old man has sudden, severe chest pain that started 30 minutes ago.",
+   "He has had poorly controlled hypertension for years.",
+   "He describes the pain as tearing and says it goes straight through to his back.",
+   "BP is 180/100 mmHg in the right arm and 140/80 mmHg in the left.",
+   "There is an early diastolic murmur at the right sternal edge. The ECG shows no ST elevation.",
+   "Chest X-ray shows a widened mediastinum, and CT angiography shows an intimal flap in the ascending aorta."],
+  "followups": [
+   {"q": "Which Stanford type is this?", "options": ["Type A", "Type B", "Type C", "DeBakey III"], "answer": 0, "why": "Any involvement of the ascending aorta is Stanford type A, which needs urgent surgery."},
+   {"q": "What is the first-line drug to control BP and heart rate?", "options": ["IV nitroprusside alone", "IV esmolol or labetalol", "Sublingual nifedipine", "IV hydralazine"], "answer": 1, "why": "A beta-blocker first, to reduce the force of ejection (dP/dt). Vasodilators are added after rate control."},
+   {"q": "Which drugs must not be given if this is suspected?", "options": ["Opioids", "Thrombolytics", "Beta-blockers", "Oxygen"], "answer": 1, "why": "Thrombolysis can be fatal. Always think of dissection before thrombolysing chest pain."}],
+  "facts": [
+   "Risk factors: hypertension, Marfan and Ehlers-Danlos syndromes, bicuspid aortic valve, cocaine and pregnancy.",
+   "Type A: surgery. Type B: usually medical, with TEVAR for complications.",
+   "Aortic regurgitation, tamponade and coronary involvement are causes of death in type A.",
+   "CT angiography is the usual first test. TOE is used in unstable patients."],
+  "ref": "Harrison's Principles of Internal Medicine. Bailey and Love's Short Practice of Surgery."},
+
+ {"id": "iron-deficiency-anaemia", "subject": "Medicine", "answer": "Iron deficiency anaemia",
+  "clues": [
+   "A 26-year-old woman feels tired and breathless on climbing stairs for 4 months.",
+   "Her periods are heavy and she has had two pregnancies in 3 years.",
+   "She has a craving for eating raw rice and ice.",
+   "Her nails are spoon-shaped and the corners of her mouth are cracked.",
+   "Hb is 7.8 g/dL, MCV 66 fL and RDW is high. The smear shows pencil cells.",
+   "Serum ferritin is 6 ng/mL."],
+  "followups": [
+   {"q": "What is the craving for non-food items called?", "options": ["Pica", "Bulimia", "Anorexia", "Polyphagia"], "answer": 0, "why": "Pica. Craving for ice specifically is pagophagia."},
+   {"q": "Which test is the most specific for iron deficiency?", "options": ["Serum iron", "Low serum ferritin", "TIBC", "MCV"], "answer": 1, "why": "A low ferritin is diagnostic. It is an acute-phase reactant, so a normal value does not rule it out in inflammation."},
+   {"q": "When does the reticulocyte count peak after starting oral iron?", "options": ["1 to 2 days", "7 to 10 days", "4 weeks", "3 months"], "answer": 1, "why": "Reticulocytes peak at 7 to 10 days. Hb should rise about 1 g/dL every 2 to 3 weeks."}],
+  "facts": [
+   "The most common cause of anaemia worldwide and in India.",
+   "TIBC is high and transferrin saturation is low, unlike anaemia of chronic disease.",
+   "In a man or a post-menopausal woman, look for GI blood loss.",
+   "Continue oral iron for 3 months after Hb is normal, to refill stores."],
+  "ref": "Harrison's Principles of Internal Medicine. Robbins Basic Pathology."},
+
+ {"id": "testicular-torsion", "subject": "Surgery", "answer": "Testicular torsion",
+  "clues": [
+   "A 15-year-old boy woke up with severe pain in the left side of his scrotum 3 hours ago.",
+   "He has vomited twice. He has had milder short episodes of pain before.",
+   "There is no fever or urinary burning.",
+   "The left testis lies high and horizontal and is very tender.",
+   "The cremasteric reflex is absent on the left, and lifting the testis does not ease the pain.",
+   "Colour Doppler shows absent blood flow to the left testis."],
+  "followups": [
+   {"q": "What is the sign where lifting the testis does not ease the pain?", "options": ["Prehn's sign negative", "Murphy's sign", "Blue dot sign", "Rovsing's sign"], "answer": 0, "why": "Negative Prehn's sign suggests torsion. Pain relief on elevation (positive) suggests epididymitis."},
+   {"q": "What is the anatomical abnormality that predisposes to this?", "options": ["Undescended testis only", "Bell-clapper deformity", "Varicocele", "Hydrocele"], "answer": 1, "why": "A high investment of the tunica vaginalis lets the testis hang free and twist (bell-clapper deformity)."},
+   {"q": "Within how many hours does surgery give the best salvage rate?", "options": ["6 hours", "24 hours", "48 hours", "72 hours"], "answer": 0, "why": "Salvage is about 90% or more within 6 hours and falls sharply after that."}],
+  "facts": [
+   "Surgical emergency: do not delay exploration for a scan if the clinical picture is clear.",
+   "At surgery, untwist and fix both testes (bilateral orchidopexy). Remove a dead testis.",
+   "Peak ages: neonatal period and puberty.",
+   "Torsion of the appendix testis causes a 'blue dot' sign."],
+  "ref": "Bailey and Love's Short Practice of Surgery. SRB's Manual of Surgery."},
+
+ {"id": "megaloblastic-anaemia", "subject": "Medicine", "answer": "Megaloblastic anaemia",
+  "clues": [
+   "A 55-year-old strict vegetarian man has been tired and breathless for 6 months.",
+   "He has tingling and numbness in both feet, and he stumbles in the dark.",
+   "His tongue is red, smooth and sore. He has mild jaundice.",
+   "Vibration and joint position sense are lost in the legs. Romberg's test is positive.",
+   "Hb is 6.5 g/dL, MCV 118 fL. The smear shows oval macrocytes and hypersegmented neutrophils.",
+   "Serum vitamin B12 is low and methylmalonic acid is raised."],
+  "followups": [
+   {"q": "What is the spinal cord lesion called?", "options": ["Syringomyelia", "Subacute combined degeneration", "Tabes dorsalis", "Transverse myelitis"], "answer": 1, "why": "Subacute combined degeneration affects the dorsal columns and lateral corticospinal tracts."},
+   {"q": "Why is giving folic acid alone dangerous here?", "options": ["It causes hypokalaemia", "It corrects the anaemia but lets the neurological damage worsen", "It causes haemolysis", "It blocks B12 absorption"], "answer": 1, "why": "Folate can correct the blood picture but the cord damage progresses. Always replace B12."},
+   {"q": "Where is vitamin B12 absorbed?", "options": ["Duodenum", "Terminal ileum", "Jejunum", "Colon"], "answer": 1, "why": "In the terminal ileum, bound to intrinsic factor."}],
+  "facts": [
+   "Causes: dietary lack (vegetarians), pernicious anaemia, ileal resection, fish tapeworm, metformin.",
+   "Ineffective erythropoiesis causes high LDH and indirect bilirubin.",
+   "Methylmalonic acid is raised in B12 deficiency but not in folate deficiency. Homocysteine is raised in both.",
+   "Watch for hypokalaemia when treatment starts."],
+  "ref": "Harrison's Principles of Internal Medicine. Robbins Basic Pathology."},
+
+ {"id": "abruptio-placentae", "subject": "Obstetrics & Gynaecology", "answer": "Abruptio placentae",
+  "clues": [
+   "A 30-year-old woman at 34 weeks has sudden abdominal pain and vaginal bleeding.",
+   "She has pre-eclampsia and has missed her BP tablets.",
+   "The bleeding is dark, and she looks more shocked than the visible loss would explain.",
+   "The uterus is tense, woody hard and tender, and fetal parts are hard to feel.",
+   "The fetal heart rate shows late decelerations.",
+   "Her clotting tests show a low fibrinogen and a raised D-dimer."],
+  "followups": [
+   {"q": "What is the bluish, bruised uterus seen at caesarean called?", "options": ["Couvelaire uterus", "Bandl's ring", "Uterine inversion", "Placenta accreta"], "answer": 0, "why": "Couvelaire uterus: blood tracks into the myometrium. It is usually still able to contract."},
+   {"q": "Which complication is classically associated?", "options": ["Amniotic fluid embolism", "DIC", "Uterine rupture", "Cord prolapse"], "answer": 1, "why": "Thromboplastin release from the placental bed triggers DIC."},
+   {"q": "How does it differ from placenta praevia?", "options": ["Praevia is painful", "Abruption is painful with a tense uterus; praevia is painless with a soft uterus", "Both are painless", "Abruption has bright red bleeding only"], "answer": 1, "why": "Praevia: painless, causeless, recurrent bright red bleeding with a soft uterus. Abruption: painful, tense uterus."}],
+  "facts": [
+   "Risk factors: hypertension, trauma, smoking, cocaine, previous abruption, sudden decompression of the uterus.",
+   "Revealed, concealed and mixed types. Concealed bleeding can hide large losses.",
+   "Management: resuscitate, correct clotting and deliver. Vaginal delivery if the fetus is dead and the mother stable.",
+   "Other complications: PPH, acute kidney injury, Sheehan syndrome."],
+  "ref": "DC Dutta's Textbook of Obstetrics. Williams Obstetrics."},
+
+ {"id": "subarachnoid-haemorrhage", "subject": "Neurology", "answer": "Subarachnoid haemorrhage",
+  "clues": [
+   "A 45-year-old woman collapsed while lifting a heavy bucket.",
+   "She says it was the worst headache of her life and it peaked within seconds.",
+   "She vomited and briefly lost consciousness.",
+   "There is neck stiffness and photophobia, but no fever.",
+   "Her left pupil is dilated and the left eye is turned down and out.",
+   "Non-contrast CT shows blood in the basal cisterns."],
+  "followups": [
+   {"q": "What is the most common cause of non-traumatic SAH?", "options": ["AV malformation", "Ruptured berry aneurysm", "Hypertensive bleed", "Amyloid angiopathy"], "answer": 1, "why": "Ruptured saccular (berry) aneurysm, most often at the anterior communicating artery."},
+   {"q": "If the CT is normal but suspicion is high, what test is next?", "options": ["MRI spine", "Lumbar puncture for xanthochromia after 12 hours", "EEG", "Carotid Doppler"], "answer": 1, "why": "LP looking for xanthochromia (bilirubin), done at least 12 hours after onset."},
+   {"q": "Which drug reduces the risk of delayed ischaemia from vasospasm?", "options": ["Nifedipine", "Nimodipine", "Mannitol", "Aspirin"], "answer": 1, "why": "Oral nimodipine 60 mg 4-hourly for 21 days improves outcome."}],
+  "facts": [
+   "A posterior communicating artery aneurysm can compress the third nerve (a dilated pupil).",
+   "Complications: rebleeding, vasospasm (days 4 to 14), hydrocephalus and hyponatraemia.",
+   "Treat the aneurysm early by endovascular coiling or surgical clipping.",
+   "Associated with polycystic kidney disease, coarctation and Ehlers-Danlos syndrome."],
+  "ref": "Harrison's Principles of Internal Medicine. Adams and Victor's Principles of Neurology."},
+
+ {"id": "g6pd-deficiency", "subject": "Haematology", "answer": "G6PD deficiency",
+  "clues": [
+   "A 7-year-old boy has passed dark, cola-coloured urine since yesterday.",
+   "He is tired and pale, and his eyes look yellow.",
+   "Three days ago he started a drug for malaria. His maternal uncle had a similar episode.",
+   "Hb has fallen from 12 to 7 g/dL. Indirect bilirubin and LDH are high.",
+   "The smear shows bite cells and blister cells.",
+   "Supravital staining shows Heinz bodies."],
+  "followups": [
+   {"q": "Which antimalarial most likely triggered this?", "options": ["Chloroquine", "Primaquine", "Artesunate", "Quinine"], "answer": 1, "why": "Primaquine is the classic trigger. Screen for G6PD before giving it for radical cure."},
+   {"q": "How is this condition inherited?", "options": ["Autosomal dominant", "X-linked recessive", "Autosomal recessive", "Mitochondrial"], "answer": 1, "why": "X-linked recessive, so boys are mostly affected."},
+   {"q": "Why should the enzyme assay be repeated after recovery?", "options": ["It is falsely high during a crisis because young cells have more enzyme", "It is falsely low during a crisis", "Iron interferes with it", "It needs fasting"], "answer": 0, "why": "After haemolysis the surviving young red cells and reticulocytes have more G6PD, so the result can be falsely normal."}],
+  "facts": [
+   "G6PD makes NADPH, which keeps glutathione reduced to protect red cells from oxidant stress.",
+   "Triggers: infections, fava beans, primaquine, dapsone, sulphonamides, nitrofurantoin, naphthalene.",
+   "Haemolysis is mainly intravascular, so haemoglobinuria occurs.",
+   "Gives some protection against falciparum malaria."],
+  "ref": "Robbins Basic Pathology. Nelson Textbook of Pediatrics."},
+
+ {"id": "wilson-disease", "subject": "Medicine", "answer": "Wilson disease",
+  "clues": [
+   "A 16-year-old boy's school marks have dropped and his behaviour has changed.",
+   "His handwriting has become poor and his speech is slurred.",
+   "He has a tremor of the hands that flaps when his arms are held out sideways.",
+   "His liver enzymes are raised and he had an episode of jaundice a year ago.",
+   "Slit-lamp examination shows a golden-brown ring at the edge of the cornea.",
+   "Serum ceruloplasmin is low and 24-hour urine copper is high."],
+  "followups": [
+   {"q": "What is the corneal ring called?", "options": ["Arcus senilis", "Kayser-Fleischer ring", "Fleischer ring", "Vossius ring"], "answer": 1, "why": "Kayser-Fleischer ring, copper deposited in Descemet's membrane."},
+   {"q": "Which gene is affected?", "options": ["HFE", "ATP7B", "ATP7A", "CFTR"], "answer": 1, "why": "ATP7B on chromosome 13. ATP7A is Menkes disease."},
+   {"q": "Which drug is a first-line chelator?", "options": ["Desferrioxamine", "D-penicillamine", "Dimercaprol", "EDTA"], "answer": 1, "why": "D-penicillamine or trientine. Zinc reduces copper absorption and is used for maintenance."}],
+  "facts": [
+   "Autosomal recessive defect in biliary copper excretion.",
+   "Copper builds up in the liver, the basal ganglia (lenticular nucleus), cornea and kidneys.",
+   "Wing-beating tremor, dystonia and psychiatric features are typical.",
+   "Can present as acute liver failure with Coombs-negative haemolysis."],
+  "ref": "Harrison's Principles of Internal Medicine. Robbins Basic Pathology."},
+
+ {"id": "measles", "subject": "Paediatrics", "answer": "Measles",
+  "clues": [
+   "A 3-year-old unvaccinated girl has had fever for 4 days.",
+   "She has a runny nose, a harsh cough and red watery eyes that dislike light.",
+   "Her fever is still high on the day a rash appears.",
+   "The rash began behind the ears and on the face and is spreading down the body.",
+   "Small white spots on a red base are seen on the inside of her cheeks opposite the molars.",
+   "Measles IgM is positive."],
+  "followups": [
+   {"q": "What are the spots inside the cheek called?", "options": ["Forchheimer spots", "Koplik spots", "Nagayama spots", "Fordyce spots"], "answer": 1, "why": "Koplik spots appear before the rash and are pathognomonic."},
+   {"q": "Which supplement reduces deaths from measles?", "options": ["Zinc", "Vitamin A", "Vitamin D", "Iron"], "answer": 1, "why": "Vitamin A on 2 days at an age-based dose reduces complications and deaths."},
+   {"q": "Which late complication can appear years later?", "options": ["Reye syndrome", "Subacute sclerosing panencephalitis", "Rheumatic fever", "Kawasaki disease"], "answer": 1, "why": "SSPE, a fatal degenerative brain disease, appears 7 to 10 years after measles."}],
+  "facts": [
+   "Paramyxovirus spread by droplets. Highly infectious from 4 days before to 4 days after the rash.",
+   "Complications: pneumonia (commonest cause of death), diarrhoea, otitis media, encephalitis.",
+   "The rash fades with brown staining and fine peeling.",
+   "MR vaccine at 9 to 12 and 16 to 24 months in India."],
+  "ref": "Park's Textbook of PSM. Nelson Textbook of Pediatrics."},
+
+ {"id": "acute-pancreatitis", "subject": "Surgery", "answer": "Acute pancreatitis",
+  "clues": [
+   "A 40-year-old man has severe upper abdominal pain since last night.",
+   "He drank heavily at a wedding party the evening before.",
+   "The pain goes through to his back and eases when he leans forward.",
+   "He is vomiting repeatedly. Pulse is 112/min. The upper abdomen is tender with guarding.",
+   "There is bluish discolouration in the flanks.",
+   "Serum lipase is more than 3 times the upper limit of normal."],
+  "followups": [
+   {"q": "What is the flank discolouration called?", "options": ["Cullen's sign", "Grey Turner's sign", "Fox's sign", "Kehr's sign"], "answer": 1, "why": "Grey Turner's sign is flank bruising. Cullen's sign is around the umbilicus."},
+   {"q": "What is the most common cause worldwide?", "options": ["Alcohol", "Gallstones", "Hypertriglyceridaemia", "ERCP"], "answer": 1, "why": "Gallstones overall, with alcohol a close second (first in many Indian series of men)."},
+   {"q": "What is the cornerstone of early management?", "options": ["Early laparotomy", "Aggressive IV fluids, analgesia and early oral feeding when possible", "Prophylactic antibiotics for all", "Strict nil by mouth for 2 weeks"], "answer": 1, "why": "Goal-directed fluids, pain relief and early enteral nutrition. Antibiotics only for infected necrosis."}],
+  "facts": [
+   "Diagnosis needs 2 of 3: typical pain, lipase or amylase over 3 times normal, imaging findings.",
+   "Severity scores: Ranson, Glasgow, BISAP, APACHE II. Revised Atlanta classification.",
+   "Complications: pseudocyst (after 4 weeks), necrosis, ARDS, hypocalcaemia.",
+   "Lipase is more specific and stays high longer than amylase."],
+  "ref": "Bailey and Love's Short Practice of Surgery. Harrison's Principles of Internal Medicine."},
+
+ {"id": "rheumatic-fever", "subject": "Paediatrics", "answer": "Rheumatic fever",
+  "clues": [
+   "A 10-year-old girl has fever and painful swollen joints for 5 days.",
+   "She had a sore throat about 3 weeks ago that was not treated.",
+   "The pain moves: first her knees, then her ankles, now her wrists.",
+   "Her pulse is fast even in sleep and there is a soft apical pansystolic murmur.",
+   "Pink rings with clear centres come and go on her trunk.",
+   "ASO titre is high and ECG shows a prolonged PR interval."],
+  "followups": [
+   {"q": "Which organism causes the preceding infection?", "options": ["Staphylococcus aureus", "Group A beta-haemolytic Streptococcus", "Streptococcus pneumoniae", "Group B Streptococcus"], "answer": 1, "why": "Group A Streptococcus pharyngitis, through molecular mimicry with cardiac proteins."},
+   {"q": "Which valve is most commonly affected?", "options": ["Aortic", "Mitral", "Tricuspid", "Pulmonary"], "answer": 1, "why": "The mitral valve, followed by the aortic valve."},
+   {"q": "What is the drug of choice for secondary prophylaxis?", "options": ["Oral amoxicillin daily", "Benzathine penicillin G every 3 to 4 weeks", "Azithromycin weekly", "Aspirin daily"], "answer": 1, "why": "Benzathine penicillin G 1.2 million units IM every 3 to 4 weeks (every 3 weeks in India)."}],
+  "facts": [
+   "Revised Jones criteria: 2 major, or 1 major and 2 minor, plus evidence of recent strep infection.",
+   "Major: carditis, arthritis, chorea, erythema marginatum, subcutaneous nodules.",
+   "Aschoff bodies with Anitschkow cells are the typical histology.",
+   "Prophylaxis lasts years: until age 21 or longer depending on heart involvement."],
+  "ref": "OP Ghai Essential Pediatrics. Harrison's Principles of Internal Medicine."},
+
+ {"id": "hodgkin-lymphoma", "subject": "Haematology", "answer": "Hodgkin lymphoma",
+  "clues": [
+   "A 22-year-old man has a painless lump in the left side of his neck for 2 months.",
+   "He has drenching night sweats and has lost 8 kg.",
+   "He has had evening fevers on and off, and his skin itches.",
+   "The neck nodes are firm and rubbery. He says they ache after drinking alcohol.",
+   "Chest X-ray shows a mediastinal mass.",
+   "Lymph node biopsy shows large binucleate cells with owl-eye nucleoli that are CD15 and CD30 positive."],
+  "followups": [
+   {"q": "What are the binucleate cells called?", "options": ["Sezary cells", "Reed-Sternberg cells", "Hairy cells", "Smudge cells"], "answer": 1, "why": "Reed-Sternberg cells, typically CD15+ and CD30+."},
+   {"q": "Which subtype is the most common?", "options": ["Lymphocyte-rich", "Nodular sclerosis", "Mixed cellularity", "Lymphocyte-depleted"], "answer": 1, "why": "Nodular sclerosis worldwide. Mixed cellularity is relatively more common in India and with EBV and HIV."},
+   {"q": "What is the standard first-line chemotherapy?", "options": ["CHOP", "ABVD", "BEP", "FOLFOX"], "answer": 1, "why": "ABVD: doxorubicin (Adriamycin), bleomycin, vinblastine, dacarbazine."}],
+  "facts": [
+   "B symptoms: fever over 38 °C, night sweats, weight loss over 10% in 6 months.",
+   "Bimodal age peaks: young adults and over 55.",
+   "Spreads in an orderly way to contiguous node groups. Staging: Ann Arbor / Lugano with PET-CT.",
+   "Alcohol-induced node pain is rare but classic."],
+  "ref": "Robbins Basic Pathology. Harrison's Principles of Internal Medicine."}
+]

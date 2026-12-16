@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       </a>
 
       <h1>Privacy policy</h1>
-      <p className="updated">Last updated: 20 November 2026</p>
+      <p className="updated">Last updated: 10 December 2026</p>
 
       <section>
         <h2>What we collect</h2>
@@ -22,6 +22,17 @@ export default function PrivacyPage() {
           through a link with a source tag (for example <code>?src=youtube</code>), we store
           that tag with your sign-up so we know which channel brought you in. We don&apos;t
           collect your name, payment details or anything else through this page.
+        </p>
+      </section>
+
+      <section>
+        <h2>Site analytics</h2>
+        <p>
+          We use Google Analytics to count visits and see which pages and games are used, for
+          example how many people open a game or finish it. It records things like the pages you
+          view, your approximate location, device and browser type, and uses cookies to tell
+          visits apart. We have turned off Google&apos;s advertising features, and we don&apos;t
+          link this data to your email address.
         </p>
       </section>
 

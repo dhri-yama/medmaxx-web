@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run db:seed && npm run db:export",
     "dev": "next dev",
+    "prebuild": "npm run db:seed && npm run db:export",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "node scripts/db-seed.mjs",
+    "db:export": "node scripts/db-export.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

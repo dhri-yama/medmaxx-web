@@ -1,0 +1,117 @@
+{
+ "source": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+ "count": 59395,
+ "halfExtentMm": 107.2,
+ "parts": [
+  {
+   "fma": "FMA52734",
+   "start": 0,
+   "count": 8765
+  },
+  {
+   "fma": "FMA52788",
+   "start": 8765,
+   "count": 8082
+  },
+  {
+   "fma": "FMA52789",
+   "start": 16847,
+   "count": 8230
+  },
+  {
+   "fma": "FMA52735",
+   "start": 25077,
+   "count": 7446
+  },
+  {
+   "fma": "FMA52738",
+   "start": 32523,
+   "count": 2956
+  },
+  {
+   "fma": "FMA52739",
+   "start": 35479,
+   "count": 2941
+  },
+  {
+   "fma": "FMA52736",
+   "start": 38420,
+   "count": 3943
+  },
+  {
+   "fma": "FMA52740",
+   "start": 42363,
+   "count": 1713
+  },
+  {
+   "fma": "FMA53647",
+   "start": 44076,
+   "count": 700
+  },
+  {
+   "fma": "FMA53648",
+   "start": 44776,
+   "count": 700
+  },
+  {
+   "fma": "FMA53645",
+   "start": 45476,
+   "count": 700
+  },
+  {
+   "fma": "FMA53646",
+   "start": 46176,
+   "count": 700
+  },
+  {
+   "fma": "FMA52892",
+   "start": 46876,
+   "count": 700
+  },
+  {
+   "fma": "FMA52893",
+   "start": 47576,
+   "count": 700
+  },
+  {
+   "fma": "FMA53649",
+   "start": 48276,
+   "count": 2094
+  },
+  {
+   "fma": "FMA53650",
+   "start": 50370,
+   "count": 2146
+  },
+  {
+   "fma": "FMA53655",
+   "start": 52516,
+   "count": 700
+  },
+  {
+   "fma": "FMA53656",
+   "start": 53216,
+   "count": 700
+  },
+  {
+   "fma": "FMA54737",
+   "start": 53916,
+   "count": 700
+  },
+  {
+   "fma": "FMA54738",
+   "start": 54616,
+   "count": 700
+  },
+  {
+   "fma": "FMA9710",
+   "start": 55316,
+   "count": 700
+  },
+  {
+   "fma": "FMA52748",
+   "start": 56016,
+   "count": 3379
+  }
+ ]
+}

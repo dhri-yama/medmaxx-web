@@ -1,0 +1,12 @@
+[
+ {"across": ["LASER", "BASAL", "SINUS"], "down": ["LOBES", "RALES"]},
+ {"across": ["COLON", "LASER", "SPINE"], "down": ["CELLS", "NERVE"]},
+ {"across": ["STOOL", "ANION", "NERVE"], "down": ["STAIN", "LANCE"]},
+ {"across": ["TOXIN", "SCARS", "SKULL"], "down": ["TESTS", "NASAL"]},
+ {"across": ["THUMB", "MUCUS", "RENAL"], "down": ["TUMOR", "BASAL"]},
+ {"across": ["AORTA", "ULCER", "ENEMA"], "down": ["ACUTE", "ATRIA"]},
+ {"across": ["TIBIA", "SHOCK", "SALVE"], "down": ["TESTS", "ANKLE"]},
+ {"across": ["LOBES", "MOLAR", "HILUM"], "down": ["LYMPH", "SERUM"]},
+ {"across": ["LIVER", "PUPIL", "DOSES"], "down": ["LIPID", "RALES"]},
+ {"across": ["ILIAC", "LANCE", "TRACT"], "down": ["ISLET", "CHEST"]}
+]

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { QUESTIONS, pointsFor, timesOff } from "../../../data/games/ballpark";
+import { pointsFor, timesOff, type Question } from "../../../lib/games/types";
+import { useDailySet } from "../../../lib/games/content";
 import {
   SHARE_FOOTER,
-  mod,
   puzzleNumber,
   recordDaily,
   useStoredJSON,
@@ -23,9 +23,10 @@ const square = (r: number) => (r <= 1.25 ? "🟩" : r <= 2 ? "🟨" : r <= 5 ? "
 
 export default function BallparkGame() {
   const today = useToday();
-  // 0 = today's set. n > 0 = nth extra practice set.
+  // 0 = today's set. n > 0 = practice: the set from n scheduled days earlier.
   const [extra, setExtra] = useState(0);
   const number = today === null ? 0 : puzzleNumber(today);
+  const day = useDailySet<Question>("ballpark", today, extra);
 
   return (
     <GameShell
@@ -40,12 +41,14 @@ export default function BallparkGame() {
         "Being off by a factor counts the same whether you guess too high or too low.",
       ]}
     >
-      {today === null ? (
+      {day.error ? (
+        <p className="g-muted">Couldn&rsquo;t load today&rsquo;s questions. Check your connection and refresh.</p>
+      ) : today === null || !day.items ? (
         <p className="g-muted">Loading today&rsquo;s questions…</p>
       ) : (
         <Round
           key={extra}
-          start={(number - 1 + extra) * PER_DAY}
+          qs={day.items}
           storageKey={extra === 0 ? `mm:ballpark:${today}` : null}
           label={extra === 0 ? `Set #${number}` : "Practice set"}
           number={number}
@@ -59,7 +62,7 @@ export default function BallparkGame() {
 }
 
 function Round({
-  start,
+  qs,
   storageKey,
   label,
   number,
@@ -67,7 +70,7 @@ function Round({
   onNext,
   onBackToDaily,
 }: {
-  start: number;
+  qs: Question[];
   storageKey: string | null;
   label: string;
   number: number;
@@ -75,7 +78,6 @@ function Round({
   onNext: () => void;
   onBackToDaily?: () => void;
 }) {
-  const qs = Array.from({ length: PER_DAY }, (_, k) => QUESTIONS[mod(start + k, QUESTIONS.length)]);
   const [saved, setSaved] = useStoredJSON<Saved>(storageKey, EMPTY);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
