@@ -1,20 +1,17 @@
 "use client";
 
-// Shared state for the Anatomy tab. Every part of the tab (scene, toolbar, navigator,
-// info card, quiz) reads and changes the same store through useAnatomy().
-// See docs/anatomy-redesign.md for who owns which component.
+// Shared state for the Anatomy tab: one body (male or female), every system as a layer,
+// and a feed of structures the student steps through. Every part of the tab reads and
+// changes this store through useAnatomy(). Direction: .impeccable/surfaces/app-anatomy-page-tsx.md
 
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from "react";
-import { BODY } from "../../../lib/anatomy/body";
-import { BONES } from "../../../lib/anatomy/skull";
-import { SYSTEMS, systemOf, type SystemId } from "../../../lib/anatomy/systems";
-import type { Structure, View } from "../../../lib/anatomy/types";
+import { entriesFor, entryById, REGIONS, SYSTEMS, type Entry, type Region, type Sex, type Side, type System } from "../../../lib/anatomy/catalog";
+import type { View } from "../../../lib/anatomy/types";
 
-export type ModelName = "skull" | "body";
-export type Side = "right" | "left" | null;
-/** A structure in the current model's list, and which side was tapped (paired ones). */
-export type Pick = { index: number; side: Side };
+export type { Entry, Region, Sex, Side, System };
 
+/** A structure and, for paired ones, the side that was tapped. */
+export type Pick = { id: string; side: Side };
 export type LabelMode = "off" | "selected" | "all";
 export type Mode = "explore" | "quiz-find" | "quiz-name";
 
@@ -25,179 +22,194 @@ export type CameraRequest =
   | { kind: "zoom"; factor: number; at: number }
   | { kind: "frame"; at: number }
   | { kind: "orbit"; yaw: number; pitch: number; at: number };
-
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-/** A camera request as sent with dispatch, without its `at`. */
 export type CameraAsk = DistributiveOmit<CameraRequest, "at">;
 
-/** Brief colour flash on structures, for quiz feedback. */
-export type Flash = { index: number; tone: "right" | "wrong" | "answer"; at: number } | null;
+export type Flash = { id: string; tone: "right" | "wrong" | "answer"; at: number } | null;
+export type LayerStatus = "idle" | "loading" | "ready" | "failed";
 
 export type State = {
-  model: ModelName;
+  sex: Sex;
+  /** Which systems are drawn. */
+  systems: Record<System, boolean>;
+  /** The feed walks this region, or the whole body. */
+  region: Region | "all";
+  /** The structure the feed is on. */
   selected: Pick | null;
   hover: Pick | null;
-  /** Structure indexes the user has hidden in the current model. */
-  hidden: number[];
-  /** System visibility (body model; the skull is all "skeletal"). */
-  systems: Record<SystemId, boolean>;
+  /** Structure ids the student has hidden. */
+  hidden: string[];
+  /** Fade everything but the selection. */
   xray: boolean;
   labels: LabelMode;
-  explode: boolean;
   mode: Mode;
-  /** Set by the scene when the user taps a structure in "quiz-find" mode; the quiz reads it. */
+  /** Set by the scene when the student taps a structure in "quiz-find". */
   quizPick: (Pick & { at: number }) | null;
-  /** The structure the "quiz-name" mode is asking about; the scene highlights it. */
-  quizTarget: number | null;
+  /** The structure "quiz-name" asks about; the scene highlights it. */
+  quizTarget: string | null;
   flash: Flash;
   camera: CameraRequest | null;
   /** Short message for the screen-reader live region. */
   announce: { text: string; at: number } | null;
-  status: "loading" | "ready" | "failed";
-  /** Model download progress, 0 to 1. */
-  progress: number;
+  /** Download state of each layer file. */
+  layers: Record<string, LayerStatus>;
+  /** Direction of the last step through the feed (0 when a structure was picked directly). */
+  stepDir: 1 | -1 | 0;
 };
 
 export type Action =
-  | { type: "setModel"; model: ModelName }
+  | { type: "setSex"; sex: Sex }
   | { type: "select"; pick: Pick | null }
-  /** Switch to another model and select one of its structures there. */
-  | { type: "openIn"; model: ModelName; pick: Pick }
+  | { type: "step"; dir: 1 | -1 }
   | { type: "hover"; pick: Pick | null }
-  | { type: "hide"; index: number }
-  | { type: "show"; index: number }
-  | { type: "toggleHidden"; index: number }
-  /** Make one structure visible, turning its system on if needed (others in that system stay hidden). */
-  | { type: "reveal"; index: number }
-  | { type: "isolate"; index: number }
+  | { type: "setRegion"; region: Region | "all" }
+  | { type: "toggleSystem"; system: System }
+  | { type: "setSystems"; systems: Partial<Record<System, boolean>> }
+  | { type: "hide"; id: string }
+  | { type: "show"; id: string }
+  | { type: "toggleHidden"; id: string }
+  | { type: "isolate"; id: string }
   | { type: "showAll" }
-  | { type: "toggleSystem"; system: SystemId }
-  | { type: "setSystems"; systems: Partial<Record<SystemId, boolean>> }
   | { type: "toggleXray" }
   | { type: "setLabels"; labels: LabelMode }
   | { type: "cycleLabels" }
-  | { type: "toggleExplode" }
   | { type: "setMode"; mode: Mode }
   | { type: "quizPick"; pick: Pick }
-  | { type: "setQuizTarget"; index: number | null }
-  | { type: "flash"; index: number; tone: "right" | "wrong" | "answer" }
+  | { type: "setQuizTarget"; id: string | null }
+  | { type: "flash"; id: string; tone: "right" | "wrong" | "answer" }
   | { type: "camera"; request: CameraAsk }
   | { type: "announce"; text: string }
-  | { type: "status"; status: State["status"] }
-  | { type: "progress"; progress: number };
+  | { type: "layer"; layer: string; status: LayerStatus };
 
-export const MODEL_STRUCTURES: Record<ModelName, Structure[]> = { body: BODY, skull: BONES };
+const DEFAULT_SYSTEMS: Record<System, boolean> = { bone: true, muscle: true, artery: false, vein: false, nerve: false, organ: false };
 
-const allSystems = (on: boolean) => Object.fromEntries(SYSTEMS.map((s) => [s.id, on])) as Record<SystemId, boolean>;
-
-export function initialState(model: ModelName = "body"): State {
+export function initialState(sex: Sex = "male"): State {
   return {
-    model,
+    sex,
+    systems: { ...DEFAULT_SYSTEMS },
+    region: "all",
     selected: null,
     hover: null,
     hidden: [],
-    systems: allSystems(true),
     xray: true,
     labels: "selected",
-    explode: false,
     mode: "explore",
     quizPick: null,
     quizTarget: null,
     flash: null,
     camera: null,
     announce: null,
-    status: "loading",
-    progress: 0,
+    layers: {},
+    stepDir: 0,
   };
 }
 
 const now = () => Date.now() + Math.random();
 const say = (text: string) => ({ text, at: now() });
-const nameOf = (s: State, i: number) => MODEL_STRUCTURES[s.model][i]?.name ?? "Structure";
+const nameOf = (id: string) => entryById(id)?.name ?? "Structure";
+const allOn = () => Object.fromEntries(SYSTEMS.map((s) => [s.id, true])) as Record<System, boolean>;
+const REGION_ORDER = new Map(REGIONS.map((r, i) => [r.id, i]));
 
-/** Is this structure currently drawn? (Not hidden, and its system is on.) */
-export function isVisible(s: State, index: number): boolean {
-  const st = MODEL_STRUCTURES[s.model][index];
-  if (!st || s.hidden.includes(index)) return false;
-  return s.model === "skull" || s.systems[systemOf(st)];
+/** Is this structure drawn right now? */
+export function isVisible(s: State, e: Entry): boolean {
+  return s.systems[e.system] && !s.hidden.includes(e.id) && (e.sex === "both" || e.sex === s.sex);
+}
+
+/**
+ * The feed: every structure the student can step to, in order. The current region (or
+ * the whole body), systems that are on, nothing hidden. Region by region, top to bottom.
+ */
+export function feedOf(s: State): Entry[] {
+  return entriesFor(s.sex)
+    .filter((e) => isVisible(s, e) && (s.region === "all" || e.region === s.region))
+    .sort((a, b) => REGION_ORDER.get(a.region)! - REGION_ORDER.get(b.region)! || b.centre[1] - a.centre[1]);
+}
+
+/**
+ * The track the feed steps along: the selected structure's region and system (the feed's
+ * promise is "the next structure of the same kind, nearby"). With nothing selected, the
+ * first system that is on, region by region.
+ */
+export function trackOf(s: State): Entry[] {
+  const all = feedOf(s);
+  const sel = s.selected ? entryById(s.selected.id) : undefined;
+  if (sel) return all.filter((e) => e.region === sel.region && e.system === sel.system);
+  const first = SYSTEMS.find((x) => all.some((e) => e.system === x.id));
+  return first ? all.filter((e) => e.system === first.id) : [];
 }
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case "setModel":
-      if (a.model === s.model) return s;
-      return { ...initialState(a.model), labels: s.labels, xray: s.xray, mode: s.mode === "explore" ? "explore" : s.mode };
-    case "openIn":
-      return reducer(reducer(s, { type: "setModel", model: a.model }), { type: "select", pick: a.pick });
+    case "setSex": {
+      if (a.sex === s.sex) return s;
+      const keep = s.selected && entryById(s.selected.id);
+      const stays = keep && (keep.sex === "both" || keep.sex === a.sex);
+      return { ...s, sex: a.sex, selected: stays ? s.selected : null, quizTarget: null, announce: say(a.sex === "female" ? "Female body" : "Male body") };
+    }
     case "select": {
       if (!a.pick) return { ...s, selected: null, announce: s.selected ? say("Selection cleared") : s.announce };
-      const st = MODEL_STRUCTURES[s.model][a.pick.index];
-      if (!st) return s;
-      const sys = systemOf(st);
+      const e = entryById(a.pick.id);
+      if (!e) return s;
       const side = a.pick.side ? `, ${a.pick.side}` : "";
       return {
         ...s,
         selected: a.pick,
-        hidden: s.hidden.filter((i) => i !== a.pick!.index),
-        systems: s.model === "body" && !s.systems[sys] ? { ...s.systems, [sys]: true } : s.systems,
-        announce: say(`${st.name}${side} selected. ${st.group}.`),
+        sex: e.sex === "both" ? s.sex : e.sex,
+        hidden: s.hidden.filter((id) => id !== e.id),
+        systems: s.systems[e.system] ? s.systems : { ...s.systems, [e.system]: true },
+        region: s.region === "all" || s.region === e.region ? s.region : e.region,
+        stepDir: 0,
+        announce: say(`${e.name}${side}. ${REGIONS.find((r) => r.id === e.region)?.name}, ${SYSTEMS.find((x) => x.id === e.system)?.name.toLowerCase()}.`),
       };
+    }
+    case "step": {
+      const feed = trackOf(s);
+      if (!feed.length) return s;
+      const at = s.selected ? feed.findIndex((e) => e.id === s.selected!.id) : -1;
+      const next = feed[(at + a.dir + feed.length) % feed.length];
+      return { ...reducer(s, { type: "select", pick: { id: next.id, side: null } }), stepDir: a.dir };
     }
     case "hover":
       return { ...s, hover: a.pick };
-    case "hide":
-      return {
-        ...s,
-        hidden: s.hidden.includes(a.index) ? s.hidden : [...s.hidden, a.index],
-        selected: s.selected?.index === a.index ? null : s.selected,
-        announce: say(`${nameOf(s, a.index)} hidden`),
-      };
-    case "show":
-      return { ...s, hidden: s.hidden.filter((i) => i !== a.index), announce: say(`${nameOf(s, a.index)} shown`) };
-    case "reveal": {
-      const st = MODEL_STRUCTURES[s.model][a.index];
-      if (!st) return s;
-      const sys = systemOf(st);
-      if (s.model === "skull" || s.systems[sys]) return reducer(s, { type: "show", index: a.index });
-      const sameSystem = MODEL_STRUCTURES[s.model].map((x, i) => (systemOf(x) === sys && i !== a.index ? i : -1)).filter((i) => i >= 0);
-      return {
-        ...s,
-        systems: { ...s.systems, [sys]: true },
-        hidden: [...new Set([...s.hidden.filter((i) => i !== a.index), ...sameSystem])],
-        announce: say(`${st.name} shown`),
-      };
-    }
-    case "toggleHidden":
-      return reducer(s, { type: s.hidden.includes(a.index) ? "show" : "hide", index: a.index });
-    case "isolate": {
-      const all = MODEL_STRUCTURES[s.model].map((_, i) => i);
-      return {
-        ...s,
-        hidden: all.filter((i) => i !== a.index),
-        systems: allSystems(true),
-        announce: say(`Showing only ${nameOf(s, a.index)}`),
-      };
-    }
-    case "showAll":
-      return { ...s, hidden: [], systems: allSystems(true), announce: say("Showing everything") };
+    case "setRegion":
+      return { ...s, region: a.region, announce: say(a.region === "all" ? "Whole body" : REGIONS.find((r) => r.id === a.region)!.name) };
     case "toggleSystem": {
       const systems = { ...s.systems, [a.system]: !s.systems[a.system] };
-      const name = SYSTEMS.find((x) => x.id === a.system)?.name ?? a.system;
-      const sel = s.selected && systemOf(MODEL_STRUCTURES[s.model][s.selected.index]) === a.system && !systems[a.system];
-      return { ...s, systems, selected: sel ? null : s.selected, announce: say(`${name} ${systems[a.system] ? "shown" : "hidden"}`) };
+      const off = s.selected && entryById(s.selected.id)?.system === a.system && !systems[a.system];
+      const name = SYSTEMS.find((x) => x.id === a.system)!.name;
+      return { ...s, systems, selected: off ? null : s.selected, announce: say(`${name} ${systems[a.system] ? "shown" : "hidden"}`) };
     }
     case "setSystems":
       return { ...s, systems: { ...s.systems, ...a.systems } };
+    case "hide":
+      return {
+        ...s,
+        hidden: s.hidden.includes(a.id) ? s.hidden : [...s.hidden, a.id],
+        selected: s.selected?.id === a.id ? null : s.selected,
+        announce: say(`${nameOf(a.id)} hidden`),
+      };
+    case "show":
+      return { ...s, hidden: s.hidden.filter((id) => id !== a.id), announce: say(`${nameOf(a.id)} shown`) };
+    case "toggleHidden":
+      return reducer(s, { type: s.hidden.includes(a.id) ? "show" : "hide", id: a.id });
+    case "isolate": {
+      const e = entryById(a.id);
+      if (!e) return s;
+      return {
+        ...s,
+        hidden: entriesFor(s.sex).filter((x) => x.id !== a.id).map((x) => x.id),
+        systems: { ...s.systems, [e.system]: true },
+        announce: say(`Showing only ${e.name}`),
+      };
+    }
+    case "showAll":
+      return { ...s, hidden: [], systems: s.hidden.length ? s.systems : allOn(), announce: say("Showing everything") };
     case "toggleXray":
       return { ...s, xray: !s.xray, announce: say(`X-ray ${s.xray ? "off" : "on"}`) };
     case "setLabels":
       return { ...s, labels: a.labels, announce: say(`Labels: ${a.labels}`) };
-    case "cycleLabels": {
-      const next: LabelMode = s.labels === "off" ? "selected" : s.labels === "selected" ? "all" : "off";
-      return reducer(s, { type: "setLabels", labels: next });
-    }
-    case "toggleExplode":
-      return { ...s, explode: !s.explode, announce: say(s.explode ? "Put together" : "Pulled apart") };
+    case "cycleLabels":
+      return reducer(s, { type: "setLabels", labels: s.labels === "off" ? "selected" : s.labels === "selected" ? "all" : "off" });
     case "setMode":
       return {
         ...s,
@@ -206,31 +218,33 @@ export function reducer(s: State, a: Action): State {
         quizPick: null,
         quizTarget: null,
         flash: null,
-        announce: say(a.mode === "explore" ? "Explore mode" : a.mode === "quiz-find" ? "Quiz: find it" : "Quiz: name it"),
+        announce: say(a.mode === "explore" ? "Explore" : a.mode === "quiz-find" ? "Quiz: find it" : "Quiz: name it"),
       };
     case "quizPick":
       return { ...s, quizPick: { ...a.pick, at: now() } };
     case "setQuizTarget":
-      return { ...s, quizTarget: a.index };
+      return { ...s, quizTarget: a.id };
     case "flash":
-      return { ...s, flash: { index: a.index, tone: a.tone, at: now() } };
+      return { ...s, flash: { id: a.id, tone: a.tone, at: now() } };
     case "camera":
       return { ...s, camera: { ...a.request, at: now() } as CameraRequest };
     case "announce":
       return { ...s, announce: say(a.text) };
-    case "status":
-      return { ...s, status: a.status };
-    case "progress":
-      return { ...s, progress: a.progress };
+    case "layer":
+      return { ...s, layers: { ...s.layers, [a.layer]: a.status } };
   }
 }
 
-type Store = { state: State; dispatch: Dispatch<Action>; structures: Structure[] };
+/** feed: everything in view (the list, the quiz). track: what up and down step through. */
+type Store = { state: State; dispatch: Dispatch<Action>; entries: Entry[]; feed: Entry[]; track: Entry[] };
 const AnatomyContext = createContext<Store | null>(null);
 
-export function AnatomyProvider({ children, model }: { children: ReactNode; model?: ModelName }) {
-  const [state, dispatch] = useReducer(reducer, model, initialState);
-  const value = useMemo(() => ({ state, dispatch, structures: MODEL_STRUCTURES[state.model] }), [state]);
+export function AnatomyProvider({ children, initial }: { children: ReactNode; initial?: (s: State) => State }) {
+  const [state, dispatch] = useReducer(reducer, undefined, () => (initial ? initial(initialState()) : initialState()));
+  const entries = useMemo(() => entriesFor(state.sex), [state.sex]);
+  const feed = useMemo(() => feedOf(state), [state]);
+  const track = useMemo(() => trackOf(state), [state]);
+  const value = useMemo(() => ({ state, dispatch, entries, feed, track }), [state, entries, feed, track]);
   return <AnatomyContext.Provider value={value}>{children}</AnatomyContext.Provider>;
 }
 

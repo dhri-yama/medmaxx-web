@@ -1,5 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "../anatomy/anatomy.css";
+import "./analysis.css";
 import AnalysisView from "../components/AnalysisView";
+import { display, ui } from "../fonts";
 
 export const metadata: Metadata = {
   title: "Past year exam analysis · MedMaxx",
@@ -7,9 +10,14 @@ export const metadata: Metadata = {
     "Which subjects and topics NEET PG and INI-CET ask the most, and how they move year to year.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#000000",
+};
+
+// Shares the Anatomy tab's tokens and buttons (ax-page, ax-btn, ax-link, ax-sr); its own layout is pa-.
 export default function AnalysisPage() {
   return (
-    <main className="analysis">
+    <main className={`ax-page pa-page ${display.variable} ${ui.variable}`}>
       <AnalysisView />
     </main>
   );

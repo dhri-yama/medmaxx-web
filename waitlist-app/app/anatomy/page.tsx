@@ -1,22 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import "./anatomy.css";
 import AnatomyView from "../components/anatomy/AnatomyView";
+import { display, ui } from "../fonts";
 
 export const metadata: Metadata = {
   title: "Anatomy · MedMaxx",
   description:
-    "Turn a 3D body and skull, tap any bone or organ, and read its landmarks, foramina and clinical points for NEET PG and INI-CET.",
+    "A 3D male and female body with bones, muscles, arteries, veins, nerves and organs. Step through each structure and read what NEET PG and INI-CET ask about it.",
 };
 
-// Let the phone layout reach under the notch and home bar; the sheet pads itself with safe-area insets.
+// Let the phone layout reach under the notch and home bar; the sheets pad themselves with safe-area insets.
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#050505",
+  themeColor: "#000000",
 };
 
 export default function AnatomyPage() {
   return (
-    <main className="ax-page" id="ax-main">
+    <main className={`ax-page ${display.variable} ${ui.variable}`} id="ax-main">
       <AnatomyView />
     </main>
   );

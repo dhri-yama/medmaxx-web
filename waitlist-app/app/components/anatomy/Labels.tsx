@@ -8,10 +8,10 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Vector3, type Camera } from "three";
 import type { Side } from "./state";
 
-export type LabelItem = { key: string; index: number; side: Side; text: string; pinned: boolean };
+export type LabelItem = { key: string; id: string; side: Side; text: string; pinned: boolean };
 
 /** Writes the anchor (scene units) of a structure side into `out`; false if it is not drawn. */
-export type AnchorOf = (index: number, side: Side, out: Vector3) => boolean;
+export type AnchorOf = (id: string, side: Side, out: Vector3) => boolean;
 
 export type LabelDraw = (camera: Camera, width: number, height: number, anchorOf: AnchorOf, epoch: number) => void;
 
@@ -28,7 +28,7 @@ const GAP = 4; // px kept free around each pill
 
 type Rect = { x: number; y: number; w: number; h: number };
 /** Margins (CSS px) kept free of unpinned labels: the viewer's toolbars sit in the top and bottom bands. */
-const EDGE = { side: 8, top: 64, bottom: 72 };
+const EDGE = { side: 8, top: 40, bottom: 200 };
 
 const overlaps = (a: Rect, b: Rect) =>
   a.x < b.x + b.w + GAP && b.x < a.x + a.w + GAP && a.y < b.y + b.h + GAP && b.y < a.y + a.h + GAP;
@@ -92,7 +92,7 @@ export default function Labels({
       for (const item of L.items) {
         const el = nodes.current.get(item.key);
         if (!el) continue;
-        let show = placed.length < MAX_LABELS && anchorOf(item.index, item.side, v);
+        let show = placed.length < MAX_LABELS && anchorOf(item.id, item.side, v);
         let x = 0;
         let y = 0;
         if (show) {

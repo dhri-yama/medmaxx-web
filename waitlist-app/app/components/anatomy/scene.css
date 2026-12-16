@@ -5,7 +5,7 @@
   inset: 0;
   overflow: hidden;
   outline: none;
-  font-family: var(--g-display), system-ui, sans-serif;
+  font-family: var(--ax-ui), system-ui, sans-serif;
 }
 
 .axs-root:focus-visible {
@@ -58,8 +58,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f2efe9;
-  box-shadow: 0 0 0 2px rgba(10, 10, 12, 0.7);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .axs-label-line {
@@ -67,21 +67,22 @@
   left: -0.5px;
   bottom: 3px;
   width: 1px;
-  height: 15px; /* dot to pill: 18px leader in Labels.tsx */
-  background: rgba(242, 239, 233, 0.55);
+  height: 15px; /* dot to label: 18px leader in Labels.tsx */
+  background: rgba(255, 255, 255, 0.6);
 }
 
+/* Labels are plain type on a black plate: no pills, no blur. */
 .axs-label-pill,
 .axs-hover {
-  font-size: 13px;
+  font-family: var(--ax-ui), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.25;
-  color: #f2efe9;
-  background: rgba(10, 10, 12, 0.78);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  padding: 4px 10px;
+  color: #fff;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+  padding: 3px 7px;
   white-space: nowrap;
 }
 
@@ -97,10 +98,14 @@
 }
 
 .axs-label--pinned .axs-label-pill {
+  font-family: var(--ax-display), "Arial Narrow", sans-serif;
   font-size: 14px;
-  padding: 5px 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #000;
+  background: #b9a8f5;
   border-color: #b9a8f5;
-  font-weight: 500;
 }
 
 .axs-label--pinned .axs-label-dot {
@@ -108,7 +113,7 @@
 }
 
 .axs-label--pinned .axs-label-line {
-  background: rgba(185, 168, 245, 0.8);
+  background: #b9a8f5;
 }
 
 .axs-hover {
@@ -117,8 +122,6 @@
   top: 0;
   z-index: 3;
   opacity: 0;
-  font-size: 12px;
-  padding: 3px 9px;
   transition: opacity 120ms ease;
   will-change: transform, opacity;
 }

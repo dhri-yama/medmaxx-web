@@ -1,31 +1,21 @@
 "use client";
 
-// The 3D viewer of the Anatomy tab. Reads and changes the shared store (./state) only;
-// the shell imports it with dynamic(..., { ssr: false }) and draws the loading overlay.
+// The 3D body of the Anatomy tab: one model, every system a lazily loaded layer, male or
+// female. Reads and changes the shared store (./state) only; the feed frame around it
+// (AnatomyView) draws the caption, rail and loading state.
 
 import "./scene.css";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Sphere,
-  Spherical,
-  Vector3,
-} from "three";
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Sphere, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Structure, View } from "../../../lib/anatomy/types";
+import { ENTRIES, entryById, meshesFor, SYSTEMS, viewFor, type Entry, type Sex } from "../../../lib/anatomy/catalog";
+import type { View } from "../../../lib/anatomy/types";
 import { loadManifest, SIZE } from "./models";
-import { isVisible, useAnatomy, type Action, type CameraAsk, type CameraRequest, type ModelName, type Pick, type Side, type State } from "./state";
+import { isVisible, useAnatomy, type Action, type CameraAsk, type CameraRequest, type Pick, type Side, type State } from "./state";
 import Labels, { type AnchorOf, type LabelBridge, type LabelItem } from "./Labels";
 
-const FOV = 32;
+const FOV = 30;
 const ACCENT = new Color("#b9a8f5");
 const FLASH: Record<"right" | "wrong" | "answer", Color> = {
   right: new Color("#7fd8a3"),
@@ -35,17 +25,16 @@ const FLASH: Record<"right" | "wrong" | "answer", Color> = {
 const FLASH_SECONDS = 1.2;
 const DEG = Math.PI / 180;
 
-/* ---------- colours: ivory bone, organs in muted natural tones ---------- */
+/* ---------- colours: the textbook code, organs in natural tones ---------- */
 
-const BONE = "#e6dcc6";
+const SWATCH = Object.fromEntries(SYSTEMS.map((s) => [s.id, s.swatch])) as Record<string, string>;
 const ORGAN: Record<string, string> = {
   brain: "#d6a59c",
   cerebellum: "#c88d86",
+  spinalcord: "#e3cf96",
   eye: "#eee8de",
   tongue: "#c9706b",
-  spinalcord: "#e3cf96",
   heart: "#a8343b",
-  aorta: "#c2453a",
   lung: "#d99491",
   trachea: "#dbc5b1",
   oesophagus: "#c57e6e",
@@ -54,6 +43,7 @@ const ORGAN: Record<string, string> = {
   liver: "#84332a",
   gallbladder: "#6e8f4f",
   stomach: "#d2917c",
+  spleen: "#7d2f3a",
   pancreas: "#e0b27c",
   duodenum: "#d49c86",
   smallintestine: "#dca28c",
@@ -64,18 +54,23 @@ const ORGAN: Record<string, string> = {
   rectum: "#ba7761",
   bladder: "#d9b76c",
   prostate: "#ba786e",
+  testis: "#e2c1b0",
+  uterus: "#c47f86",
+  ovary: "#e3b9a2",
+  "uterine-tube": "#d59a9c",
+  breast: "#e6c2a6",
 };
-const colourOf = (s: Structure) => (s.system === "bone" ? BONE : ORGAN[s.id] ?? "#c97a6d");
+const colourOf = (e: Entry) => ORGAN[e.id] ?? SWATCH[e.system];
 
 /* ---------- materials: standard PBR plus a cheap fresnel rim for highlights ---------- */
 
 type Rim = { strength: { value: number }; colour: { value: Color } };
 
-function makeMaterial(s: Structure): { material: MeshStandardMaterial; rim: Rim } {
+function makeMaterial(e: Entry): { material: MeshStandardMaterial; rim: Rim } {
   const rim: Rim = { strength: { value: 0 }, colour: { value: ACCENT.clone() } };
   const material = new MeshStandardMaterial({
-    color: colourOf(s),
-    roughness: s.system === "bone" ? 0.72 : 0.5,
+    color: colourOf(e),
+    roughness: e.system === "bone" ? 0.72 : e.system === "muscle" ? 0.62 : 0.48,
     metalness: 0,
     side: DoubleSide,
   });
@@ -96,158 +91,110 @@ function makeMaterial(s: Structure): { material: MeshStandardMaterial; rim: Rim 
   return { material, rim };
 }
 
-/* ---------- loading ---------- */
+/* ---------- loading: one .bin per layer, built once per session ---------- */
 
 type Part = {
+  key: string;
   mesh: Mesh;
   material: MeshStandardMaterial;
   rim: Rim;
-  index: number;
+  entry: Entry;
   side: Side;
   centre: Vector3;
 };
 
-type Model = {
-  name: ModelName;
-  parts: Part[];
-  bounds: Sphere;
-  /** parts by `${index}:${side}` (side "null" for unpaired) */
-  groups: Map<string, Part[]>;
-};
+/** Which entry owns each mesh key. */
+const OWNER = new Map<string, { entry: Entry; side: Side }>();
+for (const e of ENTRIES) for (const m of e.meshes) OWNER.set(m.key, { entry: e, side: m.side });
 
-const groupKey = (index: number, side: Side) => `${index}:${side}`;
-
-async function fetchBin(name: ModelName, expected: number, onProgress: (p: number) => void): Promise<ArrayBuffer> {
-  const r = await fetch(`/models/${name}.bin`);
-  if (!r.ok) throw new Error(`${name}.bin failed to load`);
-  // The manifest's byte count is the decoded size; Content-Length may be the compressed one.
-  const total = expected || Number(r.headers.get("Content-Length")) || 0;
-  if (!r.body || !total) {
-    const buf = await r.arrayBuffer();
-    onProgress(1);
-    return buf;
-  }
-  const reader = r.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    onProgress(Math.min(0.99, received / total));
-  }
-  const out = new Uint8Array(received);
-  let at = 0;
-  for (const c of chunks) {
-    out.set(c, at);
-    at += c.byteLength;
-  }
-  onProgress(1);
-  return out.buffer;
-}
-
-async function buildModel(name: ModelName, structures: Structure[], onProgress: (p: number) => void): Promise<Model> {
-  const manifest = await loadManifest(name);
-  const bin = await fetchBin(name, manifest.bytes, onProgress);
-
-  const owner = new Map<string, { index: number; side: Side }>();
-  structures.forEach((s, i) =>
-    s.parts.forEach((fma, j) => owner.set(fma, { index: i, side: s.paired ? (j === 0 ? "right" : "left") : null })),
-  );
-
-  const k = SIZE[name] / 32767;
+async function buildLayer(layer: string): Promise<Part[]> {
+  const manifest = await loadManifest();
+  const info = manifest.layers[layer];
+  if (!info) return [];
+  const r = await fetch(`/models/body/${layer}.bin`);
+  if (!r.ok) throw new Error(`${layer}.bin failed to load`);
+  const bin = await r.arrayBuffer();
+  const k = SIZE / 32767;
   const parts: Part[] = [];
-  const groups = new Map<string, Part[]>();
-  for (const p of manifest.parts) {
-    const who = owner.get(p.fma);
+  for (const p of info.parts) {
+    const who = OWNER.get(p.key);
     if (!who) continue;
     const q = new Int16Array(bin, p.positions, p.vertices * 3);
     const position = new Float32Array(q.length);
     for (let i = 0; i < q.length; i++) position[i] = q[i] * k;
     const index = p.wide ? new Uint32Array(bin, p.indices, p.indexCount) : new Uint16Array(bin, p.indices, p.indexCount);
-
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(position, 3));
     geometry.setIndex(new BufferAttribute(index, 1));
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-
-    const { material, rim } = makeMaterial(structures[who.index]);
+    const { material, rim } = makeMaterial(who.entry);
     const mesh = new Mesh(geometry, material);
-    mesh.userData = { index: who.index, side: who.side };
-    const centre = new Vector3(...p.centre).multiplyScalar(SIZE[name]);
-    const part: Part = { mesh, material, rim, index: who.index, side: who.side, centre };
-    parts.push(part);
-    const key = groupKey(who.index, who.side);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(part);
+    mesh.userData = { id: who.entry.id, side: who.side };
+    parts.push({ key: p.key, mesh, material, rim, entry: who.entry, side: who.side, centre: new Vector3(...p.centre).multiplyScalar(SIZE) });
   }
-  // The real bounding sphere, centred on the origin the camera orbits.
-  let radius = 0;
-  for (const p of parts) {
-    const bs = p.mesh.geometry.boundingSphere!;
-    radius = Math.max(radius, bs.center.length() + bs.radius);
-  }
-  return { name, parts, bounds: new Sphere(new Vector3(), radius), groups };
+  return parts;
 }
 
-// Built models are kept for the session (switching back is instant); one download at a time.
-const built = new Map<ModelName, Model>();
-const inflight = new Map<ModelName, { promise: Promise<Model>; listeners: Set<(p: number) => void> }>();
-
-function requestModel(name: ModelName, structures: Structure[], onProgress: (p: number) => void) {
-  let job = inflight.get(name);
+const built = new Map<string, Part[]>();
+const inflight = new Map<string, Promise<Part[]>>();
+function requestLayer(layer: string): Promise<Part[]> {
+  const ready = built.get(layer);
+  if (ready) return Promise.resolve(ready);
+  let job = inflight.get(layer);
   if (!job) {
-    const listeners = new Set<(p: number) => void>();
-    const promise = buildModel(name, structures, (p) => listeners.forEach((l) => l(p)))
-      .then((m) => {
-        built.set(name, m);
-        return m;
+    job = buildLayer(layer)
+      .then((parts) => {
+        built.set(layer, parts);
+        return parts;
       })
-      .finally(() => inflight.delete(name));
-    job = { promise, listeners };
-    inflight.set(name, job);
+      .finally(() => inflight.delete(layer));
+    inflight.set(layer, job);
   }
-  const { listeners } = job;
-  listeners.add(onProgress);
-  return { promise: job.promise, cancel: () => listeners.delete(onProgress) };
+  return job;
+}
+
+/** Layers this state needs on screen. */
+function layersFor(s: State): string[] {
+  const out = SYSTEMS.filter((x) => s.systems[x.id]).map((x) => x.id as string);
+  if (s.sex === "female" && (s.systems.bone || s.systems.organ)) out.push("female");
+  return out;
 }
 
 /* ---------- painting ---------- */
 
-type Look = { focus: Pick | null; ghost: boolean; hover: number; flash: number };
+type Look = { focus: Pick | null; ghost: boolean; hover: string | null; flash: string | null; region: string | null };
 
-const matches = (p: Part, pick: Pick | null) => !!pick && p.index === pick.index && (!pick.side || pick.side === p.side);
+const matches = (p: Part, pick: Pick | null) => !!pick && p.entry.id === pick.id && (!pick.side || pick.side === p.side);
 
-/** Focused structure keeps its colour with a soft lavender glow and rim; with x-ray the rest
- *  turns see-through so deep structures stay visible. Hover gives a gentler glow. */
-function paint(model: Model, structures: Structure[], look: Look) {
-  for (const p of model.parts) {
+/** The focused structure keeps its colour with a soft lavender glow and rim; with x-ray the
+ *  rest turns see-through so deep structures stay visible. Hover gives a gentler glow. */
+function paint(parts: Part[], look: Look) {
+  for (const p of parts) {
     const m = p.material;
     const focused = matches(p, look.focus);
-    const flashing = p.index === look.flash;
-    const hovered = p.index === look.hover && !focused;
+    const flashing = p.entry.id === look.flash;
+    const hovered = p.entry.id === look.hover && !focused;
     const ghost = look.ghost && !focused && !flashing;
     m.emissive.copy(ACCENT);
-    m.emissiveIntensity = focused ? 0.14 : hovered ? 0.2 : 0;
+    m.emissiveIntensity = focused ? 0.06 : hovered ? 0.12 : 0;
     p.rim.colour.value.copy(ACCENT);
-    p.rim.strength.value = focused ? 0.85 : hovered ? 0.4 : 0;
-    const opacity = ghost ? (structures[p.index].system === "bone" ? 0.16 : 0.12) : 1;
+    p.rim.strength.value = focused ? 0.7 : hovered ? 0.35 : 0;
     if (m.transparent !== ghost) {
       m.transparent = ghost;
       m.depthWrite = !ghost;
       m.needsUpdate = true;
     }
-    m.opacity = opacity;
+    // Faint context only, so the void stays void; ghosts outside the focus's region go.
+    m.opacity = ghost ? (p.entry.system === "bone" ? 0.08 : 0.03) : 1;
+    p.mesh.visible = !ghost || !look.region || p.entry.region === look.region;
     p.mesh.renderOrder = ghost ? 1 : 0;
   }
 }
 
-/** Quiz flash: tint one structure with strength k (0..1). */
-function tint(model: Model, index: number, colour: Color, k: number) {
-  for (const p of model.parts) {
-    if (p.index !== index) continue;
+function tint(parts: Part[], id: string, colour: Color, k: number) {
+  for (const p of parts) {
+    if (p.entry.id !== id) continue;
     p.material.emissive.copy(colour);
     p.material.emissiveIntensity = 0.75 * k;
     p.rim.colour.value.copy(colour);
@@ -259,13 +206,14 @@ function tint(model: Model, index: number, colour: Color, k: number) {
 
 // Unit directions from the target towards the camera. The model faces +Z, its right side on -X.
 const DIRS: Record<View, Vector3> = {
-  front: new Vector3(0.28, 0.12, 1).normalize(),
+  front: new Vector3(0.18, 0.08, 1).normalize(),
   side: new Vector3(-1, 0.08, 0.05).normalize(),
-  back: new Vector3(0, 0.15, -1).normalize(),
+  back: new Vector3(-0.18, 0.1, -1).normalize(),
   base: new Vector3(0.1, -1, 0.35).normalize(),
   top: new Vector3(0, 1, 0.3).normalize(),
 };
-const START = new Vector3(0.55, 0.15, 1).normalize();
+const START = new Vector3(0.22, 0.05, 1).normalize();
+const BODY_RADIUS = SIZE * 1.02;
 
 function fitDistance(radius: number, camera: PerspectiveCamera) {
   const v = (camera.fov * Math.PI) / 180;
@@ -273,48 +221,47 @@ function fitDistance(radius: number, camera: PerspectiveCamera) {
   return radius / Math.sin(Math.min(v, h) / 2);
 }
 
-const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- the model ---------- */
+/* ---------- the body ---------- */
 
-type Store = { state: State; dispatch: (a: Action) => void; structures: Structure[] };
+type Store = { state: State; dispatch: (a: Action) => void };
 type Flight = { target: Vector3; position: Vector3 } | null;
-type FlashAnim = { index: number; colour: Color; answer: boolean; start: number } | null;
+type FlashAnim = { id: string; colour: Color; answer: boolean; start: number } | null;
 
-function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridge> }) {
-  const { state, dispatch, structures } = store;
-  const name = state.model;
+/** Meshes of this sex's body, by entry id and side. */
+const keysFor = (e: Entry, sex: Sex) => new Set(meshesFor(e, sex).map((m) => m.key));
+
+function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<LabelBridge>; frameOffset: number }) {
+  const { state, dispatch } = store;
   const get = useThree((s) => s.get);
-  const [model, setModel] = useState<Model | null>(null);
+  const [parts, setParts] = useState<Part[]>([]);
   const [hover, setHover] = useState<Pick | null>(null);
   const [flashDone, setFlashDone] = useState<number | null>(null);
 
-  // three.js objects are changed in place, so effects and the frame loop reach them via refs.
-  const live = useRef<Model | null>(null);
+  const live = useRef<Part[]>([]);
   const controls = useRef<OrbitControls | null>(null);
   const flight = useRef<Flight>(null);
-  const spread = useRef(0);
   const flashAnim = useRef<FlashAnim>(null);
   const look = useRef<Look | null>(null);
   const interacted = useRef(false);
   const hoverKey = useRef("");
-  const latest = useRef({ state, dispatch });
+  const latest = useRef({ state, dispatch, frameOffset });
   const cameraAt = useRef(state.camera?.at ?? 0);
+  const framed = useRef(false);
   const motion = useMemo(() => !reducedMotion(), []);
 
   useEffect(() => {
-    latest.current = { state, dispatch };
+    latest.current = { state, dispatch, frameOffset };
   });
 
   const cam = () => get().camera as PerspectiveCamera;
-  const whole = () => (live.current ? fitDistance(live.current.bounds.radius * 0.92, cam()) : 8);
+  const whole = () => fitDistance(BODY_RADIUS * 0.94, cam());
   const autoRotate = () => {
     const c = controls.current;
-    if (c) c.autoRotate = motion && !interacted.current && latest.current.state.mode === "explore";
+    if (c) c.autoRotate = motion && !interacted.current && latest.current.state.mode === "explore" && !latest.current.state.selected;
   };
 
-  /** Move the camera (animated, or at once when the user prefers reduced motion). */
   const fly = (target: Vector3, position: Vector3) => {
     const c = controls.current;
     if (!c) return;
@@ -325,9 +272,17 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
       c.update();
     } else flight.current = { target: target.clone(), position: position.clone() };
   };
-  const flyDir = (target: Vector3, dir: Vector3, distance: number) =>
-    fly(target, target.clone().add(dir.clone().multiplyScalar(distance)));
-  /** Where the camera is going (or is), so repeated key presses add up. */
+  /** Fly so `target` sits at the frame's visual centre: the caption covers the lower part, so
+   *  the target is lifted by `frameOffset` (a fraction of the view height). */
+  const flyDir = (target: Vector3, dir: Vector3, distance: number) => {
+    const camera = cam();
+    const up = new Vector3(0, 1, 0);
+    const right = new Vector3().crossVectors(up, dir).normalize();
+    const trueUp = new Vector3().crossVectors(dir, right).normalize();
+    const halfH = Math.tan(((camera.fov * Math.PI) / 180) / 2) * distance;
+    const aim = target.clone().addScaledVector(trueUp, -halfH * latest.current.frameOffset);
+    fly(aim, aim.clone().add(dir.clone().multiplyScalar(distance)));
+  };
   const destination = () => {
     const c = controls.current!;
     return flight.current
@@ -335,46 +290,54 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
       : { target: c.target.clone(), position: cam().position.clone() };
   };
 
-  /** Fly to a structure: the skull stays whole in view and turns the bone to face you;
-   *  in the body the camera gets close. Structure.view presets win for deep structures. */
-  const frameStructure = (index: number, side: Side) => {
-    const m = live.current;
-    if (!m) return;
-    const s = structures[index];
-    let mine = m.parts.filter((p) => p.index === index);
-    if (m.name === "body" && side) {
+  /** Fly to a structure. Faces it from the front, or the back when it lies behind the body's
+   *  midplane; one side of a paired structure is seen a little from that side. */
+  const frameStructure = (id: string, side: Side): boolean => {
+    const e = entryById(id);
+    if (!e) return false;
+    const sex = latest.current.state.sex;
+    const keys = keysFor(e, sex);
+    let mine = live.current.filter((p) => keys.has(p.key));
+    if (side) {
       const one = mine.filter((p) => p.side === side);
       if (one.length) mine = one;
+    } else if (e.paired) {
+      const right = mine.filter((p) => p.side === "right");
+      if (right.length) mine = right;
     }
-    if (!mine.length) return;
+    if (!mine.length) return false; // its layer has not arrived yet
     const pts: Vector3[] = [];
     for (const p of mine) {
       const bs = p.mesh.geometry.boundingSphere!;
       pts.push(bs.center.clone().addScalar(bs.radius), bs.center.clone().subScalar(bs.radius));
     }
     const box = new Sphere().setFromPoints(pts);
-
+    const preset = viewFor(id);
     let dir: Vector3;
-    if (s.view) dir = DIRS[s.view];
-    else if (m.name === "skull") {
-      const c = box.center.clone();
-      if (side) c.x = (side === "right" ? -1 : 1) * Math.abs(c.x);
-      c.y *= 0.4;
-      dir = c.length() < 0.25 ? DIRS.front : c.normalize().add(new Vector3(0, 0.15, 0.25)).normalize();
-    } else if (side && s.system === "bone") {
-      dir = new Vector3(side === "right" ? -0.45 : 0.45, 0.1, 1).normalize();
-    } else dir = DIRS.front;
-
-    const distance =
-      m.name === "skull"
-        ? Math.max(fitDistance(box.radius * 1.4, cam()), whole() * 0.62)
-        : Math.max(fitDistance(box.radius * 1.3, cam()), 1.1);
-    flyDir(m.name === "skull" ? box.center.clone().multiplyScalar(0.5) : box.center, dir, distance);
+    if (preset) dir = DIRS[preset];
+    else {
+      // Front or back: compare with everything around it (the arms hang behind the midline,
+      // so a fixed plane would show the biceps from behind).
+      const r = Math.max(box.radius * 1.5, 0.08);
+      let zSum = 0;
+      let n = 0;
+      for (const p of live.current) {
+        if (Math.hypot(p.centre.x - box.center.x, p.centre.y - box.center.y) > r) continue;
+        zSum += p.centre.z;
+        n++;
+      }
+      const behind = box.center.z < (n ? zSum / n : 0) - 0.01;
+      const lateral = mine[0].side ? (mine[0].side === "right" ? -0.5 : 0.5) : 0.18;
+      dir = new Vector3(lateral * (behind ? -1 : 1), 0.08, behind ? -1 : 1).normalize();
+    }
+    const distance = Math.min(Math.max(fitDistance(box.radius * 1.4, cam()), 0.6), whole());
+    flyDir(box.center, dir, distance);
+    return true;
   };
 
   const focusPick = (): Pick | null => {
     const s = latest.current.state;
-    if (s.mode === "quiz-name") return s.quizTarget == null ? null : { index: s.quizTarget, side: null };
+    if (s.mode === "quiz-name") return s.quizTarget ? { id: s.quizTarget, side: null } : null;
     return s.mode === "explore" ? s.selected : null;
   };
 
@@ -385,9 +348,9 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
     c.dampingFactor = 0.12;
     c.rotateSpeed = 0.8;
     c.screenSpacePanning = true;
-    c.minDistance = 0.4;
+    c.minDistance = 0.3;
     c.maxDistance = 30;
-    c.autoRotateSpeed = 0.6;
+    c.autoRotateSpeed = 0.5;
     c.addEventListener("start", () => {
       flight.current = null;
       interacted.current = true;
@@ -400,56 +363,46 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
     };
   }, [get]);
 
-  // Load (or reuse) the model, reporting progress to the store.
+  // Load the layers the student has switched on (each once per session).
+  const wanted = layersFor(state).join(",");
   useEffect(() => {
     let cancelled = false;
-    const ready = built.get(name);
-    if (ready) {
-      live.current = ready;
-      const t = setTimeout(() => {
-        if (cancelled) return;
-        setModel(ready);
-        dispatch({ type: "progress", progress: 1 });
-        dispatch({ type: "status", status: "ready" });
-      }, 0);
+    const layers = wanted ? wanted.split(",") : [];
+    for (const layer of layers) {
+      if (built.has(layer)) continue;
+      dispatch({ type: "layer", layer, status: "loading" });
+      requestLayer(layer)
+        .then(() => {
+          if (cancelled) return;
+          dispatch({ type: "layer", layer, status: "ready" });
+          const all = [...built.values()].flat();
+          live.current = all;
+          setParts(all);
+        })
+        .catch((err) => {
+          console.warn(`Anatomy layer ${layer} failed to load`, err);
+          if (!cancelled) dispatch({ type: "layer", layer, status: "failed" });
+        });
+    }
+    const all = [...built.values()].flat();
+    if (all.length !== live.current.length) {
+      live.current = all;
+      const t = setTimeout(() => !cancelled && setParts(all), 0);
       return () => {
         cancelled = true;
         clearTimeout(t);
       };
     }
-    dispatch({ type: "status", status: "loading" });
-    dispatch({ type: "progress", progress: 0 });
-    let step = 0;
-    const job = requestModel(name, structures, (p) => {
-      const s = Math.floor(p * 50);
-      if (s === step || cancelled) return;
-      step = s;
-      dispatch({ type: "progress", progress: p });
-    });
-    job.promise
-      .then((m) => {
-        if (cancelled) return;
-        live.current = m;
-        setModel(m);
-        dispatch({ type: "progress", progress: 1 });
-        dispatch({ type: "status", status: "ready" });
-      })
-      .catch((err) => {
-        console.warn("Anatomy model failed to load", err);
-        if (!cancelled) dispatch({ type: "status", status: "failed" });
-      });
     return () => {
       cancelled = true;
-      job.cancel();
     };
-    // load when the model changes (this component is keyed by model)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name]);
+  }, [wanted, dispatch]);
 
-  // Frame the whole model when it loads.
+  // Frame the whole body once the first layer is in.
   useEffect(() => {
     const c = controls.current;
-    if (!model || !c) return;
+    if (!parts.length || !c || framed.current) return;
+    framed.current = true;
     const camera = cam();
     camera.near = 0.01;
     camera.far = 100;
@@ -457,36 +410,44 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
     c.target.set(0, 0, 0);
     camera.position.copy(START).multiplyScalar(whole());
     flight.current = null;
-    for (const p of model.parts) p.mesh.position.set(0, 0, 0);
-    spread.current = 0;
     autoRotate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model]);
+  }, [parts]);
 
-  // Auto-rotate only in explore, before the first interaction.
   useEffect(() => {
     if (state.mode !== "explore") interacted.current = true;
     autoRotate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.mode]);
 
-  // Fly to the selected structure.
+  // The feed's signature move: the camera flies to each structure as the student steps to it.
   const selected = state.mode === "explore" ? state.selected : null;
+  const selKey = selected ? `${selected.id}:${selected.side}` : "";
+  const hasSelection = !!selected;
+  // Layers arrive one by one: retry until the selection's own layer is in, then stop.
+  const framedKey = useRef("");
   useEffect(() => {
-    if (!model || !selected) return;
+    if (!parts.length || !selected) return;
+    const key = `${selKey}:${state.sex}`;
+    if (framedKey.current === key) return;
     interacted.current = true;
     autoRotate();
-    frameStructure(selected.index, selected.side);
+    if (frameStructure(selected.id, selected.side)) framedKey.current = key;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, selected]);
+  }, [selKey, parts.length, state.sex]);
+  useEffect(() => {
+    if (hasSelection) return;
+    framedKey.current = "";
+    if (parts.length && framed.current) flyDir(new Vector3(), START, whole());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasSelection]);
 
-  // "Name it" quiz: frame the structure being asked about.
   const quizTarget = state.mode === "quiz-name" ? state.quizTarget : null;
   useEffect(() => {
-    if (!model || quizTarget == null) return;
+    if (!parts.length || !quizTarget) return;
     frameStructure(quizTarget, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, quizTarget]);
+  }, [parts.length > 0, quizTarget]);
 
   const runCamera = (r: CameraRequest) => {
     const origin = new Vector3();
@@ -497,12 +458,12 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
         return flyDir(origin, START, whole());
       case "frame": {
         const f = focusPick();
-        return f ? frameStructure(f.index, f.side) : flyDir(origin, START, whole());
+        return f ? frameStructure(f.id, f.side) : flyDir(origin, START, whole());
       }
       case "zoom": {
         const d = destination();
         const offset = d.position.sub(d.target).multiplyScalar(r.factor);
-        const len = Math.min(30, Math.max(0.4, offset.length()));
+        const len = Math.min(30, Math.max(0.3, offset.length()));
         return fly(d.target, d.target.clone().add(offset.setLength(len)));
       }
       case "orbit": {
@@ -515,65 +476,54 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
     }
   };
 
-  // Camera requests from the toolbar, shortcuts and keyboard.
   const request = state.camera;
   useEffect(() => {
     const c = controls.current;
-    if (!model || !c || !request || request.at === cameraAt.current) return;
+    if (!parts.length || !c || !request || request.at === cameraAt.current) return;
     cameraAt.current = request.at;
     interacted.current = true;
     c.autoRotate = false;
     runCamera(request);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, request]);
+  }, [parts.length > 0, request]);
 
-
-  // Quiz feedback flashes: tint for ~1.2 s (the answer pulses twice), then restore.
   const flash = state.flash;
   useEffect(() => {
     if (!flash) return;
-    flashAnim.current = {
-      index: flash.index,
-      colour: FLASH[flash.tone],
-      answer: flash.tone === "answer",
-      start: performance.now() / 1000,
-    };
+    flashAnim.current = { id: flash.id, colour: FLASH[flash.tone], answer: flash.tone === "answer", start: performance.now() / 1000 };
     const t = setTimeout(() => setFlashDone(flash.at), FLASH_SECONDS * 1000 + 50);
     return () => clearTimeout(t);
   }, [flash]);
-  const flashing = flash && flash.at !== flashDone ? flash.index : -1;
+  const flashing = flash && flash.at !== flashDone ? flash.id : null;
 
-  // Visibility: hidden structures are unmounted so raycasts skip them.
-  const visible = structures.map((_, i) => isVisible(state, i) || i === flashing);
-  const visibleKey = visible.map((v) => (v ? 1 : 0)).join("");
+  // Which meshes are drawn: system on, not hidden, and this sex's version of the structure.
+  const shown = useMemo(() => {
+    const keys = new Set<string>();
+    for (const e of ENTRIES) {
+      if (!isVisible(state, e) && e.id !== flashing) continue;
+      for (const m of meshesFor(e, state.sex)) keys.add(m.key);
+    }
+    return keys;
+  }, [state, flashing]);
 
-  // Materials only change when what they show changes.
-  const focus = state.mode === "quiz-name" ? (quizTarget == null ? null : { index: quizTarget, side: null }) : selected;
+  const focus = state.mode === "quiz-name" ? (quizTarget ? { id: quizTarget, side: null } : null) : selected;
   const ghost = !!focus && (state.xray || state.mode === "quiz-name");
-  const hoverIndex = state.mode === "quiz-name" ? -1 : hover?.index ?? -1;
-  const focusIndex = focus?.index ?? -1;
+  const hoverId = state.mode === "quiz-name" ? null : hover?.id ?? null;
+  const focusId = focus?.id ?? null;
   const focusSide = focus?.side ?? null;
   useEffect(() => {
-    if (!live.current) return;
-    look.current = {
-      focus: focusIndex < 0 ? null : { index: focusIndex, side: focusSide },
-      ghost,
-      hover: hoverIndex,
-      flash: flashing,
-    };
-    paint(live.current, structures, look.current);
-  }, [model, structures, focusIndex, focusSide, ghost, hoverIndex, flashing, visibleKey]);
+    const region = focusId ? entryById(focusId)?.region ?? null : null;
+    look.current = { focus: focusId ? { id: focusId, side: focusSide } : null, ghost, hover: hoverId, flash: flashing, region };
+    paint(live.current, look.current);
+  }, [parts, focusId, focusSide, ghost, hoverId, flashing]);
 
   const anchorOf = useMemo<AnchorOf>(() => {
-    return (index, side, out) => {
-      const m = live.current;
-      const parts = m?.groups.get(groupKey(index, side));
-      if (!parts) return false;
+    return (id, side, out) => {
       out.set(0, 0, 0);
       let n = 0;
-      for (const p of parts) {
-        if (!p.mesh.parent) continue; // not drawn
-        out.add(p.centre).add(p.mesh.position);
+      for (const p of live.current) {
+        if (p.entry.id !== id || (side && p.side !== side) || !p.mesh.parent) continue;
+        out.add(p.centre);
         n++;
       }
       if (!n) return false;
@@ -588,55 +538,41 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
     const camera = cam();
     const f = flight.current;
     if (f) {
-      const k = 1 - Math.exp(-delta * 5);
+      const k = 1 - Math.exp(-delta * 4.5);
       c.target.lerp(f.target, k);
       camera.position.lerp(f.position, k);
       if (camera.position.distanceTo(f.position) < 0.002 && c.target.distanceTo(f.target) < 0.002) flight.current = null;
     }
     c.update(delta);
 
-    const m = live.current;
-    if (!m) return;
-    const s = latest.current.state;
-
-    // Pull apart (skull only).
-    const want = m.name === "skull" && s.explode ? 1 : 0;
-    if (spread.current !== want) {
-      spread.current = motion ? spread.current + (want - spread.current) * (1 - Math.exp(-delta * 6)) : want;
-      if (Math.abs(spread.current - want) < 0.0005) spread.current = want;
-      for (const p of m.parts) p.mesh.position.copy(p.centre).multiplyScalar(spread.current * 0.5);
-    }
-
-    // Flash tint.
     const fa = flashAnim.current;
     if (fa) {
       const t = (performance.now() / 1000 - fa.start) / FLASH_SECONDS;
       if (t >= 1) {
         flashAnim.current = null;
-        if (look.current) paint(m, structures, look.current);
+        if (look.current) paint(live.current, look.current);
       } else {
         const k = fa.answer ? Math.abs(Math.sin(t * Math.PI * 2)) : t < 0.12 ? t / 0.12 : 1 - (t - 0.12) / 0.88;
-        tint(m, fa.index, fa.colour, k);
+        tint(live.current, fa.id, fa.colour, k);
       }
     }
 
-    // Labels follow the model.
     const draw = bridge.current.draw;
     if (draw) {
       camera.updateMatrixWorld();
       const size = get().size;
-      draw(camera, size.width, size.height, anchorOf, spread.current);
+      draw(camera, size.width, size.height, anchorOf, 0);
     }
   });
 
-  if (!model) return null;
+  if (!parts.length) return null;
 
   const pickOf = (e: ThreeEvent<PointerEvent | MouseEvent>): Pick => {
-    const d = e.object.userData as { index: number; side: Side };
-    return { index: d.index, side: d.side };
+    const d = e.object.userData as { id: string; side: Side };
+    return { id: d.id, side: d.side };
   };
   const setHoverPick = (pick: Pick | null) => {
-    const key = pick ? groupKey(pick.index, pick.side) : "";
+    const key = pick ? `${pick.id}:${pick.side}` : "";
     if (key === hoverKey.current) return;
     hoverKey.current = key;
     setHover(pick);
@@ -650,7 +586,7 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
   };
   const onOut = (e: ThreeEvent<PointerEvent>) => {
     const p = pickOf(e);
-    if (hoverKey.current === groupKey(p.index, p.side)) setHoverPick(null);
+    if (hoverKey.current === `${p.id}:${p.side}`) setHoverPick(null);
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return;
@@ -663,17 +599,14 @@ function Anatomy({ store, bridge }: { store: Store; bridge: RefObject<LabelBridg
 
   return (
     <group>
-      {model.parts.map((p, i) =>
-        visible[p.index] ? (
-          <primitive key={i} object={p.mesh} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} />
-        ) : null,
+      {parts.map((p) =>
+        shown.has(p.key) ? <primitive key={p.key} object={p.mesh} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} /> : null,
       )}
     </group>
   );
 }
 
-/** Lights ride with the camera so the model is always lit the same way as you orbit:
- *  a warm key from upper right, a cool rim from behind, a soft fill and a hemisphere. */
+/** Lights ride with the camera so the body is lit the same way as you orbit. */
 function Lights() {
   const rig = useRef<Group>(null);
   useFrame(({ camera }) => {
@@ -681,13 +614,12 @@ function Lights() {
   });
   return (
     <>
-      <hemisphereLight args={["#f4f0ff", "#1c1614", 0.75]} />
+      <hemisphereLight args={["#f6f3ee", "#16120f", 0.8]} />
       <group ref={rig}>
-        <directionalLight position={[3, 4, 5]} intensity={1.7} color="#fff3e6" />
-        <directionalLight position={[-4, 1, 2]} intensity={0.45} color="#c9bfff" />
-        <directionalLight position={[-2, 2.5, -6]} intensity={1.15} color="#a9c4ff" />
-        <directionalLight position={[2, -3, -4]} intensity={0.5} color="#b9a8f5" />
-        <directionalLight position={[0, -4, 2]} intensity={0.2} />
+        <directionalLight position={[3, 4, 5]} intensity={1.8} color="#fff4e8" />
+        <directionalLight position={[-4, 1, 2]} intensity={0.45} color="#e6e2ff" />
+        <directionalLight position={[-2, 2.5, -6]} intensity={1.0} color="#dfe8ff" />
+        <directionalLight position={[0, -4, 2]} intensity={0.22} />
       </group>
     </>
   );
@@ -697,57 +629,39 @@ function Lights() {
 
 const sideText = (s: Side) => (s ? ` (${s})` : "");
 
-export default function AnatomyScene() {
+export default function AnatomyScene({ frameOffset = 0 }: { frameOffset?: number }) {
   const store = useAnatomy();
-  const { state, dispatch, structures } = store;
+  const { state, dispatch, feed } = store;
   const wrap = useRef<HTMLDivElement>(null);
   const bridge = useRef<LabelBridge>({ draw: null, pointer: null });
   const down = useRef({ x: 0, y: 0 });
   const instructions = useId();
 
-  // Plain scrolling moves the page; ctrl/⌘ + scroll (and trackpad pinch) zooms the model.
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const gate = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
-    };
-    el.addEventListener("wheel", gate, { capture: true });
-    return () => el.removeEventListener("wheel", gate, { capture: true });
-  }, []);
-
-  // Labels: none in quiz modes; pinned label for the selection; or every visible structure.
-  const { model, mode, labels, selected, hidden, systems, hover } = state;
+  const { mode, labels, selected, hover } = state;
   const items = useMemo<LabelItem[]>(() => {
     if (mode !== "explore" || labels === "off") return [];
-    const sidesOf = (st: Structure, side: Side): Side[] => (st.paired ? (side ? [side] : ["right", "left"]) : [null]);
-    const make = (index: number, side: Side, pinned: boolean): LabelItem => ({
-      key: `${pinned ? "p" : "a"}${groupKey(index, side)}`,
-      index,
+    const sidesOf = (e: Entry, side: Side): Side[] => (e.paired ? (side ? [side] : ["right", "left"]) : [null]);
+    const make = (e: Entry, side: Side, pinned: boolean, named: Side = side): LabelItem => ({
+      key: `${pinned ? "p" : "a"}${e.id}:${side}`,
+      id: e.id,
       side,
-      text: structures[index].name + sideText(side),
+      text: e.name + sideText(named),
       pinned,
     });
     const out: LabelItem[] = [];
-    const sel = selected && structures[selected.index] ? selected : null;
-    if (sel) for (const side of sidesOf(structures[sel.index], sel.side)) out.push(make(sel.index, side, true));
-    if (labels === "all") {
-      const vis = { model, hidden, systems } as State;
-      structures.forEach((st, i) => {
-        if (!isVisible(vis, i)) return;
-        for (const side of sidesOf(st, null)) {
-          if (sel && sel.index === i && (!sel.side || sel.side === side)) continue;
-          out.push(make(i, side, false));
-        }
-      });
-    }
+    const sel = selected ? entryById(selected.id) : undefined;
+    // One pinned label: the tapped side, or the right one of a pair.
+    if (sel && selected) out.push(make(sel, sel.paired ? selected.side ?? "right" : null, true, selected.side));
+    if (labels === "all")
+      for (const e of feed) {
+        if (e.id === sel?.id) continue;
+        for (const side of sidesOf(e, null)) out.push(make(e, side, false));
+      }
     return out;
-  }, [mode, labels, selected, model, hidden, systems, structures]);
+  }, [mode, labels, selected, feed]);
 
-  const hoverText =
-    mode === "explore" && hover && structures[hover.index] && !(selected?.index === hover.index && labels !== "off")
-      ? structures[hover.index].name + sideText(hover.side)
-      : null;
+  const hoverEntry = hover ? entryById(hover.id) : undefined;
+  const hoverText = mode === "explore" && hoverEntry && !(selected?.id === hover?.id && labels !== "off") ? hoverEntry.name + sideText(hover!.side) : null;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -762,10 +676,10 @@ export default function AnatomyScene() {
         request = orbit(-15 * DEG, 0);
         break;
       case "ArrowUp":
-        request = orbit(0, 10 * DEG);
+        if (e.shiftKey) request = orbit(0, 10 * DEG);
         break;
       case "ArrowDown":
-        request = orbit(0, -10 * DEG);
+        if (e.shiftKey) request = orbit(0, -10 * DEG);
         break;
       case "+":
       case "=":
@@ -792,7 +706,7 @@ export default function AnatomyScene() {
       tabIndex={0}
       role="application"
       aria-roledescription="3D model"
-      aria-label={`3D ${model === "skull" ? "skull" : "body"} model. Use arrow keys to turn, plus and minus to zoom.`}
+      aria-label={`3D ${state.sex} body. Up and down arrows step through structures, left and right turn the body.`}
       aria-describedby={instructions}
       onKeyDown={onKeyDown}
       onPointerMove={(e) => {
@@ -804,9 +718,9 @@ export default function AnatomyScene() {
       }}
     >
       <p id={instructions} className="axs-sr">
-        Left and right arrows turn the model, up and down arrows tilt it, plus and minus zoom, Home resets the view.
-        Drag to rotate, pinch or hold Control or Command and scroll to zoom. Every structure is also listed in the
-        structure list, which is the easiest way to choose one with a keyboard or screen reader.
+        Up and down arrows step to the previous or next structure. Left and right arrows turn the body, Shift with up or
+        down tilts it, plus and minus zoom, Home resets the view. Every structure is also listed under Browse, which is the
+        easiest way to choose one with a screen reader.
       </p>
       <Canvas
         gl={{ alpha: true, antialias: true }}
@@ -814,15 +728,13 @@ export default function AnatomyScene() {
         camera={{ position: [0, 0, 8], fov: FOV }}
         onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
         onPointerMissed={(e) => {
-          // A tap on empty space clears the choice; the end of a drag does not.
           const moved = Math.abs(e.clientX - down.current.x) + Math.abs(e.clientY - down.current.y);
-          if (e.type === "click" && moved < 6 && state.mode === "explore" && state.selected)
-            dispatch({ type: "select", pick: null });
+          if (e.type === "click" && moved < 6 && state.mode === "explore" && state.selected) dispatch({ type: "select", pick: null });
         }}
         style={{ touchAction: "none" }}
       >
         <Lights />
-        <Anatomy key={model} store={store} bridge={bridge} />
+        <Body store={store} bridge={bridge} frameOffset={frameOffset} />
       </Canvas>
       <Labels items={items} hoverText={hoverText} bridge={bridge} />
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useSyncExternalStore } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore } from "react";
 import {
   EXAMS,
   analysis,
@@ -11,6 +11,10 @@ import {
   type Row,
 } from "../../lib/analysis";
 import { track } from "../../lib/analytics";
+import Glyph from "./anatomy/Glyph";
+
+// Past year analysis, in the Anatomy tab's world: a left rail of filters, the heat table as the
+// stage, and one row at a time in the right-hand column. Direction: .impeccable/surfaces/app-analysis-page-tsx.md
 
 type Mode = "subjects" | "topics" | "mylist";
 type SortBy = "name" | "avg" | "asked" | "delta" | `p:${string}`;
@@ -18,6 +22,7 @@ type Asked = "any" | "half" | "all";
 type Kind = "subjects" | "topics";
 
 const TOPICS_PER_SUBJECT = 10;
+const FLAT_LIMIT = 40;
 const PIN_KEY = "medmaxx-analysis-pins-v1";
 
 type Stat = {
@@ -42,23 +47,46 @@ function signed(n: number): string {
   return `${n > 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 }
 
+function trend(n: number): string {
+  return n > 0.05 ? "pa-up" : n < -0.05 ? "pa-down" : "";
+}
+
 function paperHead(p: string): [string, string] {
   const m = /^(May|Nov)\s(\d{4})$/.exec(p);
   return m ? [m[1], `’${m[2].slice(2)}`] : [p, ""];
 }
 
-function heat(v: number, max: number): string {
-  if (v <= 0) return "transparent";
-  const a = 0.1 + 0.6 * Math.sqrt(v / max);
-  return `rgb(185 168 245 / ${a.toFixed(2)})`;
+// Data is ink, not accent: a white ramp on black. Text flips to black once the cell is light enough.
+function heat(v: number, max: number): React.CSSProperties | undefined {
+  if (v <= 0) return undefined;
+  const a = 0.07 + 0.8 * Math.sqrt(v / max);
+  return {
+    background: `rgb(255 255 255 / ${a.toFixed(2)})`,
+    color: a > 0.46 ? "#000" : undefined,
+  };
 }
 
-function toStat(row: Row, selected: string[], id: string, name: string, kind: Stat["kind"]): Stat {
+function toStat(
+  row: Row,
+  selected: string[],
+  id: string,
+  name: string,
+  kind: Stat["kind"],
+): Stat {
   const vals = selected.map((p) => row.perPaper[p] ?? 0);
   const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
   const asked = vals.filter((v) => v > 0).length;
   const latest = vals.length ? vals[vals.length - 1] : 0;
-  return { row, id, name, subject: row.subjectId, kind, avg, asked, delta: latest - avg };
+  return {
+    row,
+    id,
+    name,
+    subject: row.subjectId,
+    kind,
+    avg,
+    asked,
+    delta: latest - avg,
+  };
 }
 
 function sorter(by: SortBy, dir: 1 | -1) {
@@ -68,7 +96,9 @@ function sorter(by: SortBy, dir: 1 | -1) {
     else if (by === "avg") d = a.avg - b.avg;
     else if (by === "asked") d = a.asked - b.asked || a.avg - b.avg;
     else if (by === "delta") d = a.delta - b.delta;
-    else d = (a.row.perPaper[by.slice(2)] ?? 0) - (b.row.perPaper[by.slice(2)] ?? 0);
+    else
+      d =
+        (a.row.perPaper[by.slice(2)] ?? 0) - (b.row.perPaper[by.slice(2)] ?? 0);
     return d * dir || b.avg - a.avg;
   };
 }
@@ -95,9 +125,63 @@ function writePins(ids: string[]) {
   }
 }
 
-/* ---------- inspector: one row, paper by paper ---------- */
+/* ---------- a single-choice row list, shared by exam, view and asked-in ---------- */
 
-function Inspector({
+function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  variant = "list",
+}: {
+  label: string;
+  value: T;
+  options: readonly (readonly [T, string, React.ReactNode?])[];
+  onChange: (v: T) => void;
+  variant?: "list" | "seg";
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (e: React.KeyboardEvent, i: number) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+      e.key
+    ];
+    if (!step) return;
+    e.preventDefault();
+    const next = (i + step + options.length) % options.length;
+    onChange(options[next][0]);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div
+      className={variant === "seg" ? "pa-seg" : "pa-list"}
+      role="radiogroup"
+      aria-label={label}
+    >
+      {options.map(([v, text, extra], i) => (
+        <button
+          key={v}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={value === v}
+          tabIndex={value === v ? 0 : -1}
+          className={variant === "seg" ? "pa-seg-btn" : "pa-item"}
+          onClick={() => onChange(v)}
+          onKeyDown={(e) => move(e, i)}
+        >
+          <span className="pa-item-name">{text}</span>
+          {extra !== undefined && <span className="pa-count">{extra}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- the selected row ---------- */
+
+function RowDetail({
   stat,
   papers,
   off,
@@ -105,6 +189,7 @@ function Inspector({
   pinned,
   onPin,
   hovering,
+  swapKey,
 }: {
   stat: Stat;
   papers: string[];
@@ -113,68 +198,118 @@ function Inspector({
   pinned: boolean;
   onPin: () => void;
   hovering: boolean;
+  swapKey: string;
 }) {
   const vals = papers.map((p) => stat.row.perPaper[p] ?? 0);
   const max = Math.max(1, ...vals);
-  const peakIdx = vals.reduce((best, v, i) => (off.includes(papers[i]) || v <= vals[best] ? best : i), 0);
+  const live = papers.length - off.length;
+  const peakIdx = vals.reduce(
+    (best, v, i) => (off.includes(papers[i]) || v <= vals[best] ? best : i),
+    0,
+  );
   const peak = vals[peakIdx];
+  const latest = [...papers].reverse().find((p) => !off.includes(p));
+  const delta = Math.abs(stat.delta);
+
   return (
-    <section className="card inspector" aria-label="Selected row">
-      <div className="card-top">
-        <div>
-          <h2>{stat.name}</h2>
-          <p className="card-sub">
-            {stat.kind === "topic" ? `${subjectName(stat.subject)} · topic` : "Subject"} ·{" "}
-            {hovering ? "previewing" : "selected"}
-          </p>
-        </div>
-        <button className="pin-btn" aria-pressed={pinned} onClick={onPin}>
-          <Star filled={pinned} />
-          {pinned ? "Pinned" : "Pin"}
-        </button>
+    <section className="pa-block pa-row" aria-labelledby="pa-row-name">
+      <div key={swapKey} className="pa-swap">
+        <h2
+          id="pa-row-name"
+          className="pa-row-name"
+          data-len={stat.name.length > 44 ? "xlong" : stat.name.length > 22 ? "long" : undefined}
+        >
+          {stat.name}
+        </h2>
       </div>
+      <p className="pa-meta">
+        {stat.kind === "topic"
+          ? `${subjectName(stat.subject)} · Topic`
+          : "Subject"}
+        {hovering ? " · Previewing" : ""}
+      </p>
 
-      <dl className="facts">
-        <div>
-          <dt>Avg share</dt>
-          <dd>{stat.avg.toFixed(1)}%</dd>
-        </div>
-        <div>
-          <dt>Asked in</dt>
-          <dd>
-            {stat.asked}/{papers.length - off.length}
-          </dd>
-        </div>
-        <div>
-          <dt>Peak</dt>
-          <dd>{peak > 0 ? `${peak.toFixed(1)}%` : "–"}</dd>
-        </div>
-        <div>
-          <dt>Latest vs avg</dt>
-          <dd className={stat.delta > 0.05 ? "up" : stat.delta < -0.05 ? "down" : ""}>{signed(stat.delta)}</dd>
-        </div>
-      </dl>
+      <p className="pa-row-line">
+        Averages <strong>{stat.avg.toFixed(1)}%</strong> of <span className="pa-nowrap">{examLabel}</span>, asked
+        in{" "}
+        <strong className="pa-nowrap">
+          {stat.asked} of {live}
+        </strong>{" "}
+        paper{live === 1 ? "" : "s"}
+        {peak > 0 ? (
+          <>
+            , peaking at <strong>{peak.toFixed(1)}%</strong> in{" "}
+            {paperLabel(papers[peakIdx])}.
+          </>
+        ) : (
+          "."
+        )}{" "}
+        {latest &&
+          (delta < 0.05 ? (
+            <>{latest} sits right on its average.</>
+          ) : (
+            <>
+              {latest} sits{" "}
+              <strong className={trend(stat.delta)}>
+                {delta.toFixed(1)} point{delta.toFixed(1) === "1.0" ? "" : "s"}{" "}
+                {stat.delta > 0 ? "above" : "below"}
+              </strong>{" "}
+              its average.
+            </>
+          ))}
+      </p>
 
-      <div className="bars" role="img" aria-label={`${stat.name}: share of ${examLabel} by paper`}>
+      <div
+        className="pa-bars"
+        role="img"
+        aria-label={`${stat.name}: share of ${examLabel} by paper`}
+      >
         {papers.map((p, i) => {
           const v = vals[i];
           const dim = off.includes(p);
+          const isPeak = i === peakIdx && !dim && v > 0;
           return (
-            <div className={`bar${dim ? " dim" : ""}${i === peakIdx && !dim && v > 0 ? " peak" : ""}`} key={p}>
-              <span className="bar-val">{v ? fmt(v) : "–"}</span>
-              <span className="bar-plot">
-                <span className="bar-fill" style={{ height: `${(v / max) * 100}%` }} />
+            <div
+              className={`pa-bar${dim ? " is-off" : ""}${isPeak ? " is-peak" : ""}`}
+              key={p}
+            >
+              <span className="pa-bar-val">{v ? fmt(v) : "–"}</span>
+              <span className="pa-bar-plot">
+                <span
+                  className="pa-bar-fill"
+                  style={{ height: `${(v / max) * 100}%` }}
+                />
               </span>
-              <span className="bar-lbl">{paperHead(p).join(" ")}</span>
+              <span className="pa-bar-lbl">
+                {paperHead(p).map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </span>
             </div>
           );
         })}
+      </div>
+
+      <div className="pa-actions">
+        <button
+          type="button"
+          className={`ax-btn ${pinned ? "ax-btn--ghost" : "ax-btn--primary"}`}
+          aria-pressed={pinned}
+          onClick={onPin}
+        >
+          <Glyph
+            name="star"
+            size={16}
+            className={pinned ? "pa-star is-on" : "pa-star"}
+          />
+          {pinned ? "Pinned to my list" : "Pin to my list"}
+        </button>
       </div>
     </section>
   );
 }
 
-/* ---------- coverage: how few subjects/topics does it take? ---------- */
+/* ---------- coverage: how few subjects or topics does it take? ---------- */
 
 function Coverage({
   kind,
@@ -197,12 +332,18 @@ function Coverage({
 }) {
   const sorted = [...list].sort((a, b) => b.avg - a.avg);
   const total = sorted.reduce((s, x) => s + x.avg, 0) || 1;
-  const cum = sorted.reduce<number[]>((acc, x) => [...acc, (acc[acc.length - 1] ?? 0) + (x.avg / total) * 100], []);
+  const cum = sorted.reduce<number[]>(
+    (acc, x) => [...acc, (acc[acc.length - 1] ?? 0) + (x.avg / total) * 100],
+    [],
+  );
   const len = sorted.length;
   const k = Math.min(Math.max(1, n), len);
   const at = cum[k - 1] ?? 0;
-  const pts = cum.map((c, i) => `${((i + 1) / len) * 100},${100 - c}`).join(" ");
-  const reach = (target: number) => Math.max(1, cum.findIndex((c) => c >= target) + 1);
+  const pts = cum
+    .map((c, i) => `${((i + 1) / len) * 100},${100 - c}`)
+    .join(" ");
+  const reach = (target: number) =>
+    Math.max(1, cum.findIndex((c) => c >= target) + 1);
   const noun = kind === "subjects" ? "subject" : "topic";
 
   const fromPointer = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -211,52 +352,68 @@ function Coverage({
   };
 
   return (
-    <section className="card coverage" aria-label="Coverage planner">
-      <div className="card-top">
-        <div>
-          <h2>Coverage</h2>
-          <p className="card-sub">How much of the exam the biggest few cover</p>
-        </div>
-        <div className="seg small" role="tablist" aria-label="Coverage by">
-          {(["subjects", "topics"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={kind === v} onClick={() => setKind(v)}>
-              {v === "subjects" ? "Subjects" : "Topics"}
-            </button>
-          ))}
-        </div>
+    <section className="pa-block pa-cov" aria-labelledby="pa-cov-h">
+      <div className="pa-cov-top">
+        <h2 id="pa-cov-h" className="pa-h2">
+          Coverage
+        </h2>
+        <Choice
+          label="Coverage by"
+          variant="seg"
+          value={kind}
+          onChange={setKind}
+          options={[
+            ["subjects", "Subjects"],
+            ["topics", "Topics"],
+          ]}
+        />
       </div>
 
-      <p className="cov-line">
-        Top <strong>{k}</strong> {noun}
-        {k === 1 ? "" : "s"} cover <strong>{at.toFixed(0)}%</strong> of {examLabel}
+      <p className="pa-cov-line">
+        The top <strong>{k}</strong> {noun}
+        {k === 1 ? "" : "s"} cover <strong>{at.toFixed(0)}%</strong> of{" "}
+        <span className="pa-nowrap">{examLabel}</span>.
       </p>
 
       <div
-        className="curve"
+        className="pa-curve"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           fromPointer(e);
         }}
         onPointerMove={(e) => e.buttons === 1 && fromPointer(e)}
       >
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" y1="50" x2="100" y2="50" className="grid" />
-          <line x1="0" y1="20" x2="100" y2="20" className="grid" />
-          <polygon points={`0,100 ${pts} 100,100`} className="area" />
-          <polyline points={`0,100 ${pts}`} className="line" />
-          <line x1={(k / len) * 100} y1="0" x2={(k / len) * 100} y2="100" className="marker" />
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <line x1="0" y1="50" x2="100" y2="50" className="pa-curve-grid" />
+          <line x1="0" y1="20" x2="100" y2="20" className="pa-curve-grid" />
+          <polygon points={`0,100 ${pts} 100,100`} className="pa-curve-area" />
+          <polyline points={`0,100 ${pts}`} className="pa-curve-line" />
+          <line
+            x1={(k / len) * 100}
+            y1="0"
+            x2={(k / len) * 100}
+            y2="100"
+            className="pa-curve-marker"
+          />
         </svg>
-        <span className="tick" style={{ top: "50%" }}>
+        <span className="pa-curve-tick" style={{ top: "50%" }}>
           50%
         </span>
-        <span className="tick" style={{ top: "20%" }}>
+        <span className="pa-curve-tick" style={{ top: "20%" }}>
           80%
         </span>
-        <span className="dot" style={{ left: `${(k / len) * 100}%`, top: `${100 - at}%` }} />
+        <span
+          className="pa-curve-dot"
+          style={{ left: `${(k / len) * 100}%`, top: `${100 - at}%` }}
+        />
       </div>
 
       <input
-        className="range"
+        className="pa-range"
         type="range"
         min={1}
         max={len}
@@ -266,29 +423,30 @@ function Coverage({
         aria-valuetext={`Top ${k} ${noun}s cover ${at.toFixed(0)} percent`}
       />
 
-      <div className="cov-actions">
-        <button className="chip" onClick={() => setN(reach(50))}>
-          Reach 50% · {reach(50)}
+      <div className="pa-actions">
+        <button
+          type="button"
+          className="ax-btn ax-btn--ghost"
+          onClick={() => setN(reach(50))}
+        >
+          Reach 50% <span className="pa-btn-num">{reach(50)}</span>
         </button>
-        <button className="chip" onClick={() => setN(reach(80))}>
-          Reach 80% · {reach(80)}
+        <button
+          type="button"
+          className="ax-btn ax-btn--ghost"
+          onClick={() => setN(reach(80))}
+        >
+          Reach 80% <span className="pa-btn-num">{reach(80)}</span>
         </button>
-        <button className="btn" onClick={onApply}>
-          {applied ? "Show everything" : `Show only these ${k} in the table`}
+        <button
+          type="button"
+          className="ax-btn ax-btn--primary pa-apply"
+          onClick={onApply}
+        >
+          {applied ? "Show everything" : `Show only these ${k}`}
         </button>
       </div>
     </section>
-  );
-}
-
-function Star({ filled }: { filled: boolean }) {
-  return (
-    <svg className="star" viewBox="0 0 20 20" aria-hidden="true">
-      <path
-        d="m10 2.6 2.3 4.7 5.2.8-3.8 3.6.9 5.1L10 14.3 5.4 16.8l.9-5.1L2.5 8.1l5.2-.8z"
-        fill={filled ? "currentColor" : "none"}
-      />
-    </svg>
   );
 }
 
@@ -311,6 +469,8 @@ export default function AnalysisView() {
   const [covKind, setCovKind] = useState<Kind>("subjects");
   const [covN, setCovN] = useState({ subjects: 5, topics: 25 });
   const [topN, setTopN] = useState<{ kind: Kind; n: number } | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const sideRef = useRef<HTMLElement>(null);
 
   const pinsRaw = useSyncExternalStore(subscribePins, readPins, noPins);
   const pins: string[] = JSON.parse(pinsRaw);
@@ -324,16 +484,25 @@ export default function AnalysisView() {
   const papers = [...data.papers].sort((a, b) => paperKey(a) - paperKey(b));
   const selected = papers.filter((p) => !off.includes(p));
   const q = query.trim().toLowerCase();
-  const minAsked = asked === "all" ? selected.length : asked === "half" ? Math.ceil(selected.length / 2) : 0;
+  const minAsked =
+    asked === "all"
+      ? selected.length
+      : asked === "half"
+        ? Math.ceil(selected.length / 2)
+        : 0;
 
   const subjectOptions = data.subjects
     .map((s) => s.subjectId)
     .sort((a, b) => subjectName(a).localeCompare(subjectName(b)));
-  const topicStats = data.topics.map((t) => toStat(t, selected, t.topicId ?? "", t.topic ?? "", "topic"));
+  const topicStats = data.topics.map((t) =>
+    toStat(t, selected, t.topicId ?? "", t.topic ?? "", "topic"),
+  );
   const subjectStats = data.subjects.map((s) =>
     toStat(s, selected, s.subjectId, subjectName(s.subjectId), "subject"),
   );
-  const byId = new Map([...subjectStats, ...topicStats].map((s) => [s.id, s] as const));
+  const byId = new Map(
+    [...subjectStats, ...topicStats].map((s) => [s.id, s] as const),
+  );
 
   const topIds =
     topN === null
@@ -344,39 +513,62 @@ export default function AnalysisView() {
             .slice(0, topN.n)
             .map((s) => s.id),
         );
-  const inTop = (s: Stat) => !topIds || topN?.kind !== (s.kind === "subject" ? "subjects" : "topics") || topIds.has(s.id);
+  const inTop = (s: Stat) =>
+    !topIds ||
+    topN?.kind !== (s.kind === "subject" ? "subjects" : "topics") ||
+    topIds.has(s.id);
 
   const passes = (s: Stat) =>
-    s.asked >= minAsked && (subjectFilter === "all" || s.subject === subjectFilter) && inTop(s);
+    s.asked >= minAsked &&
+    (subjectFilter === "all" || s.subject === subjectFilter) &&
+    inTop(s);
   const matchesQ = (s: Stat) =>
-    !q || s.name.toLowerCase().includes(q) || subjectName(s.subject).toLowerCase().includes(q);
+    !q ||
+    s.name.toLowerCase().includes(q) ||
+    subjectName(s.subject).toLowerCase().includes(q);
 
   const sortFn = sorter(sortBy, dir);
-  const topicKept = topicStats.filter((t) => t.asked >= minAsked && matchesQ(t));
+  const topicKept = topicStats.filter(
+    (t) => t.asked >= minAsked && matchesQ(t),
+  );
   const topicsBySubject = new Map(
     Array.from(new Set(topicKept.map((t) => t.subject))).map(
-      (id) => [id, topicKept.filter((t) => t.subject === id).sort(sortFn)] as const,
+      (id) =>
+        [id, topicKept.filter((t) => t.subject === id).sort(sortFn)] as const,
     ),
   );
   const subjectRows = subjectStats
     .filter((s) => {
-      if (!(s.asked >= minAsked && (subjectFilter === "all" || s.subject === subjectFilter) && inTop(s))) return false;
-      return !q || s.name.toLowerCase().includes(q) || topicsBySubject.has(s.subject);
+      if (!passes(s)) return false;
+      return (
+        !q || s.name.toLowerCase().includes(q) || topicsBySubject.has(s.subject)
+      );
     })
     .sort(sortFn);
-  const flatTopics = topicStats.filter((t) => passes(t) && matchesQ(t)).sort(sortFn);
+  const flatTopics = topicStats
+    .filter((t) => passes(t) && matchesQ(t))
+    .sort(sortFn);
   const pinnedRows = [...subjectStats, ...topicStats]
     .filter((s) => pins.includes(s.id) && matchesQ(s))
     .sort(sortFn);
   const pinnedCoverage = [...subjectStats, ...topicStats]
-    .filter((s) => pins.includes(s.id) && (s.kind === "subject" || !pins.includes(s.subject)))
+    .filter(
+      (s) =>
+        pins.includes(s.id) &&
+        (s.kind === "subject" || !pins.includes(s.subject)),
+    )
     .reduce((n, s) => n + s.avg, 0);
 
   const top3 = [...subjectStats].sort((a, b) => b.avg - a.avg).slice(0, 3);
   const top3Share = Math.round(top3.reduce((n, s) => n + s.avg, 0));
-  const maxCell = (rows: Stat[]) => Math.max(1, ...rows.flatMap((r) => selected.map((p) => r.row.perPaper[p] ?? 0)));
+  const maxCell = (rows: Stat[]) =>
+    Math.max(
+      1,
+      ...rows.flatMap((r) => selected.map((p) => r.row.perPaper[p] ?? 0)),
+    );
 
   const inspected = byId.get(hoverId ?? focusId ?? "") ?? top3[0];
+  const focused = focusId ? byId.get(focusId) : undefined;
 
   const sortByKey = (key: SortBy) => {
     if (sortBy === key) setDir((d) => (d === 1 ? -1 : 1));
@@ -385,11 +577,13 @@ export default function AnalysisView() {
       setDir(key === "name" ? 1 : -1);
     }
   };
-  const ariaSort = (key: SortBy) => (sortBy === key ? (dir === 1 ? "ascending" : "descending") : "none");
+  const ariaSort = (key: SortBy) =>
+    sortBy === key ? (dir === 1 ? "ascending" : "descending") : "none";
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const changeExam = (key: ExamKey) => {
+    if (key === exam) return;
     track("analysis_exam", { exam: key });
     setExam(key);
     setOff([]);
@@ -400,7 +594,12 @@ export default function AnalysisView() {
     setFocusId(null);
   };
 
-  const filtersActive = q || subjectFilter !== "all" || asked !== "any" || off.length > 0 || topN !== null;
+  const filtersActive =
+    q !== "" ||
+    subjectFilter !== "all" ||
+    asked !== "any" ||
+    off.length > 0 ||
+    topN !== null;
   const reset = () => {
     setQuery("");
     setSubjectFilter("all");
@@ -419,19 +618,33 @@ export default function AnalysisView() {
     }
   };
 
+  // Choose a row. On one-column layouts the detail sits above the table, so bring it into view.
+  const choose = (id: string, reveal: boolean) => {
+    setFocusId(id);
+    if (reveal && window.matchMedia("(max-width: 1023px)").matches) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      sideRef.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    }
+  };
+
   /* ---- table pieces (plain render helpers, not components) ---- */
 
-  const sortTh = (k: SortBy, children: React.ReactNode, className?: string, col?: string) => (
+  const sortTh = (
+    k: SortBy,
+    children: React.ReactNode,
+    className: string,
+    col?: string,
+  ) => (
     <th
       key={k}
       scope="col"
       aria-sort={ariaSort(k)}
-      className={`${className ?? ""}${col && hoverCol === col ? " col-hot" : ""}`}
+      className={`${className}${col && hoverCol === col ? " is-hot" : ""}`}
     >
-      <button className="th-btn" onClick={() => sortByKey(k)}>
+      <button type="button" className="pa-th-btn" onClick={() => sortByKey(k)}>
         {children}
-        <span className="th-arrow" aria-hidden="true">
-          {sortBy === k ? (dir === 1 ? "↑" : "↓") : ""}
+        <span className="pa-th-arrow" aria-hidden="true">
+          {sortBy === k && <Glyph name={dir === 1 ? "up" : "down"} size={12} />}
         </span>
       </button>
     </th>
@@ -439,22 +652,29 @@ export default function AnalysisView() {
 
   const headRow = (nameLabel: string) => (
     <tr>
-      {sortTh("name", nameLabel, "th-name")}
+      {sortTh("name", nameLabel, "pa-th-name")}
       {papers.map((p) => {
         const [a, b] = paperHead(p);
         return sortTh(
           `p:${p}`,
-          <span className="ph">
+          <span className="pa-ph">
             <span>{a}</span>
             {b && <span>{b}</span>}
           </span>,
-          `th-paper${off.includes(p) ? " th-off" : ""}`,
+          `pa-th-paper${off.includes(p) ? " is-off" : ""}`,
           p,
         );
       })}
-      {sortTh("avg", "Avg %", "th-stat")}
-      {sortTh("asked", "Asked", "th-stat")}
-      {sortTh("delta", "Latest vs avg", "th-stat")}
+      {sortTh("avg", "Avg %", "pa-th-stat")}
+      {sortTh("asked", "Asked", "pa-th-stat")}
+      {sortTh(
+        "delta",
+        <span className="pa-ph">
+          <span>Latest</span>
+          <span>vs avg</span>
+        </span>,
+        "pa-th-stat",
+      )}
     </tr>
   );
 
@@ -466,8 +686,8 @@ export default function AnalysisView() {
         return (
           <td
             key={p}
-            className={`cell${on ? "" : " cell-off"}${hoverCol === p ? " col-hot" : ""}`}
-            style={on ? { background: heat(v, max) } : undefined}
+            className={`pa-cell${on ? "" : " is-off"}${hoverCol === p ? " is-hot" : ""}`}
+            style={on ? heat(v, max) : undefined}
             onMouseEnter={() => setHoverCol(p)}
             title={`${s.name} · ${paperLabel(`${examLabel} ${p}`)}: ${v ? v.toFixed(1) + "%" : "not asked"}`}
           >
@@ -475,15 +695,16 @@ export default function AnalysisView() {
           </td>
         );
       })}
-      <td className="num strong">{s.avg.toFixed(1)}</td>
-      <td className="num">
+      <td className="pa-num pa-strong">{s.avg.toFixed(1)}</td>
+      <td className="pa-num">
         {s.asked}/{selected.length}
       </td>
-      <td className={`num delta ${s.delta > 0.05 ? "up" : s.delta < -0.05 ? "down" : ""}`}>{signed(s.delta)}</td>
+      <td className={`pa-num ${trend(s.delta)}`}>{signed(s.delta)}</td>
     </>
   );
 
-  const rowHandlers = (s: Stat) => ({
+  const rowProps = (s: Stat, base: string) => ({
+    className: `${base}${focusId === s.id ? " is-focus" : ""}`,
     onMouseEnter: () => setHoverId(s.id),
     onMouseLeave: () => {
       setHoverId(null);
@@ -491,30 +712,41 @@ export default function AnalysisView() {
     },
     onClick: (e: React.MouseEvent) => {
       if ((e.target as HTMLElement).closest("button")) return;
-      setFocusId(s.id);
+      choose(s.id, true);
     },
   });
-  const rowClass = (s: Stat, base: string) => `${base}${focusId === s.id ? " is-focus" : ""}`;
 
   const starBtn = (s: Stat) => (
     <button
-      className="star-btn"
+      type="button"
+      className="pa-star-btn"
       aria-pressed={pins.includes(s.id)}
       aria-label={`${pins.includes(s.id) ? "Unpin" : "Pin"} ${s.name}`}
       onClick={() => togglePin(s.id)}
     >
-      <Star filled={pins.includes(s.id)} />
+      <Glyph
+        name="star"
+        size={16}
+        className={pins.includes(s.id) ? "pa-star is-on" : "pa-star"}
+      />
     </button>
   );
 
   const topicRow = (t: Stat, max: number, flat = false) => (
-    <tr className={rowClass(t, `topic${flat ? " flat" : ""}`)} key={t.id} {...rowHandlers(t)}>
-      <th scope="row" className="name">
-        <div className="namewrap">
-          <span className="tname">
-            {t.name}
-            {flat && <span className="sub">{subjectName(t.subject)}</span>}
-          </span>
+    <tr key={t.id} {...rowProps(t, `pa-tr pa-topic${flat ? " is-flat" : ""}`)}>
+      <th scope="row" className="pa-name">
+        <div className="pa-namewrap">
+          <button
+            type="button"
+            className="pa-row-btn"
+            aria-current={focusId === t.id || undefined}
+            onClick={() => choose(t.id, true)}
+          >
+            <span className="pa-tname">
+              {t.name}
+              {flat && <span className="pa-sub">{subjectName(t.subject)}</span>}
+            </span>
+          </button>
           {starBtn(t)}
         </div>
       </th>
@@ -523,71 +755,77 @@ export default function AnalysisView() {
   );
 
   const empty = (
-    <div className="empty">
+    <div className="pa-empty">
       <p>Nothing matches these filters.</p>
-      <button className="link" onClick={reset}>
+      <button type="button" className="ax-btn ax-btn--ghost" onClick={reset}>
         Clear filters
       </button>
     </div>
   );
 
-  const tabs = [
-    ["subjects", "Subjects"],
-    ["topics", "All topics"],
-    ["mylist", `My list${pins.length ? ` (${pins.length})` : ""}`],
+  const views = [
+    ["subjects", "Subjects", subjectRows.length],
+    ["topics", "All topics", flatTopics.length],
+    ["mylist", "My list", pins.length],
   ] as const;
 
+  const allOn = off.length === 0;
+  const last3 = papers.slice(0, Math.max(0, papers.length - 3));
+  const isLast3 =
+    off.length === last3.length && last3.every((p) => off.includes(p));
+
   return (
-    <div className="an-wrap">
-      <header className="an-head">
-        <h1>Past year analysis</h1>
-        <p>
-          Which subjects and topics each exam leans on, paper by paper. Hover any row to inspect it, drag the coverage
-          curve to see how little can cover how much, and pin what you want to study.
+    <div className="pa-app">
+      <a className="pa-skip" href="#pa-table">
+        Skip to the table
+      </a>
+
+      <header className="pa-head">
+        <h1 className="pa-title">{examLabel}</h1>
+        <p className="pa-summary" aria-live="polite">
+          {selected.length === 0 ? (
+            "Turn on at least one paper to see the numbers."
+          ) : (
+            <>
+              Across {selected.length} paper{selected.length === 1 ? "" : "s"},{" "}
+              {subjectName(top3[0].subject)}, {subjectName(top3[1].subject)} and{" "}
+              {subjectName(top3[2].subject)} carry <strong>{top3Share}%</strong>{" "}
+              of the questions.
+              {topN && (
+                <>
+                  {" "}
+                  Showing the top {topN.n} {topN.kind}.
+                </>
+              )}
+            </>
+          )}
+          {filtersActive && (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="ax-link pa-inline-link"
+                onClick={reset}
+              >
+                Clear filters
+              </button>
+            </>
+          )}
         </p>
       </header>
 
-      <div className="summary" aria-live="polite">
-        {selected.length === 0 ? (
-          <p>Select at least one paper to see the numbers.</p>
-        ) : (
-          <p>
-            Across {selected.length} paper{selected.length === 1 ? "" : "s"}, {subjectName(top3[0].subject)},{" "}
-            {subjectName(top3[1].subject)} and {subjectName(top3[2].subject)} carry <strong>{top3Share}%</strong> of{" "}
-            {examLabel}.
-            {topN && (
-              <>
-                {" "}
-                Showing the top {topN.n} {topN.kind}.
-              </>
-            )}
-            {filtersActive && (
-              <>
-                {" "}
-                <button className="link" onClick={reset}>
-                  Clear filters
-                </button>
-              </>
-            )}
-          </p>
-        )}
-      </div>
+      <aside className="pa-rail" aria-label="Exam, view and filters">
+        <Choice
+          label="Exam"
+          variant="seg"
+          value={exam}
+          onChange={changeExam}
+          options={EXAMS.map((e) => [e.key, e.label] as const)}
+        />
 
-      <div className="toolbar">
-        <div className="seg" role="tablist" aria-label="Exam">
-          {EXAMS.map((e) => (
-            <button key={e.key} role="tab" aria-selected={exam === e.key} onClick={() => changeExam(e.key)}>
-              {e.label}
-            </button>
-          ))}
-        </div>
-
-        <label className="field search">
-          <span className="sr">Search</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="9" cy="9" r="5.5" />
-            <path d="M13.5 13.5 17 17" />
-          </svg>
+        <label className="pa-search">
+          <span className="ax-sr">Search subjects or topics</span>
+          <Glyph name="search" size={18} />
           <input
             type="search"
             placeholder="Search subjects or topics"
@@ -596,49 +834,128 @@ export default function AnalysisView() {
           />
         </label>
 
-        <label className="field select">
-          <span className="lbl">Subject</span>
-          <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
-            <option value="all">All subjects</option>
-            {subjectOptions.map((id) => (
-              <option key={id} value={id}>
-                {subjectName(id)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div>
+          <p className="pa-h" id="pa-view-h">
+            View
+          </p>
+          <Choice
+            label="View"
+            value={mode}
+            onChange={setMode}
+            options={views}
+          />
+        </div>
 
-        <label className="field select">
-          <span className="lbl">Asked in</span>
-          <select value={asked} onChange={(e) => setAsked(e.target.value as Asked)}>
-            <option value="any">Any paper</option>
-            <option value="half">At least half</option>
-            <option value="all">Every paper</option>
-          </select>
-        </label>
-      </div>
+        <button
+          type="button"
+          className="ax-btn ax-btn--ghost pa-filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="pa-filters"
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          <Glyph name="filter" size={16} />
+          {filtersOpen ? "Hide filters" : "Filters"}
+          {filtersActive && (
+            <span className="pa-dot">
+              <span className="ax-sr">(some on)</span>
+            </span>
+          )}
+        </button>
 
-      <div className="papers" role="group" aria-label="Papers included">
-          <span className="lbl">Papers</span>
-          <div className="chips">
-            {papers.map((p) => (
-              <button key={p} className="chip" aria-pressed={!off.includes(p)} onClick={() => toggle(off, setOff, p)}>
-                {p}
-              </button>
-            ))}
+        <div className="pa-filters" id="pa-filters" data-open={filtersOpen}>
+          <div>
+            <p className="pa-h">Asked in</p>
+            <Choice
+              label="Asked in"
+              value={asked}
+              onChange={setAsked}
+              options={[
+                ["any", "Any paper"],
+                ["half", "At least half"],
+                ["all", "Every paper"],
+              ]}
+            />
           </div>
-          <div className="quick">
-            <button className="link" onClick={() => setOff([])}>
-              All
-            </button>
-            <button className="link" onClick={() => setOff(papers.slice(0, Math.max(0, papers.length - 3)))}>
-              Last 3
-            </button>
+
+          <div role="group" aria-labelledby="pa-papers-h">
+            <div className="pa-h-row">
+              <p className="pa-h" id="pa-papers-h">
+                Papers{" "}
+                <span className="pa-count">
+                  {selected.length} of {papers.length}
+                </span>
+              </p>
+              <span className="pa-quick">
+                <button
+                  type="button"
+                  className="ax-link"
+                  disabled={allOn}
+                  onClick={() => setOff([])}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  className="ax-link"
+                  disabled={isLast3}
+                  onClick={() => setOff(last3)}
+                >
+                  Last 3
+                </button>
+              </span>
+            </div>
+            <ul className="pa-papers">
+              {papers.map((p) => (
+                <li key={p}>
+                  <button
+                    type="button"
+                    className="pa-item pa-paper"
+                    aria-pressed={!off.includes(p)}
+                    onClick={() => toggle(off, setOff, p)}
+                  >
+                    <span className="pa-check">
+                      {!off.includes(p) && <Glyph name="check" size={14} />}
+                    </span>
+                    <span className="pa-item-name">{p}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-      </div>
+
+          <label className="pa-select">
+            <span className="pa-h">Subject</span>
+            <select
+              value={subjectFilter}
+              onChange={(e) => setSubjectFilter(e.target.value)}
+            >
+              <option value="all">All subjects</option>
+              {subjectOptions.map((id) => (
+                <option key={id} value={id}>
+                  {subjectName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </aside>
 
       {selected.length > 0 && (
-        <div className="panels">
+        <aside
+          className="pa-side"
+          ref={sideRef}
+          aria-label="Selected row and coverage"
+        >
+          <RowDetail
+            stat={inspected}
+            papers={papers}
+            off={off}
+            examLabel={examLabel}
+            pinned={pins.includes(inspected.id)}
+            onPin={() => togglePin(inspected.id)}
+            hovering={hoverId !== null && hoverId !== focusId}
+            swapKey={focusId ?? exam}
+          />
           <Coverage
             kind={covKind}
             setKind={setCovKind}
@@ -646,151 +963,193 @@ export default function AnalysisView() {
             n={covN[covKind]}
             setN={(n) => setCovN((c) => ({ ...c, [covKind]: n }))}
             examLabel={examLabel}
-            applied={topN !== null && topN.kind === covKind && topN.n === covN[covKind]}
+            applied={
+              topN !== null && topN.kind === covKind && topN.n === covN[covKind]
+            }
             onApply={applyCoverage}
           />
-          <Inspector
-            stat={inspected}
-            papers={papers}
-            off={off}
-            examLabel={examLabel}
-            pinned={pins.includes(inspected.id)}
-            onPin={() => togglePin(inspected.id)}
-            hovering={hoverId !== null}
-          />
-        </div>
+        </aside>
       )}
 
-      <div className="tabs" role="tablist" aria-label="View">
-        {tabs.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <section
+        className="pa-stage"
+        id="pa-table"
+        tabIndex={-1}
+        aria-label={`${views.find((v) => v[0] === mode)![1]} table`}
+      >
+        <p className="ax-sr" aria-live="polite">
+          {focused ? `${focused.name} selected` : ""}
+        </p>
 
-      {mode === "subjects" && (
-        <div className="tablewrap">
-          {subjectRows.length === 0 ? (
+        {mode === "subjects" &&
+          (subjectRows.length === 0 ? (
             empty
           ) : (
-            <table className="heat" onMouseLeave={() => setHoverCol(null)}>
-              <thead>{headRow("Subject")}</thead>
-              <tbody>
-                {subjectRows.map((s) => {
-                  const topics = topicsBySubject.get(s.subject) ?? [];
-                  const isOpen =
-                    open.includes(s.id) || (q !== "" && topics.length > 0 && !s.name.toLowerCase().includes(q));
-                  const shown = more.includes(s.id) || q !== "" ? topics : topics.slice(0, TOPICS_PER_SUBJECT);
-                  const tmax = maxCell(topics);
-                  return (
-                    <Fragment key={s.id}>
-                      <tr className={rowClass(s, "subj")} {...rowHandlers(s)}>
-                        <th scope="row" className="name">
-                          <div className="namewrap">
-                            <button
-                              className="row-btn"
-                              aria-expanded={isOpen}
-                              onClick={() => {
-                                toggle(open, setOpen, s.id);
-                                setFocusId(s.id);
-                              }}
+            <div className="pa-scroll">
+              <table
+                className="pa-table"
+                onMouseLeave={() => setHoverCol(null)}
+              >
+                <thead>{headRow("Subject")}</thead>
+                <tbody>
+                  {subjectRows.map((s) => {
+                    const topics = topicsBySubject.get(s.subject) ?? [];
+                    const isOpen =
+                      open.includes(s.id) ||
+                      (q !== "" &&
+                        topics.length > 0 &&
+                        !s.name.toLowerCase().includes(q));
+                    const shown =
+                      more.includes(s.id) || q !== ""
+                        ? topics
+                        : topics.slice(0, TOPICS_PER_SUBJECT);
+                    const tmax = maxCell(topics);
+                    return (
+                      <Fragment key={s.id}>
+                        <tr {...rowProps(s, "pa-tr pa-subj")}>
+                          <th scope="row" className="pa-name">
+                            <div className="pa-namewrap">
+                              <button
+                                type="button"
+                                className="pa-row-btn"
+                                aria-expanded={isOpen}
+                                aria-current={focusId === s.id || undefined}
+                                onClick={() => {
+                                  toggle(open, setOpen, s.id);
+                                  choose(s.id, false);
+                                }}
+                              >
+                                <Glyph
+                                  name="chevron"
+                                  size={14}
+                                  className="pa-caret"
+                                />
+                                <span className="pa-tname">{s.name}</span>
+                                <span
+                                  className="pa-count"
+                                  aria-label={`${topics.length} topics`}
+                                >
+                                  {topics.length}
+                                </span>
+                              </button>
+                              {starBtn(s)}
+                            </div>
+                          </th>
+                          {cells(s, maxCell(subjectRows))}
+                        </tr>
+                        {isOpen && shown.map((t) => topicRow(t, tmax))}
+                        {isOpen && topics.length > shown.length && (
+                          <tr className="pa-topic">
+                            <td
+                              colSpan={papers.length + 4}
+                              className="pa-morecell"
                             >
-                              <svg className="caret" viewBox="0 0 12 12" aria-hidden="true">
-                                <path d="M4 2.5 8 6 4 9.5" />
-                              </svg>
-                              <span>{s.name}</span>
-                              <span className="count" title="Topics in this subject">
-                                {topics.length}
-                              </span>
-                            </button>
-                            {starBtn(s)}
-                          </div>
-                        </th>
-                        {cells(s, maxCell(subjectRows))}
-                      </tr>
-                      {isOpen && shown.map((t) => topicRow(t, tmax))}
-                      {isOpen && topics.length > shown.length && (
-                        <tr className="topic">
-                          <td colSpan={papers.length + 4} className="morecell">
-                            <button className="link" onClick={() => toggle(more, setMore, s.id)}>
-                              Show all {topics.length} topics
-                            </button>
-                          </td>
-                        </tr>
-                      )}
-                      {isOpen && topics.length === 0 && (
-                        <tr className="topic">
-                          <td colSpan={papers.length + 4} className="morecell muted">
-                            No topics match the current filters.
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-          <p className="note">
-            Cells show each paper’s share of questions (%); a dash means none. Darker means a bigger share. Click a
-            subject to open its topics, a column heading to sort, or the star to pin it.
-          </p>
-        </div>
-      )}
+                              <button
+                                type="button"
+                                className="ax-link"
+                                onClick={() => toggle(more, setMore, s.id)}
+                              >
+                                Show all {topics.length} topics
+                              </button>
+                            </td>
+                          </tr>
+                        )}
+                        {isOpen && topics.length === 0 && (
+                          <tr className="pa-topic">
+                            <td
+                              colSpan={papers.length + 4}
+                              className="pa-morecell"
+                            >
+                              No topics match the current filters.
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ))}
 
-      {mode === "topics" && (
-        <div className="tablewrap">
-          {flatTopics.length === 0 ? (
+        {mode === "topics" &&
+          (flatTopics.length === 0 ? (
             empty
           ) : (
-            <table className="heat" onMouseLeave={() => setHoverCol(null)}>
-              <thead>{headRow(`Topic (${flatTopics.length})`)}</thead>
-              <tbody>
-                {flatTopics
-                  .slice(0, more.includes("__flat") ? undefined : 40)
-                  .map((t) => topicRow(t, maxCell(flatTopics), true))}
-              </tbody>
-            </table>
-          )}
-          {flatTopics.length > 40 && !more.includes("__flat") && (
-            <button className="link block" onClick={() => setMore([...more, "__flat"])}>
-              Show all {flatTopics.length} topics
-            </button>
-          )}
-        </div>
-      )}
+            <div className="pa-scroll">
+              <table
+                className="pa-table"
+                onMouseLeave={() => setHoverCol(null)}
+              >
+                <thead>{headRow(`Topic (${flatTopics.length})`)}</thead>
+                <tbody>
+                  {flatTopics
+                    .slice(0, more.includes("__flat") ? undefined : FLAT_LIMIT)
+                    .map((t) => topicRow(t, maxCell(flatTopics), true))}
+                </tbody>
+              </table>
+              {flatTopics.length > FLAT_LIMIT && !more.includes("__flat") && (
+                <p className="pa-more">
+                  <button
+                    type="button"
+                    className="ax-link"
+                    onClick={() => setMore([...more, "__flat"])}
+                  >
+                    Show all {flatTopics.length} topics
+                  </button>
+                </p>
+              )}
+            </div>
+          ))}
 
-      {mode === "mylist" && (
-        <div className="tablewrap">
-          {pinnedRows.length === 0 ? (
-            <div className="empty">
-              <p>{pins.length ? "None of your pinned items match the search." : "Your list is empty."}</p>
-              <p className="muted small">
-                Click the star beside any subject or topic to pin it. Pins stay in this browser, so you can build a
-                study list and come back to it.
+        {mode === "mylist" &&
+          (pinnedRows.length === 0 ? (
+            <div className="pa-empty">
+              <p>
+                {pins.length
+                  ? "None of your pinned rows match the search."
+                  : "Your list is empty."}
+              </p>
+              <p className="pa-muted">
+                Use the star beside any subject or topic to pin it. Pins stay in
+                this browser, so you can build a study list and come back to it.
               </p>
             </div>
           ) : (
-            <>
-              <p className="listsum">
-                {pins.length} pinned. Together they account for about <strong>{pinnedCoverage.toFixed(0)}%</strong> of{" "}
-                {examLabel} on average.
-                <button className="link" onClick={() => writePins([])}>
+            <div className="pa-scroll">
+              <p className="pa-listsum">
+                {pins.length} pinned, together about{" "}
+                <strong>{pinnedCoverage.toFixed(0)}%</strong> of <span className="pa-nowrap">{examLabel}</span> on
+                average.{" "}
+                <button
+                  type="button"
+                  className="ax-link"
+                  onClick={() => writePins([])}
+                >
                   Clear list
                 </button>
               </p>
-              <table className="heat" onMouseLeave={() => setHoverCol(null)}>
+              <table
+                className="pa-table"
+                onMouseLeave={() => setHoverCol(null)}
+              >
                 <thead>{headRow(`Pinned (${pinnedRows.length})`)}</thead>
                 <tbody>
                   {pinnedRows.map((s) =>
                     s.kind === "topic" ? (
                       topicRow(s, maxCell(pinnedRows), true)
                     ) : (
-                      <tr className={rowClass(s, "subj")} key={s.id} {...rowHandlers(s)}>
-                        <th scope="row" className="name">
-                          <div className="namewrap">
-                            <span className="tname strongname">{s.name}</span>
+                      <tr key={s.id} {...rowProps(s, "pa-tr pa-subj")}>
+                        <th scope="row" className="pa-name">
+                          <div className="pa-namewrap">
+                            <button
+                              type="button"
+                              className="pa-row-btn"
+                              aria-current={focusId === s.id || undefined}
+                              onClick={() => choose(s.id, true)}
+                            >
+                              <span className="pa-tname">{s.name}</span>
+                            </button>
                             {starBtn(s)}
                           </div>
                         </th>
@@ -800,10 +1159,15 @@ export default function AnalysisView() {
                   )}
                 </tbody>
               </table>
-            </>
-          )}
-        </div>
-      )}
+            </div>
+          ))}
+
+        <p className="pa-note">
+          Each cell is that paper’s share of questions in percent; a dash means
+          none, and a lighter cell means a bigger share. Choose a subject to
+          open its topics, a column heading to sort, or the star to pin a row.
+        </p>
+      </section>
     </div>
   );
 }
