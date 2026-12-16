@@ -2,7 +2,7 @@
    screen-reader helper come from app/anatomy/anatomy.css (ax-page, ax-btn, ax-link, ax-sr).
    Direction: .impeccable/surfaces/app-analysis-page-tsx.md
    Void and ink grounds, white type, lavender only for selection and active state,
-   the heat ramp in white, names in condensed capitals. */
+   the heat ramp in lavender (dark to bright), names in condensed capitals. */
 
 .pa-page {
   --pa-up: #8ee3ad; /* 12.9:1 on void */
@@ -581,12 +581,12 @@
 .pa-bar-fill {
   width: 100%;
   min-height: 1px;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(185, 168, 245, 0.42);
   transition: height 300ms var(--ax-ease);
 }
 
 .pa-bar.is-peak .pa-bar-fill {
-  background: #fff;
+  background: var(--ax-accent);
 }
 
 .pa-bar.is-peak .pa-bar-val {

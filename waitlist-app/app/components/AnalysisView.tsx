@@ -56,14 +56,26 @@ function paperHead(p: string): [string, string] {
   return m ? [m[1], `’${m[2].slice(2)}`] : [p, ""];
 }
 
-// Data is ink, not accent: a white ramp on black. Text flips to black once the cell is light enough.
+// The heat ramp runs from a dark lavender-tinted slate to MedMaxx lavender. Each cell's text takes
+// whichever of black or white reads better on it.
+const LOW = [32, 28, 46];
+const HIGH = [185, 168, 245];
+
+function lum([r, g, b]: number[]): number {
+  const c = (v: number) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+}
+
 function heat(v: number, max: number): React.CSSProperties | undefined {
   if (v <= 0) return undefined;
-  const a = 0.07 + 0.8 * Math.sqrt(v / max);
-  return {
-    background: `rgb(255 255 255 / ${a.toFixed(2)})`,
-    color: a > 0.46 ? "#000" : undefined,
-  };
+  const t = 0.08 + 0.92 * Math.sqrt(v / max);
+  const rgb = LOW.map((lo, i) => Math.round(lo + (HIGH[i] - lo) * t));
+  const L = lum(rgb);
+  const dark = (L + 0.05) / 0.05 > 1.05 / (L + 0.05); // pure black or white: one always clears 4.5:1
+  return { background: `rgb(${rgb.join(" ")})`, color: dark ? "#000" : "#fff" };
 }
 
 function toStat(

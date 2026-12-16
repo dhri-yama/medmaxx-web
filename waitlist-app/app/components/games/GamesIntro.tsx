@@ -50,20 +50,12 @@ function buildClues(p: Crossword): Clue[] {
 
 export default function GamesIntro() {
   const today = useToday();
-  const [status, setStatus] = useStoredJSON<string>(today === null ? null : `mm:intro:${today}`, "");
-  const [manual, setManual] = useState<boolean | null>(null);
-  // Only auto-open when the visitor just came from Home or Past year analysis via the nav.
-  const [fromNav] = useState(() => {
-    try {
-      const t = Number(sessionStorage.getItem("mm:intro-from"));
-      return t > 0 && Date.now() - t < 5000;
-    } catch {
-      return false;
-    }
-  });
+  const [, setStatus] = useStoredJSON<string>(today === null ? null : `mm:intro:${today}`, "");
+  // The crossword opens only when the visitor chooses it from its card (the "mm:open-crossword" event).
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const openIt = () => setManual(true);
+    const openIt = () => setOpen(true);
     window.addEventListener("mm:open-crossword", openIt);
     return () => window.removeEventListener("mm:open-crossword", openIt);
   }, []);
@@ -73,15 +65,13 @@ export default function GamesIntro() {
 
   if (today === null) return null;
 
-  // Auto-opens when arriving from Home or Past year analysis, until today's puzzle is solved.
-  const open = manual ?? (fromNav && status !== "done");
-  const close = () => setManual(false);
+  const close = () => setOpen(false);
 
   return (
     <>
       {open && puzzle && <CrosswordModal puzzle={puzzle} today={today} onClose={close} onSolved={() => {
             // Keep the popup open so the player sees the solved message.
-            setManual(true);
+            setOpen(true);
             setStatus("done");
           }}
         />}
