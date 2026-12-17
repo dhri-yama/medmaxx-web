@@ -1,0 +1,21 @@
+import type { Metadata, Viewport } from "next";
+import "../../anatomy/anatomy.css";
+import "../simulators.css";
+import NervesView from "../../components/nerves/NervesView";
+import { display, ui } from "../../fonts";
+
+export const metadata: Metadata = {
+  title: "Nerve injuries · MedMaxx",
+  description:
+    "Cut a nerve on the 3D arm or leg and see what follows: the paralysed muscles, the numb skin and the deformity, from wrist drop and claw hand to foot drop. 18 classic lesions with bedside tests and case questions.",
+};
+
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
+
+export default function NervesPage() {
+  return (
+    <main className={`ax-page ${display.variable} ${ui.variable}`} id="ax-main">
+      <NervesView />
+    </main>
+  );
+}

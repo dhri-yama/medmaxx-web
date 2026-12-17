@@ -1,5 +1,5 @@
 // Exam-focused notes for the parts of organs (heart, lungs, liver, brain, intestines, uterus,
-// uterine tube, breast) in the Anatomy tab, keyed by part id.
+// uterine tube, breast, eye) in the Anatomy tab, keyed by part id.
 // DRAFT content: written for review; every entry needs a doctor's sign-off before launch.
 import type { Note } from "./notes";
 
@@ -900,6 +900,122 @@ export const PART_NOTES: Record<string, Note> = {
       "Fat necrosis after trauma can form a hard, irregular lump that mimics carcinoma.",
       "Fatty breasts in older women are more radiolucent, so mammography is more sensitive in them.",
       "Loss of mobility over pectoralis major suggests a tumour has invaded the deep fascia or muscle.",
+    ],
+  },
+
+  /* ================= EYE ================= */
+  cornea: {
+    summary: "The clear, curved front window of the eye. It does about two thirds of the eye's focusing (about 43 of 60 dioptres) and has no blood vessels.",
+    joins: "Continues with the sclera at the limbus, where the canal of Schlemm drains aqueous; the anterior chamber lies behind it.",
+    landmarks: [
+      { name: "Layers (5, front to back)", detail: "Epithelium, Bowman's layer, stroma (90% of thickness), Descemet's membrane, endothelium. Some add Dua's layer before Descemet's." },
+      { name: "Size", detail: "About 11.5 mm across horizontally, 0.5 mm thick at the centre and 0.7 mm at the edge." },
+      { name: "Nutrition", detail: "Aqueous humour, tear film and limbal capillaries; oxygen from the air when the eyes are open." },
+      { name: "Nerves", detail: "Most richly innervated tissue in the body: long ciliary nerves from the nasociliary branch of V1 (corneal reflex: afferent V1, efferent VII)." },
+    ],
+    clinical: [
+      "Endothelium does not regenerate and pumps water out; its failure gives corneal oedema (Fuchs' dystrophy, after cataract surgery).",
+      "Keratoconus: progressive cone-shaped thinning with irregular astigmatism; Munson's sign, Fleischer ring, Vogt's striae.",
+      "Kayser–Fleischer ring in Wilson's disease is copper in Descemet's membrane.",
+    ],
+  },
+  sclera: {
+    summary: "The tough white outer coat of the eye, made of dense collagen, which keeps its shape and takes the pull of the extraocular muscles.",
+    joins: "Meets the cornea at the limbus in front; the optic nerve leaves through the lamina cribrosa at the back, where the dura becomes continuous with it.",
+    landmarks: [
+      { name: "Thickness", detail: "Thickest at the back (1 mm) and thinnest just behind the rectus insertions (0.3 mm)." },
+      { name: "Lamina cribrosa", detail: "Sieve-like plate the optic nerve fibres pass through; it bows backwards in glaucoma (cupping)." },
+      { name: "Openings", detail: "Optic nerve, short and long ciliary nerves and arteries, vortex veins (4) behind the equator, anterior ciliary vessels in front." },
+    ],
+    clinical: ["Blue sclera: osteogenesis imperfecta, Ehlers–Danlos, Marfan's (thin sclera shows the choroid).", "Scleritis is painful and associated with rheumatoid arthritis; scleromalacia perforans is the painless necrotising form."],
+  },
+  choroid: {
+    summary: "The vascular middle coat behind the ora serrata, which feeds the outer retina (the photoreceptors) and absorbs stray light with its pigment.",
+    joins: "Between the sclera outside and the retinal pigment epithelium inside; continuous in front with the ciliary body and iris (together the uvea).",
+    landmarks: [
+      { name: "Layers", detail: "Suprachoroid, vessel layer (Haller's large and Sattler's medium vessels), choriocapillaris, Bruch's membrane." },
+      { name: "Blood supply", detail: "Short posterior ciliary arteries; drained by the vortex veins." },
+    ],
+    clinical: ["Choroidal melanoma is the commonest primary intraocular malignancy in adults; it spreads to the liver.", "Drusen and breaks in Bruch's membrane underlie age-related macular degeneration (wet AMD: choroidal neovascularisation)."],
+  },
+  "ciliary-body": {
+    summary: "The ring of muscle and folds behind the iris that makes aqueous humour and changes the lens shape for near vision (accommodation).",
+    joins: "Lies between the iris in front and the choroid behind; the zonule runs from its processes to the lens equator.",
+    landmarks: [
+      { name: "Parts", detail: "Pars plicata in front with about 70 ciliary processes (make aqueous), pars plana behind (the safe entry site for vitrectomy, 3.5–4 mm behind the limbus)." },
+      { name: "Ciliary muscle", detail: "Smooth muscle supplied by parasympathetic fibres (Edinger–Westphal → oculomotor → ciliary ganglion → short ciliary nerves); contraction slackens the zonule so the lens rounds up." },
+      { name: "Aqueous production", detail: "Non-pigmented epithelium secretes aqueous using carbonic anhydrase and Na⁺/K⁺-ATPase: the targets of acetazolamide and beta blockers." },
+    ],
+    clinical: ["Atropine paralyses the ciliary muscle (cycloplegia) as well as the sphincter pupillae, used for refraction in children.", "Presbyopia: loss of accommodation with age as the lens stiffens, needing reading glasses after about 40."],
+  },
+  iris: {
+    summary: "The coloured diaphragm in front of the lens; its central opening, the pupil, widens and narrows to control the light reaching the retina.",
+    joins: "Separates the anterior chamber in front from the posterior chamber behind; its root joins the ciliary body at the angle.",
+    landmarks: [
+      { name: "Sphincter pupillae", detail: "Circular muscle; parasympathetic via the oculomotor nerve and ciliary ganglion; constricts (miosis)." },
+      { name: "Dilator pupillae", detail: "Radial muscle; sympathetic from the superior cervical ganglion via the long ciliary nerves; dilates (mydriasis)." },
+      { name: "Colour", detail: "Set by melanin in the stroma; all irides look the same from behind (pigmented epithelium)." },
+    ],
+    clinical: [
+      "Horner's syndrome: small pupil (miosis), ptosis and anhidrosis from loss of sympathetic supply.",
+      "Third nerve palsy from an aneurysm (posterior communicating artery) gives a dilated pupil early, because the pupillary fibres run on the outside of the nerve.",
+      "Iridocorneal angle closure: a dilated pupil in a narrow angle can block drainage and cause acute angle-closure glaucoma.",
+    ],
+  },
+  lens: {
+    summary: "The clear, biconvex, flexible lens behind the iris that fine-tunes focus (about 20 dioptres at rest, more when it rounds up for near).",
+    joins: "Held by the zonule from the ciliary body; the posterior chamber and iris lie in front, the vitreous behind in the patellar fossa.",
+    landmarks: [
+      { name: "Structure", detail: "Capsule (the thickest basement membrane in the body), anterior epithelium, and fibres laid down for life: nucleus in the centre, cortex outside." },
+      { name: "Nutrition", detail: "Aqueous humour only; it has no vessels or nerves and gets energy mostly by anaerobic glycolysis." },
+      { name: "Size", detail: "About 9–10 mm across and 4 mm thick; it keeps growing throughout life." },
+    ],
+    clinical: [
+      "Cataract is the commonest cause of treatable blindness; diabetic 'snowflake' cataract from sorbitol, sunflower cataract in Wilson's disease, posterior subcapsular from steroids.",
+      "Ectopia lentis: upward and outward in Marfan's syndrome, downward and inward in homocystinuria.",
+    ],
+  },
+  zonule: {
+    summary: "The suspensory ligament: fine fibres running from the ciliary processes to the lens capsule, which hold the lens and transmit the pull for accommodation.",
+    joins: "Spans the posterior chamber between the ciliary body and the lens equator.",
+    landmarks: [
+      { name: "Accommodation (Helmholtz)", detail: "Ciliary muscle relaxed → zonule taut → lens flat (distance). Ciliary muscle contracts → zonule slack → lens rounds (near)." },
+      { name: "Made of", detail: "Fibrillin: why it fails in Marfan's syndrome." },
+    ],
+    clinical: ["Weak zonules (Marfan's, homocystinuria, trauma, pseudoexfoliation) let the lens dislocate or wobble (phacodonesis)."],
+  },
+  "anterior-chamber": {
+    summary: "The space between the cornea and the iris, filled with aqueous humour that feeds the cornea and lens and keeps the eye's pressure up.",
+    joins: "Bounded by the cornea in front and the iris and lens behind; its edge is the iridocorneal angle with the trabecular meshwork.",
+    landmarks: [
+      { name: "Aqueous flow", detail: "Ciliary processes → posterior chamber → through the pupil → anterior chamber → trabecular meshwork → canal of Schlemm → aqueous veins (about 85%); the rest leaves by the uveoscleral route." },
+      { name: "Depth and pressure", detail: "About 3 mm deep and 0.25 ml; normal intraocular pressure 10–21 mmHg." },
+      { name: "Angle", detail: "Seen only by gonioscopy; Schwalbe's line, trabecular meshwork, scleral spur and ciliary body band from front to back." },
+    ],
+    clinical: ["Hypopyon (pus) and hyphaema (blood) settle as a level in the anterior chamber.", "Glaucoma: raised pressure from poor drainage damages the optic nerve; prostaglandin analogues increase uveoscleral outflow, pilocarpine opens the meshwork."],
+  },
+  vitreous: {
+    summary: "The clear gel filling the back four fifths of the eye, about 4 ml of water held in collagen and hyaluronic acid.",
+    joins: "Between the lens in front and the retina behind; firmly attached at the vitreous base (ora serrata), the optic disc and the macula.",
+    landmarks: [
+      { name: "Hyaloid canal", detail: "Cloquet's canal runs from the disc to the lens: the remnant of the fetal hyaloid artery." },
+      { name: "Ageing", detail: "It liquefies (syneresis) and peels off the retina (posterior vitreous detachment), giving floaters and flashes." },
+    ],
+    clinical: ["Sudden floaters and flashes need a dilated retinal check: the vitreous pulling away can tear the retina.", "Vitreous haemorrhage in proliferative diabetic retinopathy: sudden painless loss of vision."],
+  },
+  retina: {
+    summary: "The light-sensitive inner coat lining the back of the eye, which turns light into nerve signals carried away by the optic nerve.",
+    joins: "Inside the choroid, ending in front at the ora serrata; the optic disc is where its nerve fibres leave the eye.",
+    landmarks: [
+      { name: "Layers (10)", detail: "Pigment epithelium, rods and cones, external limiting membrane, outer nuclear, outer plexiform, inner nuclear, inner plexiform, ganglion cell, nerve fibre layer, internal limiting membrane." },
+      { name: "Macula and fovea", detail: "Macula lutea is about 3 mm temporal to the disc; its central fovea has only cones and gives the sharpest vision." },
+      { name: "Optic disc", detail: "No photoreceptors (the blind spot), about 1.5 mm across, 3 mm nasal to the fovea." },
+      { name: "Blood supply", detail: "Inner two thirds from the central retinal artery (an end artery); outer third (photoreceptors) from the choriocapillaris." },
+    ],
+    clinical: [
+      "Retinal detachment separates the neural retina from the pigment epithelium: a curtain over the vision.",
+      "Central retinal artery occlusion: sudden painless loss of vision with a cherry-red spot at the macula.",
+      "Cherry-red spot is also seen in Tay–Sachs and Niemann–Pick disease.",
     ],
   },
 };

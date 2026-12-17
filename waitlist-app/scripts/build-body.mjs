@@ -379,6 +379,18 @@ const ORGAN_PARTS = {
     ["jejunum", "Jejunum", ["jejunum"]],
     ["ileum", "Ileum", ["ileum"]],
   ],
+  eye: [
+    ["cornea", "Cornea", { right: ["right cornea"], left: ["left cornea"] }, "first"],
+    ["sclera", "Sclera", { right: ["right sclera"], left: ["left sclera"] }],
+    ["choroid", "Choroid", { right: ["right choroid"], left: ["left choroid"] }],
+    ["ciliary-body", "Ciliary body", { right: ["right corona ciliaris"], left: ["left corona ciliaris"] }, "first"],
+    ["iris", "Iris and pupil", { right: ["right iris"], left: ["left iris"] }, "first"],
+    ["lens", "Lens", { right: ["right lens"], left: ["left lens"] }, "first"],
+    ["zonule", "Suspensory ligament (zonule)", { right: ["suspensory ligament of right lens"], left: ["suspensory ligament of left lens"] }, "first"],
+    ["anterior-chamber", "Anterior chamber (aqueous humour)", { right: ["anterior chamber of right eyeball"], left: ["anterior chamber of left eyeball"] }, "first"],
+    ["vitreous", "Vitreous body", { right: ["right vitreous body"], left: ["left vitreous body"] }],
+    ["retina", "Retina", { right: ["optic part of right retina"], left: ["optic part of left retina"] }, "first"],
+  ],
   largeintestine: [
     ["caecum", "Caecum", ["cecum"]],
     ["ascending-colon", "Ascending colon", ["ascending colon"]],
@@ -387,7 +399,7 @@ const ORGAN_PARTS = {
   ],
 };
 /** Triangle budget for each organ's parts file. */
-const PART_BUDGET = { heart: 40000, lung: 60000, liver: 40000, brain: 60000, smallintestine: 30000, largeintestine: 10000, uterus: 12000, "uterine-tube": 8000, breast: 16000 };
+const PART_BUDGET = { eye: 16000, heart: 40000, lung: 60000, liver: 40000, brain: 60000, smallintestine: 30000, largeintestine: 10000, uterus: 12000, "uterine-tube": 8000, breast: 16000 };
 for (const organ of Object.keys(PART_BUDGET)) LAYERS[`parts-${organ}`] = { triangles: PART_BUDGET[organ], min: 120 };
 
 const conceptByName = new Map();
@@ -402,13 +414,15 @@ const filesOfName = (n) => {
   if (!c || !elements.get(c)) throw new Error(`organ part "${n}" is not in BodyParts3D`);
   return elements.get(c);
 };
+/** Concepts outside an organ's own mesh that still belong to its parts (the eye's retina, ciliary body and anterior chamber). */
+const EXTRA_WHOLE = { eye: ["FMA58607", "FMA58608", "FMA58081", "FMA58082", "FMA58483", "FMA58484"] };
 /** Structures that are parts of an organ: id -> { parent, order }. */
 const partOf = new Map();
 const partId = (organ, id) => (structures.has(id) && !partOf.has(id) ? `${organ}-${id}` : id);
 for (const [organ, list] of Object.entries(ORGAN_PARTS)) {
   const parent = structures.get(organ);
   if (!parent) throw new Error(`organ ${organ} not found`);
-  const whole = new Set(curated.find((x) => x.id === organ).parts.flatMap((fma) => [...(elements.get(fma) ?? [])]));
+  const whole = new Set([...curated.find((x) => x.id === organ).parts, ...(EXTRA_WHOLE[organ] ?? [])].flatMap((fma) => [...(elements.get(fma) ?? [])]));
   const taken = new Set();
   const claim = (names) => {
     const out = [];

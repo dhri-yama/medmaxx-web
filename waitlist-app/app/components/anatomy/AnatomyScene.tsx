@@ -81,9 +81,19 @@ const PART_COLOUR: Record<string, string> = {
   "upper-lobe": "#e3a7a2",
   "middle-lobe": "#c8798c",
   "lower-lobe": "#b8675f",
+  sclera: "#f1ece2",
+  cornea: "#bfe0ef",
+  choroid: "#5a3328",
+  "ciliary-body": "#7a4a3a",
+  iris: "#6b4a2b",
+  lens: "#f3e3a0",
+  zonule: "#e8dcc4",
+  "anterior-chamber": "#9fd0e6",
+  vitreous: "#cfe6ee",
+  retina: "#e0735a",
 };
 /** Parts that wrap the rest of their organ: glassy while the organ is open, so its inside shows. */
-const SHELL = new Set(["breast-fat"]);
+const SHELL = new Set(["breast-fat", "sclera", "cornea", "choroid", "vitreous", "anterior-chamber"]);
 function colourOf(e: Entry): string {
   if (!e.parent) return ORGAN[e.id] ?? SWATCH[e.system];
   if (PART_COLOUR[e.id]) return PART_COLOUR[e.id];
@@ -370,7 +380,9 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
       const lateral = mine[0].side ? (mine[0].side === "right" ? -0.5 : 0.5) : 0.18;
       dir = new Vector3(lateral * (behind ? -1 : 1), 0.08, behind ? -1 : 1).normalize();
     }
-    const distance = Math.min(Math.max(fitDistance(box.radius * 1.4, cam()), 0.6), whole());
+    // The eye and its parts are only 24 mm across: let the camera come much closer for them.
+    const floor = id === "eye" || entryById(id)?.parent === "eye" ? 0.14 : 0.6;
+    const distance = Math.min(Math.max(fitDistance(box.radius * 1.4, cam()), floor), whole());
     flyDir(box.center, dir, distance);
     return true;
   };
@@ -407,7 +419,7 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     c.dampingFactor = 0.12;
     c.rotateSpeed = 0.8;
     c.screenSpacePanning = true;
-    c.minDistance = 0.3;
+    c.minDistance = 0.1;
     c.maxDistance = 30;
     c.autoRotateSpeed = 0.5;
     c.addEventListener("start", () => {
