@@ -1,9 +1,24 @@
 // The simulators on the hub page, in the order students meet them. `ready` hides a tool's
 // link until it exists. Shares are of NEET PG questions, 2020–2025 (data/exam-analysis.json).
 
+export type SubjectId = "obg" | "surgery" | "medicine" | "anatomy" | "radiology" | "ophthalmology" | "biochemistry";
+
+/** The hub's subject filters, in the order of their NEET PG weight. */
+export const SUBJECTS: { id: SubjectId; name: string }[] = [
+  { id: "medicine", name: "Medicine and physiology" },
+  { id: "obg", name: "Obstetrics and gynaecology" },
+  { id: "surgery", name: "Surgery" },
+  { id: "anatomy", name: "Anatomy" },
+  { id: "radiology", name: "Radiology" },
+  { id: "ophthalmology", name: "Ophthalmology" },
+  { id: "biochemistry", name: "Biochemistry" },
+];
+
 export type Simulator = {
   href: string;
   name: string;
+  /** The subjects it serves; the first is where it is listed under "All". */
+  subjects: SubjectId[];
   subject: string;
   share: string;
   line: string;
@@ -14,6 +29,7 @@ export type Simulator = {
 export const SIMULATORS: Simulator[] = [
   {
     href: "/simulators/obstetrics",
+    subjects: ["obg"],
     name: "Labour and pregnancy",
     subject: "Obstetrics",
     share: "12.6% of NEET PG",
@@ -23,6 +39,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/burns",
+    subjects: ["surgery"],
     name: "Burns and trauma",
     subject: "Surgery",
     share: "11.5% of NEET PG",
@@ -32,6 +49,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/staging",
+    subjects: ["surgery", "obg"],
     name: "Cancer staging",
     subject: "Surgery and gynaecology",
     share: "Asked every year",
@@ -41,6 +59,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/inguinal",
+    subjects: ["anatomy", "surgery"],
     name: "Inguinal canal and hernias",
     subject: "Anatomy and surgery",
     share: "Asked every year",
@@ -50,6 +69,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/lungs",
+    subjects: ["medicine"],
     name: "Lung sounds",
     subject: "Medicine",
     share: "Asked every year",
@@ -59,6 +79,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/abg",
+    subjects: ["medicine"],
     name: "ABG lab",
     subject: "Medicine and physiology",
     share: "Asked every year",
@@ -68,6 +89,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/ultrasound",
+    subjects: ["radiology", "surgery"],
     name: "Liver ultrasound",
     subject: "Radiology and surgery",
     share: "Image-based questions",
@@ -77,6 +99,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/biochemistry",
+    subjects: ["biochemistry"],
     name: "Pathway map",
     subject: "Biochemistry",
     share: "5.8% of NEET PG",
@@ -86,6 +109,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/heart",
+    subjects: ["medicine"],
     name: "Beating heart and ECG",
     subject: "Medicine and physiology",
     share: "14.4% of NEET PG",
@@ -95,6 +119,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/sections",
+    subjects: ["anatomy", "radiology"],
     name: "Cross-section viewer",
     subject: "Anatomy and radiology",
     share: "6.7% of NEET PG",
@@ -104,6 +129,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/nerves",
+    subjects: ["anatomy"],
     name: "Nerve injuries",
     subject: "Anatomy and orthopaedics",
     share: "Asked every year",
@@ -113,6 +139,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/eyes",
+    subjects: ["ophthalmology", "medicine"],
     name: "Eye movements and visual pathway",
     subject: "Ophthalmology and medicine",
     share: "Asked every year",
@@ -122,6 +149,7 @@ export const SIMULATORS: Simulator[] = [
   },
   {
     href: "/simulators/murmurs",
+    subjects: ["medicine"],
     name: "Heart sounds and murmurs",
     subject: "Medicine and physiology",
     share: "Asked every year",

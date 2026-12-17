@@ -508,7 +508,7 @@
 .sim-hub {
   min-height: 100dvh;
   padding: calc(var(--ax-nav) + 56px) clamp(20px, 5vw, 72px) 64px;
-  overflow: auto;
+  /* No overflow here: the document scrolls, so the subject bar can stick under the nav. */
 }
 
 .sim-head {
@@ -2309,5 +2309,161 @@
   .us-app .ob-rail {
     order: 2;
     border-top: 1px solid var(--ax-hair);
+  }
+}
+
+/* Hub: subject filters and a compact grid */
+.sim-hub .sim-head {
+  margin-bottom: 28px;
+}
+.sim-hub .sim-title {
+  font-size: clamp(44px, 6vw, 80px);
+}
+.sh-filter {
+  position: sticky;
+  top: var(--ax-nav);
+  z-index: 5;
+  margin: 0 calc(-1 * clamp(20px, 5vw, 72px)) 8px;
+  padding: 12px clamp(20px, 5vw, 72px);
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ax-line);
+}
+.sh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ax-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ax-soft);
+  font: 500 14px/1 var(--ax-ui, system-ui), sans-serif;
+  cursor: pointer;
+}
+.sh-chip:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+.sh-chip[aria-pressed="true"] {
+  background: var(--ax-accent);
+  border-color: var(--ax-accent);
+  color: #000;
+}
+.sh-chip:focus-visible {
+  outline: 2px solid var(--ax-accent);
+  outline-offset: 2px;
+}
+.sh-count {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+.sh-group {
+  margin-top: 36px;
+}
+.sh-head {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-muted);
+}
+.sh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.15s, background 0.15s;
+}
+.sh-card[data-ready="true"]:hover,
+.sh-card:has(.sh-link:focus-visible) {
+  border-color: var(--ax-accent);
+  background: rgba(185, 168, 245, 0.07);
+}
+.sh-card:has(.sh-link:focus-visible) {
+  outline: 2px solid var(--ax-accent);
+  outline-offset: 2px;
+}
+.sh-tags {
+  margin: 0;
+  min-height: 1em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-muted);
+}
+.sh-name {
+  margin: 0;
+  font-family: var(--ax-display), "Arial Narrow", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.sh-link {
+  color: #fff;
+  text-decoration: none;
+}
+.sh-link:focus-visible {
+  outline: none;
+}
+.sh-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.sh-line {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ax-soft);
+}
+.sh-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ax-muted);
+}
+.sh-go {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+@media (max-width: 700px) {
+  .sh-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sh-chips li {
+    flex: none;
+  }
+  .sh-grid {
+    grid-template-columns: 1fr;
   }
 }
