@@ -199,6 +199,13 @@
   border-color: #fff;
 }
 
+/* A ghost button that is a toggle shows when it is on. */
+.ax-page .ax-btn--ghost[aria-pressed="true"] {
+  border-color: var(--ax-accent);
+  background: rgba(185, 168, 245, 0.16);
+  color: #fff;
+}
+
 .ax-icon-btn {
   display: inline-grid;
   place-items: center;
@@ -686,9 +693,16 @@
   color: var(--ax-muted);
 }
 
-.axb-sex-btn[aria-checked="true"] {
+.axb-sex-btn[aria-checked="true"],
+.axb-sex-btn[aria-pressed="true"],
+.axb-sex-btn[aria-selected="true"] {
   background: #fff;
   color: #000;
+}
+
+.axb-sex-btn:not([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
 .axb-search {
@@ -828,8 +842,11 @@
 }
 
 .axb-region[aria-pressed="true"],
-.axb-item[aria-current="true"] {
+.axb-region[aria-current="true"],
+.axb-item[aria-current="true"],
+.axb-item[aria-pressed="true"] {
   background: rgba(185, 168, 245, 0.14);
+  box-shadow: inset 2px 0 0 var(--ax-accent);
   color: #fff;
   font-weight: 600;
 }
