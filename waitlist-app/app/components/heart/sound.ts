@@ -1,7 +1,8 @@
 // A stethoscope made of Web Audio: heart sounds are short low thumps (a sine with a filtered
 // noise burst), murmurs are filtered noise shaped by the murmur's envelope. Each beat is
-// scheduled ahead on the audio clock. Sounds are synthetic teaching sounds, not recordings.
+// scheduled ahead on the audio clock. Real recordings, where there are any, play through looper().
 
+import { Looper } from "../body/clips";
 import { gainAt, murmurAt, murmursOf, snaps, type Breath, type Lesion, type Move, type SiteId, type Snap } from "../../../lib/heart/murmurs";
 
 const SNAP_SITE: Record<Snap["kind"], Record<SiteId, number>> = {
@@ -48,6 +49,11 @@ export class Stethoscope {
 
   get now() {
     return this.ctx.currentTime;
+  }
+
+  /** A player for real recordings on the same output. */
+  looper() {
+    return new Looper(this.ctx, this.out);
   }
 
   resume() {

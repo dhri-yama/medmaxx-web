@@ -2,6 +2,7 @@
 // envelope; crackles are tiny clicks and pops; wheezes, stridor and rhonchi are tones; a rub is
 // creaking bursts. Each breath is scheduled on the audio clock. Synthetic teaching sounds.
 
+import { Looper } from "../body/clips";
 import { breathEnvelope, CYCLE, INSP, type Heard } from "../../../lib/lungs/lungs";
 
 /** Seeded random, so a site sounds the same breath after breath. */
@@ -59,6 +60,10 @@ export class Chest {
   }
   get now() {
     return this.ctx.currentTime;
+  }
+  /** A player for real recordings, on the bus that cut() leaves alone. */
+  looper() {
+    return new Looper(this.ctx, this.comp);
   }
   resume() {
     return this.ctx.resume();

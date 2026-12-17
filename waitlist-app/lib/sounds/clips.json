@@ -1,0 +1,246 @@
+{
+ "heart": {
+  "normal": {
+   "patient": "84883",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/normal-aortic.mp3",
+     "loop": 5.0659,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 9
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/normal-pulmonary.mp3",
+     "loop": 5.0131,
+     "pad": 0.25,
+     "bytes": 22821,
+     "beats": 8
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/normal-tricuspid.mp3",
+     "loop": 5.1179,
+     "pad": 0.25,
+     "bytes": 23239,
+     "beats": 9
+    },
+    "mitral": {
+     "file": "/sounds/heart/normal-mitral.mp3",
+     "loop": 4.8,
+     "pad": 0.25,
+     "bytes": 21985,
+     "beats": 8
+    }
+   }
+  },
+  "as": {
+   "patient": "68456",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/as-aortic.mp3",
+     "loop": 4.8905,
+     "pad": 0.25,
+     "bytes": 22403,
+     "beats": 9
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/as-pulmonary.mp3",
+     "loop": 3.9621,
+     "pad": 0.25,
+     "bytes": 18642,
+     "beats": 7
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/as-tricuspid.mp3",
+     "loop": 4.8779,
+     "pad": 0.25,
+     "bytes": 22194,
+     "beats": 9
+    },
+    "mitral": {
+     "file": "/sounds/heart/as-mitral.mp3",
+     "loop": 3.2516,
+     "pad": 0.25,
+     "bytes": 15716,
+     "beats": 6
+    }
+   }
+  },
+  "mr": {
+   "patient": "68487",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/mr-aortic.mp3",
+     "loop": 5,
+     "pad": 0.25,
+     "bytes": 22821,
+     "beats": 8
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/mr-pulmonary.mp3",
+     "loop": 5.0722,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 9
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/mr-tricuspid.mp3",
+     "loop": 4.9718,
+     "pad": 0.25,
+     "bytes": 22612,
+     "beats": 9
+    },
+    "mitral": {
+     "file": "/sounds/heart/mr-mitral.mp3",
+     "loop": 5,
+     "pad": 0.25,
+     "bytes": 22821,
+     "beats": 9
+    }
+   }
+  },
+  "vsd": {
+   "patient": "85261",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/vsd-aortic.mp3",
+     "loop": 4.9132,
+     "pad": 0.25,
+     "bytes": 22403,
+     "beats": 7
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/vsd-pulmonary.mp3",
+     "loop": 5.2102,
+     "pad": 0.25,
+     "bytes": 23657,
+     "beats": 8
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/vsd-tricuspid.mp3",
+     "loop": 5.0583,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 8
+    },
+    "mitral": {
+     "file": "/sounds/heart/vsd-mitral.mp3",
+     "loop": 4.9697,
+     "pad": 0.25,
+     "bytes": 22612,
+     "beats": 8
+    }
+   }
+  },
+  "asd": {
+   "patient": "40840",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/asd-aortic.mp3",
+     "loop": 5.06,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 7
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/asd-pulmonary.mp3",
+     "loop": 5.0749,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 7
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/asd-tricuspid.mp3",
+     "loop": 4.76,
+     "pad": 0.25,
+     "bytes": 21776,
+     "beats": 6
+    },
+    "mitral": {
+     "file": "/sounds/heart/asd-mitral.mp3",
+     "loop": 5.04,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 7
+    }
+   }
+  },
+  "ar": {
+   "patient": "50277",
+   "posts": {
+    "aortic": {
+     "file": "/sounds/heart/ar-aortic.mp3",
+     "loop": 5.045,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 4
+    },
+    "pulmonary": {
+     "file": "/sounds/heart/ar-pulmonary.mp3",
+     "loop": 5,
+     "pad": 0.25,
+     "bytes": 22821,
+     "beats": 4
+    },
+    "tricuspid": {
+     "file": "/sounds/heart/ar-tricuspid.mp3",
+     "loop": 5,
+     "pad": 0.25,
+     "bytes": 22821,
+     "beats": 4
+    },
+    "mitral": {
+     "file": "/sounds/heart/ar-mitral.mp3",
+     "loop": 5.04,
+     "pad": 0.25,
+     "bytes": 23030,
+     "beats": 4
+    }
+   }
+  }
+ },
+ "lung": {
+  "normal": {
+   "source": "65091224_2.9_0_p4_3318",
+   "file": "/sounds/lungs/normal.mp3",
+   "loop": 6.578,
+   "pad": 0.25,
+   "bytes": 29091
+  },
+  "fine": {
+   "source": "41267028_0.3_0_p3_2718",
+   "file": "/sounds/lungs/fine.mp3",
+   "loop": 6.387,
+   "pad": 0.25,
+   "bytes": 28255
+  },
+  "coarse": {
+   "source": "41090976_3.7_0_p4_6964",
+   "file": "/sounds/lungs/coarse.mp3",
+   "loop": 7.121,
+   "pad": 0.25,
+   "bytes": 31180
+  },
+  "wheeze": {
+   "source": "41184079_6.2_0_p1_5760",
+   "file": "/sounds/lungs/wheeze.mp3",
+   "loop": 6.214,
+   "pad": 0.25,
+   "bytes": 27628
+  },
+  "rhonchi": {
+   "source": "41132911_3.0_0_p2_6066",
+   "file": "/sounds/lungs/rhonchi.mp3",
+   "loop": 6.067,
+   "pad": 0.25,
+   "bytes": 27001
+  },
+  "stridor": {
+   "source": "41267028_0.2_0_p1_2439",
+   "file": "/sounds/lungs/stridor.mp3",
+   "loop": 5.51,
+   "pad": 0.25,
+   "bytes": 24911
+  }
+ }
+}

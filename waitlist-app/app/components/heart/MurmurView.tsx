@@ -10,6 +10,7 @@ import { gainAt, LESIONS, lesionById, MOVES, murmursOf, phaseAt, RR, SITES, snap
 import { rhythmById, timeline } from "../../../lib/heart/rhythms";
 import HeartScene, { type Clock, type HeartView as View } from "./HeartScene";
 import MurmurCharts from "./MurmurCharts";
+import { hasHeartClip, heartClip, type Looper } from "../body/clips";
 import { snapGain, Stethoscope } from "./sound";
 
 const R0 = 0.26;
@@ -47,6 +48,9 @@ export default function MurmurView() {
   const deals = useRef(0);
   const tally = useRef({ score: 0, asked: 0 });
   const steth = useRef<Stethoscope | null>(null);
+  const looper = useRef<Looper | null>(null);
+  const [source, setSource] = useState<"rec" | "sim">("rec");
+  const clip = source === "rec" ? heartClip(id, site) : null;
   const onReady = useCallback((ok: boolean) => setReady(ok ? "ready" : "failed"), []);
   const hidden = quiz !== null && quiz.answer === null;
 
@@ -55,7 +59,7 @@ export default function MurmurView() {
 
   // Schedule beats ahead on the audio clock while listening.
   useEffect(() => {
-    if (!listening || !playing) return;
+    if (!listening || !playing || clip) return;
     const s = steth.current;
     if (!s) return;
     let last = -1;
@@ -71,7 +75,19 @@ export default function MurmurView() {
     tick();
     const iv = window.setInterval(tick, 60);
     return () => window.clearInterval(iv);
-  }, [listening, playing, lesion, site, move, breath]);
+  }, [listening, playing, lesion, site, move, breath, clip]);
+
+  // Or loop the real recording from this post.
+  useEffect(() => {
+    const s = steth.current;
+    if (!listening || !playing || !clip || !s) return;
+    if (!looper.current) looper.current = s.looper();
+    const l = looper.current;
+    void l.play(clip, 1).then((ok) => {
+      if (!ok) setSource("sim");
+    });
+    return () => l.stop();
+  }, [listening, playing, clip]);
 
   useEffect(() => () => steth.current?.close(), []);
 
@@ -192,7 +208,7 @@ export default function MurmurView() {
           </section>
         </div>
         <div className="ax-foot">
-          <p className="ax-credit">Heart, ribs and sternum from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Sounds are synthesised teaching sounds, not recordings; use headphones for the low notes. Pressure curves are teaching models. Notes are drafts pending clinical review.</p>
+          <p className="ax-credit">Heart, ribs and sternum from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Recordings from the CirCor DigiScope Phonocardiogram Dataset (PhysioNet), which contains information made available under the ODC Attribution License; other sounds are synthesised. Use headphones for the low notes. Pressure curves are teaching models. Notes are drafts pending clinical review.</p>
         </div>
       </nav>
 
@@ -282,6 +298,27 @@ export default function MurmurView() {
               ))}
             </div>
           )}
+          <div className="mu-source">
+            <div className="axb-sex mu-source-switch" role="group" aria-label="Sound">
+              <button type="button" className="axb-sex-btn" aria-pressed={source === "rec"} onClick={() => setSource("rec")}>
+                Recording
+              </button>
+              <button type="button" className="axb-sex-btn" aria-pressed={source === "sim"} onClick={() => setSource("sim")}>
+                Simulated
+              </button>
+            </div>
+            <p className="mu-source-note">
+              {source === "sim"
+                ? "Simulated sound: follows the manoeuvres and breathing exactly."
+                : hasHeartClip(id) && !hidden
+                  ? `Real recording from the ${siteInfo.name.toLowerCase()} post of a child with this murmur pattern (CirCor DigiScope).${move !== "rest" || breath === "in" ? " Manoeuvres and breathing change the simulated sound only." : ""}`
+                  : hidden
+                    ? hasHeartClip(id)
+                      ? "Real recording."
+                      : "Simulated sound."
+                    : "No recording of this lesion yet, so you hear the simulated sound."}
+            </p>
+          </div>
           <div className="ob-controls">
             <button type="button" className={listening ? "ax-btn ax-btn--ghost" : "ax-btn ax-btn--primary"} aria-pressed={listening} onClick={toggleListen}>
               {listening ? "Mute" : "Listen"}

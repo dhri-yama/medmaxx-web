@@ -2467,3 +2467,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Recording / simulated sound switch (murmurs, lungs) */
+.mu-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+.mu-source-switch {
+  flex: none;
+  width: 220px;
+}
+.mu-source-note {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ax-muted);
+}

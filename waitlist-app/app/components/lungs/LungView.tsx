@@ -4,10 +4,11 @@
 // that spot sounds like while the real lungs breathe; read the chest signs that go with it.
 // "Test me" plays an unnamed chest to identify.
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ADDED_NAME, BREATH_NAME, CONDITIONS, conditionById, CYCLE, heardAt, SITES, type Condition, type SiteId } from "../../../lib/lungs/lungs";
 import LungScene, { type ChestView } from "./LungScene";
 import Phonogram from "./Phonogram";
+import { lungClip, type Looper } from "../body/clips";
 import { Chest } from "./lungsound";
 
 const GROUPS: Condition["group"][] = ["Normal", "Airways", "Lung tissue", "Pleura"];
@@ -41,6 +42,9 @@ export default function LungView() {
   const deals = useRef(0);
   const condition = conditionById(id);
   const heard = heardAt(condition, site);
+  const [source, setSource] = useState<"rec" | "sim">("rec");
+  const rec = useMemo(() => (source === "rec" ? lungClip(heard) : null), [source, heard]);
+  const looper = useRef<Looper | null>(null);
   const hidden = quiz !== null && quiz.answer === null;
 
   const goSite = (s: SiteId) => {
@@ -52,7 +56,7 @@ export default function LungView() {
   // Schedule breaths ahead on the audio clock; restart cleanly when what is heard changes.
   useEffect(() => {
     const c = chest.current;
-    if (!listening || !c) {
+    if (!listening || !c || rec) {
       clock.current = wall;
       return;
     }
@@ -72,7 +76,19 @@ export default function LungView() {
       window.clearInterval(iv);
       c.cut();
     };
-  }, [listening, heard]);
+  }, [listening, heard, rec]);
+
+  // Or loop the closest real recording.
+  useEffect(() => {
+    const c = chest.current;
+    if (!listening || !c || !rec?.clip) return;
+    if (!looper.current) looper.current = c.looper();
+    const l = looper.current;
+    void l.play(rec.clip, rec.level).then((ok) => {
+      if (!ok) setSource("sim");
+    });
+    return () => l.stop();
+  }, [listening, rec]);
   useEffect(() => () => chest.current?.close(), []);
 
   const toggleListen = async () => {
@@ -160,7 +176,7 @@ export default function LungView() {
           ))}
         </div>
         <div className="ax-foot">
-          <p className="ax-credit">Lungs and chest from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Sounds are synthetic teaching sounds, not recordings; use headphones. Notes are drafts pending clinical review.</p>
+          <p className="ax-credit">Lungs and chest from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Recordings from SPRSound (Shanghai Jiao Tong University, CC BY 4.0), trimmed and looped; other sounds are synthetic. Use headphones. Notes are drafts pending clinical review.</p>
         </div>
       </nav>
 
@@ -218,6 +234,27 @@ export default function LungView() {
               </p>
             )
           )}
+          <div className="mu-source">
+            <div className="axb-sex mu-source-switch" role="group" aria-label="Sound">
+              <button type="button" className="axb-sex-btn" aria-pressed={source === "rec"} onClick={() => setSource("rec")}>
+                Recording
+              </button>
+              <button type="button" className="axb-sex-btn" aria-pressed={source === "sim"} onClick={() => setSource("sim")}>
+                Simulated
+              </button>
+            </div>
+            <p className="mu-source-note">
+              {source === "sim"
+                ? "Simulated sound: matches the breath pattern drawn above."
+                : rec === null
+                  ? hidden
+                    ? "Simulated sound."
+                    : "No recording of this sound yet, so you hear the simulated one."
+                  : rec.clip === null
+                    ? "Nothing to hear at this spot."
+                    : `Real recording from a child's chest (SPRSound)${rec.level < 1 ? ", turned down as the breath sounds are diminished here" : ""}. The breath pattern above shows the textbook timing.`}
+            </p>
+          </div>
           <div className="ob-controls">
             <button type="button" className={listening ? "ax-btn ax-btn--ghost" : "ax-btn ax-btn--primary"} aria-pressed={listening} onClick={toggleListen}>
               {listening ? "Stop listening" : "Listen"}
