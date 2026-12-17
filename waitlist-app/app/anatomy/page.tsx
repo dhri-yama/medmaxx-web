@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "./anatomy.css";
 import AnatomyView from "../components/anatomy/AnatomyView";
 import { display, ui } from "../fonts";
@@ -16,6 +17,9 @@ export const viewport: Viewport = {
 };
 
 export default function AnatomyPage() {
+  // Start the first view's model files (bones and muscles, about 1.4 MB) while the page's
+  // script is still loading.
+  for (const f of ["manifest.json", "bone.bin", "muscle.bin"]) preload(`/models/body/${f}`, { as: "fetch", crossOrigin: "anonymous" });
   return (
     <main className={`ax-page ${display.variable} ${ui.variable}`} id="ax-main">
       <AnatomyView />

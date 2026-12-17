@@ -6,11 +6,12 @@
 import data from "./catalog.json";
 import { BODY } from "./body";
 import { NOTES, type Note } from "./notes";
+import { MORE_NOTES } from "./more-notes";
 import { PART_NOTES } from "./part-notes";
 import { BONES } from "./skull";
 import type { View } from "./types";
 
-export type System = "bone" | "muscle" | "artery" | "vein" | "nerve" | "organ";
+export type System = "bone" | "muscle" | "artery" | "vein" | "nerve" | "lymph" | "organ";
 export type Region = "head-neck" | "thorax" | "abdomen" | "pelvis" | "upper-limb" | "lower-limb";
 export type Sex = "male" | "female";
 export type Side = "right" | "left" | null;
@@ -51,6 +52,7 @@ export const SYSTEMS: { id: System; name: string; swatch: string }[] = [
   { id: "artery", name: "Arteries", swatch: "#D7363C" },
   { id: "vein", name: "Veins", swatch: "#3F78DE" },
   { id: "nerve", name: "Nerves", swatch: "#F2C230" },
+  { id: "lymph", name: "Lymph nodes", swatch: "#7FC9A6" },
   { id: "organ", name: "Organs", swatch: "#C98B6B" },
 ];
 
@@ -97,7 +99,7 @@ const CURATED = new Map([...BODY, ...BONES].map((s) => [s.id, s]));
 export function notesFor(id: string): Note | undefined {
   const s = CURATED.get(id);
   if (s) return { summary: s.summary, feel: s.feel, joins: s.joins, landmarks: s.landmarks, clinical: s.clinical };
-  return PART_NOTES[id] ?? NOTES[id] ?? NOTES[id.replace(/-(muscle|artery|vein|bone|nerve)$/, "")];
+  return PART_NOTES[id] ?? MORE_NOTES[id] ?? NOTES[id] ?? NOTES[id.replace(/-(muscle|artery|vein|bone|nerve)$/, "")];
 }
 
 /** Best camera angle for a structure that sits deep inside (from the hand-written data). */
@@ -112,5 +114,6 @@ export const NOTE_LABELS: Record<System, { joins: string; landmarks: string }> =
   artery: { joins: "Relations", landmarks: "Course and branches" },
   vein: { joins: "Relations", landmarks: "Course and drainage" },
   nerve: { joins: "Relations", landmarks: "Key facts" },
+  lymph: { joins: "Relations", landmarks: "Drains" },
   organ: { joins: "Neighbours", landmarks: "Key facts" },
 };

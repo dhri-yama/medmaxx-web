@@ -63,7 +63,7 @@ function systemCounts(s: State): Map<System, number> {
   return out;
 }
 
-const SYSTEM_SINGULAR: Record<System, string> = { bone: "Bone", muscle: "Muscle", artery: "Artery", vein: "Vein", nerve: "Nerve", organ: "Organ" };
+const SYSTEM_SINGULAR: Record<System, string> = { bone: "Bone", muscle: "Muscle", artery: "Artery", vein: "Vein", nerve: "Nerve", lymph: "Lymph node group", organ: "Organ" };
 export { SYSTEM_SINGULAR };
 
 /* ---------- systems ---------- */

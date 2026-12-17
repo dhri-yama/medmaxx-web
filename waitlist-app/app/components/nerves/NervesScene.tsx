@@ -27,6 +27,7 @@ import { Lights, useOrbit, useParts, useReducedMotion, type Parts } from "../bod
 import { liftView, setSpots, SpotLabels, type Spot, type SpotBridge } from "../obstetrics/Spots";
 import { applyPose, bindPoints, buildRig, matrices, type Rig } from "./rig";
 import { describe, numb } from "./zones";
+import { DPR, GL } from "../body/gl";
 
 export type NerveView = "front" | "back" | "lesion" | "close";
 export type NerveMode = "muscles" | "skin";
@@ -319,7 +320,7 @@ export default function NervesScene(props: Props & { description: string }) {
   const { description, ...rest } = props;
   return (
     <div className="ob-canvas" role="img" aria-label={description} data-labels={props.labels ? "on" : "off"}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World {...rest} bridge={bridge} />
       </Canvas>

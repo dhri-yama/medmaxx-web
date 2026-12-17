@@ -16,7 +16,7 @@ import { pathOf, slice, type Cut } from "./slice";
 const SectionCanvas = dynamic(() => import("./SectionCanvas"), { ssr: false });
 
 const COLOUR: Record<System, string> = Object.fromEntries(SYSTEMS.map((s) => [s.id, s.swatch])) as Record<System, string>;
-const PRIORITY: Record<System, number> = { organ: 5, artery: 4, vein: 3.5, bone: 3, nerve: 2.5, muscle: 1 };
+const PRIORITY: Record<System, number> = { organ: 5, artery: 4, vein: 3.5, bone: 3, nerve: 2.5, lymph: 2, muscle: 1 };
 const AXES: { id: Axis; name: string; hint: string }[] = [
   { id: "axial", name: "Axial", hint: "Seen from the feet, like a CT" },
   { id: "sagittal", name: "Sagittal", hint: "Seen from the left side" },

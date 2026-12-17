@@ -8,6 +8,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { RHYTHMS, rhythmById, timeline, type Rhythm } from "../../../lib/heart/rhythms";
 import HeartScene, { type Clock, type HeartView as View } from "./HeartScene";
 import Monitor from "./Monitor";
+import TwelveLead from "./TwelveLead";
 
 const GROUPS: Rhythm["group"][] = ["Sinus", "Atrial", "AV block", "Ventricular", "Pattern"];
 const QUIZ_POOL = RHYTHMS.filter((r) => !r.noQuiz);
@@ -38,6 +39,16 @@ export default function HeartView() {
   const [ready, setReady] = useState<"loading" | "ready" | "failed">("loading");
   const [retry, setRetry] = useState(0);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [twelve, setTwelve] = useState(false);
+  const twelveBtn = useRef<HTMLButtonElement>(null);
+  const twelveClose = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (twelve) twelveClose.current?.focus();
+  }, [twelve]);
+  const closeTwelve = () => {
+    setTwelve(false);
+    requestAnimationFrame(() => twelveBtn.current?.focus());
+  };
   const deals = useRef(0);
   const tally = useRef({ score: 0, asked: 0 });
   const onReady = useCallback((ok: boolean) => setReady(ok ? "ready" : "failed"), []);
@@ -89,6 +100,13 @@ export default function HeartView() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
+      if (e.key === "Escape") {
+        setTwelve((open) => {
+          if (open) requestAnimationFrame(() => twelveBtn.current?.focus());
+          return false;
+        });
+        return;
+      }
       if (e.key !== " " || t.closest("button, input, a, [role=button]")) return;
       e.preventDefault();
       clock.current.playing = !clock.current.playing;
@@ -100,9 +118,10 @@ export default function HeartView() {
 
   const name = hidden ? "Which rhythm?" : rhythm.name;
   const description = `A 3D heart beating in ${hidden ? "an unnamed rhythm" : rhythm.name}. ${phase}`;
+  const lead = rhythm.strip ?? "II";
   const stripLabel = hidden
-    ? "Lead II rhythm strip of the unnamed rhythm."
-    : `Lead II rhythm strip: ${rhythm.name}. ${rhythm.features.map((f) => `${f.label}: ${f.value}`).join(". ")}.`;
+    ? `Lead ${lead} rhythm strip of the unnamed rhythm.`
+    : `Lead ${lead} rhythm strip: ${rhythm.name}. ${rhythm.features.map((f) => `${f.label}: ${f.value}`).join(". ")}.`;
   const right = quiz?.answer != null && quiz.answer === id;
 
   return (
@@ -129,7 +148,7 @@ export default function HeartView() {
           ))}
         </div>
         <div className="ax-foot">
-          <p className="ax-credit">Heart from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). The conduction path is drawn in its usual position. Traces are teaching models of lead II. Notes are drafts pending clinical review.</p>
+          <p className="ax-credit">Heart from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). The conduction path is drawn in its usual position. Traces are teaching models, not recordings. Notes are drafts pending clinical review.</p>
         </div>
       </nav>
 
@@ -161,7 +180,7 @@ export default function HeartView() {
         <div className="ax-cap ob-cap hr-cap">
           <h1 className="ax-name">{name}</h1>
           <p className="ax-meta">
-            {hidden ? `Watch the strip and the heart · score ${quiz.score} of ${quiz.asked}` : `Rate ${rhythm.rate} · lead II`} · <span className="hr-phase">{phase}</span>
+            {hidden ? `Watch the strip and the heart · score ${quiz.score} of ${quiz.asked}` : `Rate ${rhythm.rate} · lead ${lead}`} · <span className="hr-phase">{phase}</span>
           </p>
           <Monitor timeline={tl} clock={clock} label={stripLabel} />
           {hidden ? (
@@ -192,6 +211,9 @@ export default function HeartView() {
                 </button>
               ))}
             </div>
+            <button ref={twelveBtn} type="button" className="ax-btn ax-btn--ghost" aria-haspopup="dialog" onClick={() => setTwelve(true)}>
+              12-lead
+            </button>
             {!hidden && (
               <button type="button" className="ax-btn ax-btn--primary" onClick={deal}>
                 {quiz ? "Next strip" : "Test me"}
@@ -204,6 +226,25 @@ export default function HeartView() {
             )}
           </div>
         </div>
+
+        {twelve && (
+          <div className="tl-sheet" role="dialog" aria-modal="true" aria-labelledby="tl-title">
+            <div className="tl-head">
+              <h2 id="tl-title" className="tl-title">
+                12-lead ECG{hidden ? "" : ` · ${rhythm.name}`}
+              </h2>
+              <button ref={twelveClose} type="button" className="ax-btn ax-btn--ghost" onClick={closeTwelve}>
+                Close
+              </button>
+            </div>
+            <div className="tl-scroll">
+              <TwelveLead timeline={tl} label={hidden ? "12-lead ECG of the unnamed rhythm." : `12-lead ECG: ${rhythm.name}. ${rhythm.features.map((f) => `${f.label}: ${f.value}`).join(". ")}.`} />
+            </div>
+            <p className="tl-hint">
+              {hidden ? "Read every lead, then close this and pick the rhythm." : "Rows: I, aVR, V1, V4 · II, aVL, V2, V5 · III, aVF, V3, V6. The long strip is lead II. Esc closes."}
+            </p>
+          </div>
+        )}
 
         <div className="ax-rail ob-viewrail" role="group" aria-label="View">
           {(["front", "back", "inside"] as const).map((k) => (

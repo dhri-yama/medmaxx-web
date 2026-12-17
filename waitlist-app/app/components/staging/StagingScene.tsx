@@ -13,10 +13,36 @@ import type { Values } from "../../../lib/staging/staging";
 import { boundsOf, Lights, useLooks, useOrbit, useParts, type Look, type Parts } from "../body/stage";
 import { points } from "../body/loadMeshes";
 import { liftView, setSpots, SpotLabels, type Spot, type SpotBridge } from "../obstetrics/Spots";
+import { DPR, GL } from "../body/gl";
 
 export type StagingView = "front" | "side" | "close";
 
+/** Real lymph node groups (Z-Anatomy) for each staging station. */
+const BREAST_NODES: Record<string, string[]> = {
+  l1: ["anterior-axillary-nodes:right", "posterior-axillary-nodes:right", "lateral-axillary-nodes:right"],
+  l2: ["central-axillary-nodes:right", "interpectoral-nodes:right"],
+  l3: ["apical-axillary-nodes:right", "infraclavicular-nodes:right"],
+  sc: ["supraclavicular-nodes:right"],
+  im: ["parasternal-nodes:right"],
+};
+const CERVIX_NODES: Record<string, string[]> = {
+  pelvic: ["medial-external-iliac-nodes:right", "medial-external-iliac-nodes:left", "intermediate-external-iliac-nodes:right", "intermediate-external-iliac-nodes:left", "obturator-nodes:right", "obturator-nodes:left", "lateral-sacral-nodes:right", "lateral-sacral-nodes:left", "medial-common-iliac-nodes:c", "intermediate-common-iliac-nodes:c", "lateral-common-iliac-nodes:c"],
+  pa: ["lateral-aortic-nodes:c", "pre-aortic-nodes:c", "retro-aortic-nodes:c", "lateral-caval-nodes:c", "precaval-nodes:c", "retrocaval-nodes:c", "intermediate-lumbar-nodes:c"],
+};
+/** Which breast stations a nodal stage involves. */
+function breastHot(n: string, st: string | undefined) {
+  if (st === "l1" || st === "l2") return n === "N1" || n === "N2a" || n === "N3a" || n === "N3b";
+  if (st === "l3") return n === "N3a";
+  if (st === "sc") return n === "N3c";
+  if (st === "im") return n === "N2b" || n === "N3b";
+  return false;
+}
+/** Centre of a station's real node groups. */
+const stationAt = (p: Parts, keys: string[]) => boundsOf(keys.map((k) => p.meshes.get(`lymph/${k}`))).centre.clone();
+const stationOf = (nodes: Record<string, string[]>, id: string) => Object.keys(nodes).find((k) => nodes[k].some((n) => id === `lymph/${n}`));
+
 const BREAST_WANT: Record<string, (k: string) => boolean> = {
+  lymph: (k) => Object.values(BREAST_NODES).flat().includes(k),
   "parts-breast": (k) => k.endsWith(":right:f"),
   female: (k) => k === "breast:left:f",
   bone: (k) => ["ribs:right", "ribs:left", "sternum:c", "clavicle:right", "clavicle:left", "scapula:right", "humerus:right", "thoracic:c", "cervical:c", "lumbar:c"].includes(k),
@@ -27,6 +53,7 @@ const BREAST_WANT: Record<string, (k: string) => boolean> = {
 };
 
 const CERVIX_WANT: Record<string, (k: string) => boolean> = {
+  lymph: (k) => Object.values(CERVIX_NODES).flat().includes(k),
   "parts-uterus": () => true,
   female: (k) => ["hip:right:f", "hip:left:f", "sacrum:c:f", "coccyx:c:f", "ovary:right:f", "ovary:left:f", "uterine-tube:right:f", "uterine-tube:left:f"].includes(k),
   bone: (k) => ["lumbar:c", "femur:right", "femur:left", "ribs:right", "ribs:left", "thoracic:c"].includes(k),
@@ -36,7 +63,9 @@ const CERVIX_WANT: Record<string, (k: string) => boolean> = {
   vein: (k) => ["inferior-vena-cava:c", "common-iliac-vein:left", "common-iliac-vein:right", "external-iliac-vein:left", "external-iliac-vein:right"].includes(k),
 };
 
-type Shown = { id: string; geometry: BufferGeometry; look: Look; order?: number };
+type Shown = { id: string; geometry: BufferGeometry; look: Look; order?: number; grow?: number };
+/** Real nodes are a few mm across; draw them larger about their own centre so a station reads. */
+const nodeGrow = (look: Look) => (look === "nodeHot" ? 2.6 : 1.8);
 type Blob = { id: string; at: Vector3; r: number; look: Look; scale?: Vector3 };
 type Tube = { id: string; from: Vector3; to: Vector3; r: number; look: Look };
 
@@ -89,6 +118,7 @@ function breastScene(p: Parts, m: BreastMarks, v: Values) {
       else if (id.includes("nipple") || id.includes("areola")) look = inflam || skin ? "warm" : "organ";
       else look = "ghost";
     } else if (id === "female/breast:left:f") look = "ghost";
+    else if (id.startsWith("lymph/")) look = breastHot(n, stationOf(BREAST_NODES, id)) ? "nodeHot" : "node";
     else if (id.startsWith("muscle/")) look = chest && (id.includes("serratus") || id.includes("intercostal")) ? "hot" : "muscle";
     else if (id.startsWith("artery/")) look = "artery";
     else if (id.startsWith("vein/")) look = "vein";
@@ -99,7 +129,7 @@ function breastScene(p: Parts, m: BreastMarks, v: Values) {
       if (mets && (id.includes("thoracic") || id.includes("lumbar"))) look = "hot";
       else look = id.includes("ribs:right") || id.includes("clavicle:right") || id.includes("sternum") ? "bone" : "faint";
     }
-    out.push({ id, geometry, look, order: look === "glass" || look === "ghost" || look === "faint" || look === "muscle" ? 3 : 0 });
+    out.push({ id, geometry, look, order: look === "glass" || look === "ghost" || look === "faint" || look === "muscle" ? 3 : 0, grow: id.startsWith("lymph/") ? nodeGrow(look) : undefined });
   }
 
   // Tumour: upper outer quadrant, drawn to its real size.
@@ -126,30 +156,22 @@ function breastScene(p: Parts, m: BreastMarks, v: Values) {
   }
   if (inflam) spots.push({ id: "inf", text: "Inflammatory: red, oedematous breast", at: new Vector3(b.centre.x, b.min.y - 1 * cm, b.max.z), strong: true });
 
-  // Node stations.
+  // Node stations: the real node groups light up; labels sit beside them.
   const pm = m.pm;
-  const lat = m.side > 0 ? pm.max.x : pm.min.x;
-  const med = m.side > 0 ? pm.min.x : pm.max.x;
-  const level1 = new Vector3(lat + m.side * 2 * cm, pm.centre.y - 2 * cm, pm.centre.z - 2 * cm);
-  const level2 = new Vector3(pm.centre.x, pm.centre.y + 1 * cm, pm.min.z - 1.2 * cm);
-  const level3 = new Vector3(med, pm.max.y + 0.5 * cm, pm.centre.z - 0.5 * cm);
-  const supra = new Vector3(m.clav.centre.x - m.side * 1.5 * cm, m.clav.max.y + 2 * cm, m.clav.centre.z - 1 * cm);
-  const axilla = n === "N1" || n === "N2a" || n === "N3b";
   const matted = n === "N2a";
-  const im = n === "N2b" || n === "N3b";
-  const station = (id: string, at: Vector3, hot: boolean, label: string, count = 3) => {
-    for (let i = 0; i < count; i++) {
-      const off = new Vector3(Math.cos(i * 2.1) * 0.9 * cm, (i - 1) * 0.9 * cm, Math.sin(i * 2.1) * 0.6 * cm);
-      blobs.push({ id: `${id}-${i}`, at: at.clone().add(hot && matted ? off.multiplyScalar(0.55) : off), r: (hot ? (matted ? 0.85 : 0.6) : 0.4) * cm, look: hot ? "nodeHot" : "node" });
-    }
-    spots.push({ id, text: label, at: at.clone().add(new Vector3(m.side * 2.5 * cm, 1.5 * cm, 0)), strong: hot });
+  const label: Record<string, string> = {
+    l1: "Level I axillary",
+    l2: matted ? "Level I–II, matted" : "Level II (behind pec minor)",
+    l3: "Level III infraclavicular",
+    sc: "Supraclavicular",
+    im: "Internal mammary",
   };
-  station("l1", level1, axilla, "Level I axillary");
-  station("l2", level2, axilla, "Level II (behind pec minor)");
-  station("l3", level3, n === "N3a", "Level III infraclavicular");
-  station("sc", supra, n === "N3c", "Supraclavicular");
-  m.ima.forEach((at, i) => blobs.push({ id: `im-${i}`, at: at.clone().add(new Vector3(0, 0, 0.6 * cm)), r: (im ? 0.55 : 0.35) * cm, look: im ? "nodeHot" : "node" }));
-  if (m.ima.length) spots.push({ id: "im", text: "Internal mammary", at: m.ima[1].clone().add(new Vector3(-m.side * 3 * cm, 0, 1 * cm)), strong: im });
+  for (const [st, keys] of Object.entries(BREAST_NODES)) {
+    const at = stationAt(p, keys);
+    if (!Number.isFinite(at.x)) continue;
+    const out = st === "im" ? -m.side : m.side;
+    spots.push({ id: st, text: label[st], at: at.add(new Vector3(out * 2.5 * cm, 1.2 * cm, 0)), strong: breastHot(n, st) });
+  }
   if (mets) spots.push({ id: "m1", text: "Distant: lung, liver, bone", at: new Vector3(0, m.breast.min.y - 12 * cm, m.breast.centre.z), strong: true });
 
   const views: Record<StagingView, { target: Vector3; position: Vector3 }> = {
@@ -205,6 +227,8 @@ function cervixScene(p: Parts, m: CervixMarks, v: Values) {
   const kidney = v.kidney === "yes";
   const organs = v.organs === "yes";
   const distant = v.distant === "yes";
+  const pelvicHot = v.nodes === "pelvic" || v.nodes === "para-aortic";
+  const paHot = v.nodes === "para-aortic";
   for (const [id, geometry] of p.meshes) {
     let look: Look = "faint";
     if (id.startsWith("parts-uterus/")) look = id.includes("cervix") || id.includes("os") ? "organ" : "glass";
@@ -218,8 +242,9 @@ function cervixScene(p: Parts, m: CervixMarks, v: Values) {
     } else if (id.startsWith("artery/")) look = "artery";
     else if (id.startsWith("vein/")) look = "vein";
     else if (id.startsWith("bone/")) look = id.includes("lumbar") ? "bone" : "faint";
+    else if (id.startsWith("lymph/")) look = (stationOf(CERVIX_NODES, id) === "pa" ? paHot : pelvicHot) ? "nodeHot" : "node";
     if (id.startsWith("organ/") && (id.includes("lung") || id.includes("liver")) && !distant) continue;
-    out.push({ id, geometry, look, order: ["glass", "ghost", "faint", "muscle"].includes(look) ? 3 : 0 });
+    out.push({ id, geometry, look, order: ["glass", "ghost", "faint", "muscle"].includes(look) ? 3 : 0, grow: id.startsWith("lymph/") ? nodeGrow(look) : undefined });
   }
 
   // Vagina: a tube from the external os along the canal, upper two thirds and lower third.
@@ -257,12 +282,10 @@ function cervixScene(p: Parts, m: CervixMarks, v: Values) {
   if (organs) spots.push({ id: "o", text: "Bladder or rectal mucosa", at: c.clone().add(new Vector3(0, 6 * cm, 4 * cm)), strong: true });
   if (distant) spots.push({ id: "d", text: "Distant: lung, liver", at: m.kidneys.centre.clone().add(new Vector3(0, 18 * cm, 0)), strong: true });
 
-  const pelvicHot = v.nodes === "pelvic" || v.nodes === "para-aortic";
-  const paHot = v.nodes === "para-aortic";
-  m.pelvic.forEach((at, i) => blobs.push({ id: `pn-${i}`, at, r: (pelvicHot ? 0.65 : 0.4) * cm, look: pelvicHot ? "nodeHot" : "node" }));
-  m.paraAortic.forEach((at, i) => blobs.push({ id: `pa-${i}`, at: at.clone().add(new Vector3(-m.side * 1.4 * cm, 0, 0.5 * cm)), r: (paHot ? 0.65 : 0.4) * cm, look: paHot ? "nodeHot" : "node" }));
-  if (m.pelvic[0]) spots.push({ id: "pn", text: "Pelvic nodes", at: m.pelvic[0].clone().add(new Vector3(m.side * 3 * cm, 1 * cm, 0)), strong: pelvicHot });
-  if (m.paraAortic[1]) spots.push({ id: "pa", text: "Para-aortic nodes", at: m.paraAortic[1].clone().add(new Vector3(-m.side * 4 * cm, 0, 0)), strong: paHot });
+  const pelvicAt = stationAt(p, CERVIX_NODES.pelvic);
+  const paAt = stationAt(p, CERVIX_NODES.pa);
+  if (Number.isFinite(pelvicAt.x)) spots.push({ id: "pn", text: "Pelvic nodes", at: pelvicAt.add(new Vector3(m.side * 9 * cm, 1 * cm, 0)), strong: pelvicHot });
+  if (Number.isFinite(paAt.x)) spots.push({ id: "pa", text: "Para-aortic nodes", at: paAt.add(new Vector3(-m.side * 5 * cm, 0, 0)), strong: paHot });
 
   const mid = new Vector3(0, (c.y + m.kidneys.centre.y) / 2, c.z);
   const views: Record<StagingView, { target: Vector3; position: Vector3 }> = {
@@ -307,15 +330,30 @@ function World({ cancer, values, view, bridge, onReady }: { cancer: "breast" | "
   if (!scene) return null;
   return (
     <group>
-      {scene.out.map((s) => (
-        <mesh key={s.id} geometry={s.geometry} material={looks[s.look]} renderOrder={s.order ?? 0} />
-      ))}
+      {scene.out.map((s) =>
+        s.grow ? (
+          <Grown key={s.id} s={s} material={looks[s.look]} />
+        ) : (
+          <mesh key={s.id} geometry={s.geometry} material={looks[s.look]} renderOrder={s.order ?? 0} />
+        ),
+      )}
       {scene.blobs.map((b) => (
         <mesh key={b.id} geometry={SPHERE} material={looks[b.look]} position={b.at} scale={b.scale ? b.scale.clone().multiplyScalar(b.r) : [b.r, b.r, b.r]} renderOrder={1} />
       ))}
       {scene.tubes.map((t) => (
         <TubeMesh key={t.id} t={t} material={looks[t.look]} />
       ))}
+    </group>
+  );
+}
+
+/** A mesh scaled about its own centre. */
+function Grown({ s, material }: { s: Shown; material: Material }) {
+  const c = useMemo(() => boundsOf([s.geometry]).centre.clone(), [s.geometry]);
+  const k = s.grow ?? 1;
+  return (
+    <group position={c} scale={[k, k, k]}>
+      <mesh geometry={s.geometry} material={material} position={c.clone().multiplyScalar(-1)} renderOrder={2} />
     </group>
   );
 }
@@ -334,7 +372,7 @@ export default function StagingScene({ cancer, values, view, description, onRead
   const bridge = useRef<SpotBridge>({ spots: [], draw: null });
   return (
     <div className="ob-canvas sg-canvas" role="img" aria-label={description}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World key={cancer} cancer={cancer} values={values} view={view} bridge={bridge} onReady={onReady} />
       </Canvas>

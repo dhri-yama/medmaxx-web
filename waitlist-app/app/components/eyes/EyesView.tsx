@@ -271,7 +271,7 @@ export default function EyesView() {
           </section>
         </div>
         <div className="ax-foot">
-          <p className="ax-credit">Eyes, eye muscles, optic nerves, chiasm, tracts and brain from BodyParts3D (DBCLS, CC BY-SA 2.1 JP). The radiations and lateral geniculate bodies are drawn in their usual course. Lesions are shown on the right for palsies. Notes are drafts pending clinical review.</p>
+          <p className="ax-credit">Eyes, eye muscles, optic nerves, chiasm, tracts and brain from BodyParts3D (DBCLS, CC BY-SA 2.1 JP); lateral geniculate bodies from Z-Anatomy (CC BY-SA 4.0). The optic radiations are drawn in their usual course. Lesions are shown on the right for palsies. Notes are drafts pending clinical review.</p>
         </div>
       </nav>
 

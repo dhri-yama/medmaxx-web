@@ -124,7 +124,7 @@ export default function StagingView() {
           <Findings cancer={cancer} values={values} set={set} locked={hidden} />
         </div>
         <div className="ax-foot">
-          <p className="ax-credit">3D body from BodyParts3D (DBCLS, CC BY-SA 2.1 JP) and the Human Reference Atlas. Tumours are drawn to scale; node positions are approximate. Notes are drafts pending clinical review.</p>
+          <p className="ax-credit">3D body from BodyParts3D (DBCLS, CC BY-SA 2.1 JP) and the Human Reference Atlas; lymph node groups from Z-Anatomy (CC BY-SA 4.0). Tumours are drawn to scale. Notes are drafts pending clinical review.</p>
         </div>
       </nav>
 

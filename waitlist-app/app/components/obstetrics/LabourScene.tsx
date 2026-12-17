@@ -27,6 +27,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { loadMeshes, points, unitsPerMm } from "../body/loadMeshes";
 import type { Key } from "../../../lib/obstetrics/labour";
 import { liftView, setSpots, SpotLabels, type SpotBridge } from "./Spots";
+import { DPR, GL } from "../body/gl";
 
 export type LabourView = "side" | "front" | "oblique";
 
@@ -483,7 +484,7 @@ export default function LabourScene({
   const bridge = useRef<Bridge>({ spots: [], draw: null });
   return (
     <div className="ob-canvas" role="img" aria-label={description} data-labels={labels ? "on" : "off"}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 3], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 3], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World pose={pose} view={view} bridge={bridge} onReady={onReady} />
       </Canvas>

@@ -11,9 +11,10 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshSt
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ENTRIES, entryById, meshesFor, SYSTEMS, viewFor, type Entry, type Sex } from "../../../lib/anatomy/catalog";
 import type { View } from "../../../lib/anatomy/types";
-import { loadManifest, SIZE } from "./models";
+import { decodePart, decoderReady, loadManifest, SIZE } from "./models";
 import { isVisible, useAnatomy, type Action, type CameraAsk, type CameraRequest, type Pick, type Side, type State } from "./state";
 import Labels, { type AnchorOf, type LabelBridge, type LabelItem } from "./Labels";
+import { DPR, GL } from "../body/gl";
 
 const FOV = 30;
 const ACCENT = new Color("#b9a8f5");
@@ -59,6 +60,7 @@ const ORGAN: Record<string, string> = {
   ovary: "#e3b9a2",
   "uterine-tube": "#d59a9c",
   breast: "#e6c2a6",
+  "middle-ear": "#e6dcc6",
 };
 /** Parts take their organ's colour; vessels and valves inside it take the textbook code. */
 const PART_COLOUR: Record<string, string> = {
@@ -91,6 +93,11 @@ const PART_COLOUR: Record<string, string> = {
   "anterior-chamber": "#9fd0e6",
   vitreous: "#cfe6ee",
   retina: "#e0735a",
+  "tympanic-membrane": "#e8b7a6",
+  malleus: "#efe6d2",
+  incus: "#e6dcc6",
+  stapes: "#f6efe0",
+  "auditory-tube": "#d98c8c",
 };
 /** Parts that wrap the rest of their organ: glassy while the organ is open, so its inside shows. */
 const SHELL = new Set(["breast-fat", "sclera", "cornea", "choroid", "vitreous", "anterior-chamber"]);
@@ -154,27 +161,78 @@ async function buildLayer(layer: string): Promise<Part[]> {
   if (!info) return [];
   const r = await fetch(`/models/body/${layer}.bin`);
   if (!r.ok) throw new Error(`${layer}.bin failed to load`);
-  const bin = await r.arrayBuffer();
-  const k = SIZE / 32767;
+  const [bin] = await Promise.all([r.arrayBuffer(), decoderReady()]);
   const parts: Part[] = [];
   for (const p of info.parts) {
     const who = OWNER.get(p.key);
     if (!who) continue;
-    const q = new Int16Array(bin, p.positions, p.vertices * 3);
-    const position = new Float32Array(q.length);
-    for (let i = 0; i < q.length; i++) position[i] = q[i] * k;
-    const index = p.wide ? new Uint32Array(bin, p.indices, p.indexCount) : new Uint16Array(bin, p.indices, p.indexCount);
+    const { position, index } = decodePart(bin, p, info.codec);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(position, 3));
     geometry.setIndex(new BufferAttribute(index, 1));
     geometry.computeVertexNormals();
+    const centre = new Vector3(...p.centre).multiplyScalar(SIZE);
     geometry.computeBoundingSphere();
     const { material, rim } = makeMaterial(who.entry);
     const mesh = new Mesh(geometry, material);
+    // A node group is several separate nodes: remember each vertex's own node centre so
+    // growNodes can draw every node larger in place.
     mesh.userData = { id: who.entry.id, side: who.side };
-    parts.push({ key: p.key, mesh, material, rim, entry: who.entry, side: who.side, centre: new Vector3(...p.centre).multiplyScalar(SIZE) });
+    if (layer === "lymph") mesh.userData.grow = { base: position.slice(), at: nodeCentres(position, index), k: 1 };
+    parts.push({ key: p.key, mesh, material, rim, entry: who.entry, side: who.side, centre });
   }
   return parts;
+}
+
+/** For each vertex, the centre of the separate node (connected piece) it belongs to. */
+function nodeCentres(pos: Float32Array, index: ArrayLike<number>): Float32Array {
+  const n = pos.length / 3;
+  const parent = new Int32Array(n).map((_, i) => i);
+  const root = (i: number): number => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  for (let t = 0; t < index.length; t += 3) {
+    const a = root(index[t]);
+    parent[root(index[t + 1])] = a;
+    parent[root(index[t + 2])] = a;
+  }
+  const sum = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) {
+    const r = root(i);
+    const s = sum.get(r) ?? [0, 0, 0, 0];
+    s[0] += pos[i * 3];
+    s[1] += pos[i * 3 + 1];
+    s[2] += pos[i * 3 + 2];
+    s[3]++;
+    sum.set(r, s);
+  }
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const s = sum.get(root(i))!;
+    for (let j = 0; j < 3; j++) out[i * 3 + j] = s[j] / s[3];
+  }
+  return out;
+}
+
+/** Draw lymph nodes up to 3 times their size when the camera is far off, true size up close. */
+function growNodes(parts: Part[], distance: number) {
+  const k = Math.round(Math.min(3, Math.max(1, distance / 0.6)) * 4) / 4;
+  for (const p of parts) {
+    const g = p.mesh.userData.grow as { base: Float32Array; at: Float32Array; k: number } | undefined;
+    if (!g || g.k === k) continue;
+    g.k = k;
+    // Zoomed out, the nodes show through the muscles as an overview; up close they sit in depth.
+    const over = k >= 2;
+    p.mesh.userData.over = over;
+    p.material.depthTest = !over;
+    p.mesh.renderOrder = over ? 5 : 0;
+    const attr = p.mesh.geometry.getAttribute("position") as BufferAttribute;
+    const a = attr.array as Float32Array;
+    for (let i = 0; i < a.length; i++) a[i] = g.at[i] + (g.base[i] - g.at[i]) * k;
+    attr.needsUpdate = true;
+    p.mesh.geometry.computeBoundingSphere();
+  }
 }
 
 const built = new Map<string, Part[]>();
@@ -238,7 +296,7 @@ function paint(parts: Part[], look: Look) {
     m.opacity = ghost ? (sibling ? 0.22 : p.entry.system === "bone" ? 0.08 : 0.03) : 1;
     p.mesh.visible = !ghost || !look.region || p.entry.region === look.region;
     p.mesh.userData.pickable = !look.open || p.entry.parent === look.open;
-    p.mesh.renderOrder = ghost ? 1 : 0;
+    p.mesh.renderOrder = p.mesh.userData.over ? 5 : ghost ? 1 : 0;
   }
 }
 
@@ -359,12 +417,17 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     const pts: Vector3[] = [];
     for (const p of mine) {
       const bs = p.mesh.geometry.boundingSphere!;
-      pts.push(bs.center.clone().addScalar(bs.radius), bs.center.clone().subScalar(bs.radius));
+      const c = bs.center.clone().add(p.mesh.position);
+      pts.push(c.clone().addScalar(bs.radius), c.clone().subScalar(bs.radius));
     }
     const box = new Sphere().setFromPoints(pts);
     const preset = viewFor(id);
+    const ear = id === "middle-ear" || e.parent === "middle-ear";
     let dir: Vector3;
-    if (preset) dir = DIRS[preset];
+    // The middle ear sits deep in the temporal bone: look straight in from that side, slightly
+    // from the front, so the eardrum, ossicles and tube line up across the screen.
+    if (ear) dir = new Vector3((mine[0].side === "left" ? 1 : -1) * 0.92, 0.18, 0.35).normalize();
+    else if (preset) dir = DIRS[preset];
     else {
       // Front or back: compare with everything around it (the arms hang behind the midline,
       // so a fixed plane would show the biceps from behind).
@@ -381,7 +444,8 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
       dir = new Vector3(lateral * (behind ? -1 : 1), 0.08, behind ? -1 : 1).normalize();
     }
     // The eye and its parts are only 24 mm across: let the camera come much closer for them.
-    const floor = id === "eye" || entryById(id)?.parent === "eye" ? 0.14 : 0.6;
+    const small = new Set(["eye", "middle-ear"]);
+    const floor = small.has(id) || small.has(entryById(id)?.parent ?? "") ? 0.08 : 0.6;
     const distance = Math.min(Math.max(fitDistance(box.radius * 1.4, cam()), floor), whole());
     flyDir(box.center, dir, distance);
     return true;
@@ -394,7 +458,8 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
     const pts: Vector3[] = [];
     for (const p of mine) {
       const bs = p.mesh.geometry.boundingSphere!;
-      pts.push(bs.center.clone().addScalar(bs.radius), bs.center.clone().subScalar(bs.radius));
+      const c = bs.center.clone().add(p.mesh.position);
+      pts.push(c.clone().addScalar(bs.radius), c.clone().subScalar(bs.radius));
     }
     const box = new Sphere().setFromPoints(pts);
     flyDir(box.center, START, Math.min(Math.max(fitDistance(box.radius * 0.95, cam()), 0.6), whole()));
@@ -645,6 +710,8 @@ function Body({ store, bridge, frameOffset }: { store: Store; bridge: RefObject<
       }
     }
 
+    if (latest.current.state.systems.lymph) growNodes(live.current, camera.position.distanceTo(c.target));
+
     const draw = bridge.current.draw;
     if (draw) {
       camera.updateMatrixWorld();
@@ -814,8 +881,8 @@ export default function AnatomyScene({ frameOffset = 0 }: { frameOffset?: number
         easiest way to choose one with a screen reader.
       </p>
       <Canvas
-        gl={{ alpha: true, antialias: true }}
-        dpr={[1, 2]}
+        gl={GL}
+        dpr={DPR}
         camera={{ position: [0, 0, 8], fov: FOV }}
         onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
         onPointerMissed={(e) => {

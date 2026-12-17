@@ -371,7 +371,7 @@ export default function ObstetricsView() {
         </div>
         <div className="ax-foot">
           <p className="ax-credit">
-            3D: BodyParts3D © DBCLS and the Human Reference Atlas (NIH), CC BY 4.0. Fetal head and pregnant uterus are drawn models, not to scale.
+            3D: BodyParts3D © DBCLS and the Human Reference Atlas (NIH), CC BY 4.0. The placenta is the Human Reference Atlas full-term model; the fetal head, baby and pregnant uterus are drawn, not to scale.
             Notes are drafts pending clinical review.
           </p>
         </div>

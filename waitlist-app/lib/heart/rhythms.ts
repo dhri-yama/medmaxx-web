@@ -9,7 +9,7 @@ export type Beat = {
   /** QRS time (s, the R peak), or null for a P that is not conducted. */
   r: number | null;
   /** QRS shape. */
-  qrs: "narrow" | "wide" | "delta" | "wideK";
+  qrs: "narrow" | "wide" | "delta" | "wideK" | "rbbb" | "lbbb";
   /** T wave shape. */
   t: "normal" | "inverted" | "peaked" | "none";
   /** ST segment shift, mV. */
@@ -37,8 +37,43 @@ export type Rhythm = {
   injury?: "anterior" | "inferior";
   /** Extra path drawn in the 3D view. */
   path?: "accessory" | "flutter";
+  /** Whole-ECG change the 12-lead shows (voltage, diffuse ST, U waves). */
+  pattern?: "lvh" | "pericarditis" | "hypok";
+  /** The lead the single strip shows (default II): STEMI is read in its own territory. */
+  strip?: Lead;
   noQuiz?: boolean;
 };
+
+/* ---------------------------------------------------------------- leads */
+
+export const LEADS = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"] as const;
+export type Lead = (typeof LEADS)[number];
+
+/** Normal wave sizes in each lead (mV): P, Q, R, S, T, and the polarity of a wide complex that
+ *  spreads from the left ventricle (LBBB, most VT and ventricular ectopics). Lead II matches the
+ *  single strip. Frontal axis about +60°; chest leads go from rS in V1 to qR in V6. */
+const NORMAL: Record<Lead, { p: number; q: number; r: number; s: number; t: number; wide: number }> = {
+  I: { p: 0.1, q: -0.05, r: 0.7, s: -0.1, t: 0.25, wide: 0.9 },
+  II: { p: 0.15, q: -0.1, r: 1.1, s: -0.28, t: 0.3, wide: 1 },
+  III: { p: 0.05, q: -0.05, r: 0.5, s: -0.22, t: 0.1, wide: 0.2 },
+  aVR: { p: -0.12, q: 0, r: 0.12, s: -0.8, t: -0.25, wide: -0.9 },
+  aVL: { p: 0.03, q: -0.03, r: 0.35, s: -0.25, t: 0.1, wide: 0.6 },
+  aVF: { p: 0.1, q: -0.05, r: 0.8, s: -0.25, t: 0.2, wide: 0.6 },
+  V1: { p: 0.07, q: 0, r: 0.2, s: -1.0, t: -0.1, wide: -1.1 },
+  V2: { p: 0.06, q: 0, r: 0.4, s: -1.3, t: 0.4, wide: -1.0 },
+  V3: { p: 0.06, q: 0, r: 0.8, s: -0.8, t: 0.45, wide: -0.4 },
+  V4: { p: 0.06, q: -0.05, r: 1.3, s: -0.5, t: 0.45, wide: 0.5 },
+  V5: { p: 0.06, q: -0.08, r: 1.4, s: -0.25, t: 0.4, wide: 1.0 },
+  V6: { p: 0.06, q: -0.08, r: 1.1, s: -0.1, t: 0.3, wide: 1.0 },
+};
+
+/** ST shift (mV) by lead for each injury, reciprocal changes included. */
+const ST: Record<"anterior" | "inferior" | "pericarditis", Partial<Record<Lead, number>>> = {
+  anterior: { I: 0.08, aVL: 0.12, II: -0.03, III: -0.12, aVF: -0.08, V1: 0.2, V2: 0.38, V3: 0.38, V4: 0.3, V5: 0.12 },
+  inferior: { II: 0.28, III: 0.36, aVF: 0.32, I: -0.1, aVL: -0.2, aVR: -0.08, V1: -0.04, V2: -0.1, V5: 0.04, V6: 0.08 },
+  pericarditis: { I: 0.12, II: 0.18, III: 0.08, aVL: 0.06, aVF: 0.14, aVR: -0.12, V2: 0.15, V3: 0.18, V4: 0.18, V5: 0.16, V6: 0.14 },
+};
+const LEFT = new Set<Lead>(["I", "aVL", "V5", "V6"]);
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -357,6 +392,7 @@ export const RHYTHMS: Rhythm[] = [
     rate: "88",
     background: "none",
     injury: "anterior",
+    strip: "V2",
     loop: () => sinus(60 / 88, 9, 0.16, { st: 0.32 }),
     features: [
       { label: "ST segment", value: "Elevated: 2 mm or more in two contiguous chest leads (V1–V4)" },
@@ -365,7 +401,7 @@ export const RHYTHMS: Rhythm[] = [
     ],
     causes: ["Thrombotic occlusion of the LAD on a ruptured plaque"],
     treatment: ["Aspirin 325 mg chewed, a P2Y12 inhibitor, anticoagulation", "Primary PCI within 120 min of diagnosis; otherwise thrombolysis within 12 h of symptoms (streptokinase or tenecteplase)", "Then beta blocker, ACE inhibitor, high-dose statin"],
-    clue: "Leads tell the wall: V1–V4 anterior (LAD), II, III, aVF inferior (RCA), I, aVL, V5–V6 lateral (circumflex). The strip here is lead II, so read the elevation as the shape, not the territory.",
+    clue: "Leads tell the wall: V1–V4 anterior (LAD), II, III, aVF inferior (RCA), I, aVL, V5–V6 lateral (circumflex). The strip shows V2; open the 12-lead to see the whole territory and the reciprocal leads.",
   },
   {
     id: "inferior",
@@ -374,6 +410,7 @@ export const RHYTHMS: Rhythm[] = [
     rate: "62",
     background: "none",
     injury: "inferior",
+    strip: "III",
     loop: () => sinus(60 / 62, 6, 0.2, { st: 0.3 }),
     features: [
       { label: "ST segment", value: "Elevated in II, III and aVF; reciprocal depression in I and aVL" },
@@ -417,6 +454,93 @@ export const RHYTHMS: Rhythm[] = [
     treatment: ["Catheter ablation of the pathway", "AF with WPW: avoid AV-nodal blockers (adenosine, verapamil, digoxin); use procainamide or DC cardioversion"],
     clue: "Short PR plus delta wave plus palpitations: WPW syndrome.",
   },
+  {
+    id: "rbbb",
+    name: "Right bundle branch block",
+    group: "Pattern",
+    rate: "72",
+    background: "none",
+    strip: "V1",
+    loop: () => sinus(60 / 72, 8, 0.16, { qrs: "rbbb" }),
+    features: [
+      { label: "QRS", value: "0.12 s or more (incomplete if 0.10–0.12 s)" },
+      { label: "V1–V2", value: "rSR' ('M' shape), with T inversion" },
+      { label: "I, aVL, V5–V6", value: "Wide, slurred S wave ('W' in V6)" },
+    ],
+    causes: ["Can be normal", "Atrial septal defect (incomplete RBBB with right axis deviation, secundum)", "Pulmonary embolism, right ventricular strain", "Ischaemic heart disease", "Brugada syndrome (RBBB-like pattern with coved ST elevation in V1–V2)"],
+    treatment: ["None by itself; look for the cause."],
+    clue: "MaRRoW: RBBB has M in V1 and W in V6. WiLLiaM: LBBB has W in V1 and M in V6.",
+  },
+  {
+    id: "lbbb",
+    name: "Left bundle branch block",
+    group: "Pattern",
+    rate: "72",
+    background: "none",
+    strip: "V6",
+    loop: () => sinus(60 / 72, 8, 0.16, { qrs: "lbbb" }),
+    features: [
+      { label: "QRS", value: "0.12 s or more" },
+      { label: "V1", value: "Deep broad QS or rS ('W')" },
+      { label: "I, aVL, V5–V6", value: "Broad notched R ('M'), no septal q; discordant ST–T" },
+    ],
+    causes: ["Always abnormal: ischaemic heart disease, hypertension, aortic stenosis, cardiomyopathy", "Degeneration of the conducting system (Lenègre–Lev disease)"],
+    treatment: ["Treat the cause; cardiac resynchronisation therapy for heart failure with a wide QRS"],
+    clue: "New LBBB with chest pain was once treated as STEMI; now use the Sgarbossa criteria to find an infarct under the LBBB.",
+  },
+  {
+    id: "lvh",
+    name: "Left ventricular hypertrophy",
+    group: "Pattern",
+    rate: "72",
+    background: "none",
+    strip: "V5",
+    pattern: "lvh",
+    loop: () => sinus(60 / 72, 8),
+    features: [
+      { label: "Sokolow–Lyon", value: "S in V1 + R in V5 or V6 over 35 mm" },
+      { label: "Cornell", value: "R in aVL + S in V3 over 28 mm (men) or 20 mm (women)" },
+      { label: "Strain", value: "ST depression and T inversion in I, aVL, V5–V6" },
+    ],
+    causes: ["Systemic hypertension (commonest)", "Aortic stenosis", "Hypertrophic cardiomyopathy", "Coarctation of the aorta"],
+    treatment: ["Control blood pressure; ACE inhibitors and ARBs help regress the hypertrophy"],
+    clue: "Voltage alone can be normal in thin young people; the strain pattern makes LVH far more likely.",
+  },
+  {
+    id: "pericarditis",
+    name: "Acute pericarditis",
+    group: "Pattern",
+    rate: "96",
+    background: "none",
+    pattern: "pericarditis",
+    loop: () => sinus(60 / 96, 10),
+    features: [
+      { label: "ST segment", value: "Concave (saddle) elevation in most leads, not one artery's territory" },
+      { label: "PR segment", value: "Depressed (elevated in aVR): the most specific sign" },
+      { label: "Reciprocal", value: "Only aVR (and sometimes V1) shows ST depression" },
+    ],
+    causes: ["Viral (Coxsackie B) and idiopathic", "Tuberculosis (commonest cause in India)", "Uraemia", "After MI: early, and Dressler's syndrome weeks later", "Autoimmune: SLE, rheumatoid arthritis"],
+    treatment: ["NSAIDs (aspirin or ibuprofen) with colchicine for 3 months; avoid steroids early"],
+    clue: "Chest pain better sitting forward, a pericardial rub and diffuse saddle-shaped ST elevation with PR depression.",
+  },
+  {
+    id: "hypok",
+    name: "Hypokalaemia",
+    group: "Pattern",
+    rate: "76",
+    background: "none",
+    strip: "V3",
+    pattern: "hypok",
+    loop: () => sinus(60 / 76, 8),
+    features: [
+      { label: "T wave", value: "Small or flat" },
+      { label: "U wave", value: "Prominent, after the T (best in V2–V3)" },
+      { label: "ST segment", value: "Depressed; long apparent QT (really QU)" },
+    ],
+    causes: ["Diuretics (loop and thiazide)", "Vomiting and diarrhoea", "Conn's syndrome", "Insulin treatment of DKA", "Hypomagnesaemia keeps potassium low"],
+    treatment: ["Oral potassium; IV potassium no faster than 10–20 mmol/h on a peripheral line", "Correct magnesium too"],
+    clue: "In hypokalaemia, U waves are prominent and T waves flat; in hyperkalaemia T waves peak and P waves vanish.",
+  },
 ];
 
 export const rhythmById = (id: string) => RHYTHMS.find((r) => r.id === id) ?? RHYTHMS[0];
@@ -425,32 +549,66 @@ export const rhythmById = (id: string) => RHYTHMS.find((r) => r.id === id) ?? RH
 
 const g = (t: number, at: number, w: number) => Math.exp(-((t - at) * (t - at)) / (2 * w * w));
 
-/** Lead II voltage (mV) of one beat at time t (seconds). */
-function beatV(b: Beat, t: number): number {
+/** Voltage (mV) of one beat in one lead at time t (seconds). */
+function beatV(b: Beat, t: number, lead: Lead, rh: Rhythm): number {
+  const L = NORMAL[lead];
+  const pat = rh.pattern;
   let v = 0;
-  if (b.p !== null && Math.abs(t - b.p) < 0.15) v += (b.qrs === "wideK" ? 0.05 : 0.15) * g(t, b.p, 0.025);
+  if (b.p !== null && Math.abs(t - b.p) < 0.15) v += (b.qrs === "wideK" ? 0.33 : 1) * L.p * g(t, b.p, 0.025);
+  // Pericarditis: PR segment depression (elevation in aVR).
+  if (pat === "pericarditis" && b.p !== null && b.r !== null && t > b.p + 0.05 && t < b.r - 0.04) v -= 0.05 * Math.sign(L.t || 1) * (lead === "aVR" ? -1 : 1);
   if (b.r === null) return v;
   const r = b.r;
-  if (t < r - 0.3 || t > r + 0.7) return v;
+  if (t < r - 0.3 || t > r + 0.75) return v;
+  // Left ventricular hypertrophy: tall R on the left, deep S on the right.
+  const big = pat === "lvh" ? (LEFT.has(lead) ? 1.9 : lead === "V1" || lead === "V2" ? 1.7 : 1.15) : 1;
+  let tAmp = L.t;
   switch (b.qrs) {
     case "narrow":
-      v += -0.1 * g(t, r - 0.028, 0.008) + 1.1 * g(t, r, 0.011) - 0.28 * g(t, r + 0.03, 0.01);
+      v += L.q * g(t, r - 0.028, 0.008) + L.r * big * g(t, r, 0.011) + L.s * big * g(t, r + 0.03, 0.01);
       break;
     case "delta":
-      v += 0.35 * g(t, r - 0.045, 0.022) + 1.0 * g(t, r, 0.013) - 0.2 * g(t, r + 0.035, 0.012);
+      v += 0.32 * L.r * g(t, r - 0.045, 0.022) + 0.9 * L.r * g(t, r, 0.013) + 0.8 * L.s * g(t, r + 0.035, 0.012);
       break;
     case "wideK":
-      v += 0.8 * g(t, r, 0.03) - 0.3 * g(t, r + 0.06, 0.025);
+      v += 0.72 * (L.r + L.s * 0.4) * g(t, r, 0.03) + 0.6 * L.s * g(t, r + 0.06, 0.025);
       break;
     case "wide":
-      v += 1.25 * g(t, r, 0.035) - 0.55 * g(t, r + 0.08, 0.035);
+      v += 1.25 * L.wide * g(t, r, 0.035) - 0.55 * L.wide * g(t, r + 0.08, 0.035);
+      break;
+    case "lbbb":
+      // Broad notched R on the left (I, aVL, V5–V6), deep broad QS in V1–V2.
+      if (L.wide > 0.3) v += L.wide * (0.75 * g(t, r - 0.02, 0.022) + 0.85 * g(t, r + 0.035, 0.024));
+      else v += L.wide * 1.1 * g(t, r + 0.02, 0.04);
+      break;
+    case "rbbb":
+      // rSR' in V1–V2, wide slurred S in I, aVL and V5–V6.
+      if (lead === "V1" || lead === "V2") v += 0.25 * g(t, r - 0.02, 0.01) - 0.35 * g(t, r + 0.02, 0.012) + 0.85 * g(t, r + 0.07, 0.018);
+      else {
+        v += L.q * g(t, r - 0.028, 0.008) + L.r * g(t, r, 0.011) + L.s * g(t, r + 0.03, 0.01);
+        if (LEFT.has(lead) || lead === "II") v -= 0.3 * g(t, r + 0.07, 0.025);
+        if (lead === "aVR") v += 0.3 * g(t, r + 0.07, 0.025);
+      }
       break;
   }
-  if (b.st) v += b.st * Math.min(1, Math.max(0, (t - (r + 0.04)) / 0.02)) * (t < r + 0.3 ? 1 : Math.exp(-((t - r - 0.3) * (t - r - 0.3)) / 0.004));
-  const tAt = r + (b.qrs === "wide" ? 0.32 : 0.28);
-  if (b.t === "normal") v += 0.3 * g(t, tAt, 0.048);
-  else if (b.t === "inverted") v -= 0.4 * g(t, tAt, 0.06);
-  else if (b.t === "peaked") v += 0.95 * g(t, r + 0.25, 0.03);
+  // ST segment: a plateau from the J point that blends into the T wave.
+  const injury = rh.injury ?? (pat === "pericarditis" ? "pericarditis" : null);
+  let st = injury ? (ST[injury][lead] ?? 0) : 0;
+  if (pat === "hypok") st = -0.06 * Math.sign(L.t || 1);
+  if (pat === "lvh" && LEFT.has(lead)) st = -0.1; // strain
+  if (b.st === 0 && !pat) st = 0;
+  if (st) v += st * Math.min(1, Math.max(0, (t - (r + 0.04)) / 0.02)) * (t < r + 0.3 ? 1 : Math.exp(-((t - r - 0.3) * (t - r - 0.3)) / 0.004));
+  // T wave: discordant after wide complexes, inverted with LVH strain and in the right chest
+  // leads in RBBB, small in hypokalaemia (with a U wave), tall and peaked in hyperkalaemia.
+  const wideBeat = b.qrs === "wide" || b.qrs === "lbbb";
+  if (wideBeat) tAmp = -0.35 * L.wide;
+  if (b.qrs === "rbbb" && (lead === "V1" || lead === "V2")) tAmp = -0.25;
+  if (pat === "lvh" && LEFT.has(lead)) tAmp = -0.3;
+  const tAt = r + (wideBeat ? 0.32 : 0.28);
+  if (b.t === "normal") v += (pat === "hypok" ? 0.35 : 1) * tAmp * g(t, tAt, 0.048);
+  else if (b.t === "inverted") v -= (wideBeat ? -tAmp : Math.abs(L.t) + 0.1) * g(t, tAt, 0.06);
+  else if (b.t === "peaked") v += 3.2 * Math.max(0.12, L.t) * g(t, r + 0.25, 0.03) * Math.sign(L.t || 1);
+  if (pat === "hypok") v += 0.12 * Math.sign(L.t || 1) * g(t, r + 0.46, 0.04);
   return v;
 }
 
@@ -461,24 +619,26 @@ export function timeline(r: Rhythm): Timeline {
   return { beats, length, rhythm: r };
 }
 
-/** Lead II voltage at time t (seconds since start), looping the rhythm. */
-export function voltage(tl: Timeline, t: number): number {
+/** Voltage of one lead (default the rhythm's strip lead) at time t, looping the rhythm. */
+export function voltage(tl: Timeline, t: number, lead: Lead = tl.rhythm.strip ?? "II"): number {
   const L = tl.length;
   const x = ((t % L) + L) % L;
   let v = 0;
   for (const b of tl.beats) {
-    v += beatV(b, x);
+    v += beatV(b, x, lead, tl.rhythm);
     // Beats near the ends also affect the other end of the loop.
-    if (x < 0.8) v += beatV(b, x + L);
-    if (x > L - 0.8) v += beatV(b, x - L);
+    if (x < 0.8) v += beatV(b, x + L, lead, tl.rhythm);
+    if (x > L - 0.8) v += beatV(b, x - L, lead, tl.rhythm);
   }
+  const fw = lead === "V1" ? 1.6 : lead === "II" || lead === "III" || lead === "aVF" ? 1 : 0.5;
+  const sign = lead === "aVR" || lead === "aVL" || lead === "I" ? -0.4 : lead === "V1" ? -0.6 : 1;
   switch (tl.rhythm.background) {
     case "fib":
-      v += 0.05 * Math.sin(t * 41) + 0.04 * Math.sin(t * 57 + 1) + 0.03 * Math.sin(t * 73 + 2);
+      v += fw * 0.05 * Math.sin(t * 41) + 0.04 * Math.sin(t * 57 + 1) + 0.03 * Math.sin(t * 73 + 2);
       break;
     case "flutter": {
       const ph = (t * 5) % 1; // 300 per minute
-      v += -0.22 * (ph < 0.75 ? ph / 0.75 : 1 - (ph - 0.75) / 0.25) + 0.11;
+      v += sign * (-0.22 * (ph < 0.75 ? ph / 0.75 : 1 - (ph - 0.75) / 0.25) + 0.11);
       break;
     }
     case "vf":
@@ -538,7 +698,7 @@ export function mechanics(tl: Timeline, t: number): Mechanics {
         else if (b.r === null) m.av = Math.max(m.av, 0.5 * pulse(xx, b.p + 0.06, 0.02, 0.05, 0.06));
       }
       if (b.r !== null) {
-        const wide = b.qrs === "wide";
+        const wide = b.qrs === "wide" || b.qrs === "lbbb" || b.qrs === "rbbb";
         m.ventricles = Math.max(m.ventricles, pulse(xx, b.r + 0.02, wide ? 0.12 : 0.08, wide ? 0.12 : 0.18, 0.12) * (wide ? 0.8 : 1));
         m.ventricularWave = Math.max(m.ventricularWave, pulse(xx, b.r - 0.04, 0.03, wide ? 0.1 : 0.05, 0.1));
         if (b.from !== "ventricle") m.his = Math.max(m.his, pulse(xx, b.r - 0.06, 0.02, 0.03, 0.06));

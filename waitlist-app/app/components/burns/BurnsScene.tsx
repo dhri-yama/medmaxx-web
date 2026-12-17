@@ -12,6 +12,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { loadMeshes, unitsPerMm } from "../body/loadMeshes";
 import { liftView } from "../obstetrics/Spots";
 import { DEPTHS, REGIONS, type Burns, type Segment, type Side } from "../../../lib/burns/burns";
+import { DPR, GL } from "../body/gl";
 
 export type BodyMode = "burns" | "trauma";
 export type BodyView = { kind: "front" | "back"; at: number };
@@ -93,12 +94,9 @@ function assignRegions(parts: { key: string; geometry: BufferGeometry }[], cm: n
 }
 
 async function buildBody(): Promise<Body> {
-  const [muscles, head, bones, u] = await Promise.all([
-    loadMeshes("muscle", (k) => !DEEP.test(k)),
-    loadMeshes("bone", (k) => HEAD_BONES.includes(k)),
-    loadMeshes("bone", () => true),
-    unitsPerMm(),
-  ]);
+  const [muscles, bones, u] = await Promise.all([loadMeshes("muscle", (k) => !DEEP.test(k)), loadMeshes("bone", () => true), unitsPerMm()]);
+  // The skull's surface is painted too: reuse the bones already decoded (the copy below is painted).
+  const head = [...bones].filter(([k]) => HEAD_BONES.includes(k));
   const cm = u * 10;
   const surface = [...muscles, ...head].map(([key, geometry]) => {
     const g = geometry.clone();
@@ -374,8 +372,8 @@ export default function BurnsScene(props: {
   return (
     <div className="ob-canvas bt-canvas" data-mode={props.mode}>
       <Canvas
-        gl={{ alpha: true, antialias: true }}
-        dpr={[1, 2]}
+        gl={GL}
+        dpr={DPR}
         camera={{ position: [0, 0, 8], fov: 30 }}
         style={{ touchAction: "none" }}
         role="img"

@@ -2,7 +2,7 @@
 // labour pelvis, the pregnant body, the burns body. Same files and units as the Anatomy tab.
 
 import { BufferAttribute, BufferGeometry } from "three";
-import { loadManifest, SIZE } from "../anatomy/models";
+import { decodePart, decoderReady, loadManifest, SIZE } from "../anatomy/models";
 
 export { SIZE };
 
@@ -20,27 +20,56 @@ function loadBin(layer: string): Promise<ArrayBuffer> {
   return job;
 }
 
-/** Geometries for these mesh keys (e.g. "hip:right:f"), by key, in scene units. */
+const partFiles = new Map<string, Promise<ArrayBuffer>>();
+function loadPartFile(layer: string, key: string): Promise<ArrayBuffer> {
+  const id = `${layer}/${key}`;
+  let job = partFiles.get(id);
+  if (!job) {
+    job = fetch(`/models/body/parts/${layer}/${encodeURIComponent(key.replaceAll(":", "~"))}.bin`).then((r) => {
+      if (!r.ok) throw new Error(`${id} failed to load`);
+      return r.arrayBuffer();
+    });
+    job.catch(() => partFiles.delete(id));
+    partFiles.set(id, job);
+  }
+  return job;
+}
+
+/** Above this share of a layer's bytes, one whole-layer file beats many part files. */
+const WHOLE = 0.55;
+
+function geometry(position: Float32Array, index: Uint16Array | Uint32Array) {
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(position, 3));
+  g.setIndex(new BufferAttribute(index, 1));
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** Geometries for these mesh keys (e.g. "hip:right:f"), by key, in scene units. A simulator that
+ * needs only some parts of a layer fetches just those parts' files (scripts/split-body.mjs). */
 export async function loadMeshes(layer: string, keys: (key: string) => boolean): Promise<Map<string, BufferGeometry>> {
   const manifest = await loadManifest();
   const info = manifest.layers[layer];
   if (!info) return new Map();
-  const bin = await loadBin(layer);
-  const k = SIZE / 32767;
+  const want = info.parts.filter((p) => keys(p.key));
   const out = new Map<string, BufferGeometry>();
-  for (const p of info.parts) {
-    if (!keys(p.key)) continue;
-    const q = new Int16Array(bin, p.positions, p.vertices * 3);
-    const position = new Float32Array(q.length);
-    for (let i = 0; i < q.length; i++) position[i] = q[i] * k;
-    const index = p.wide ? new Uint32Array(bin, p.indices, p.indexCount) : new Uint16Array(bin, p.indices, p.indexCount);
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(position, 3));
-    g.setIndex(new BufferAttribute(index, 1));
-    g.computeVertexNormals();
-    g.computeBoundingSphere();
-    out.set(p.key, g);
+  const bytes = want.reduce((a, p) => a + (p.ib! + p.ibBytes! - p.vb!), 0);
+  if (info.codec !== "meshopt" || bins.has(layer) || bytes > WHOLE * info.bytes) {
+    const [bin] = await Promise.all([loadBin(layer), decoderReady()]);
+    for (const p of want) {
+      const { position, index } = decodePart(bin, p, info.codec);
+      out.set(p.key, geometry(position, index));
+    }
+    return out;
   }
+  const [files] = await Promise.all([Promise.all(want.map((p) => loadPartFile(layer, p.key))), decoderReady()]);
+  want.forEach((p, i) => {
+    // The part file starts at the vertex buffer; shift the offsets to match.
+    const { position, index } = decodePart(files[i], { ...p, vb: 0, ib: p.ib! - p.vb! }, info.codec);
+    out.set(p.key, geometry(position, index));
+  });
   return out;
 }
 

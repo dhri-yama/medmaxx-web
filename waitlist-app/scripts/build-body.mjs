@@ -34,21 +34,24 @@ import { fileURLToPath } from "node:url";
 import { MeshoptSimplifier } from "meshoptimizer";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const [bp3d, hra, partof] = process.argv.slice(2);
+const [bp3d, hra, partof, zanatomy] = process.argv.slice(2);
 if (!bp3d || !hra) {
-  console.error("Usage: node scripts/build-body.mjs <BodyParts3D folder> <Human Reference Atlas folder>");
+  console.error("Usage: node scripts/build-body.mjs <BodyParts3D folder> <Human Reference Atlas folder> [<BodyParts3D partof folder> <Z-Anatomy export .json>]\nThen run node scripts/pack-body.mjs to compress the layers.");
   process.exit(1);
 }
 
 /** Triangle budget per layer, and the smallest a single mesh may be simplified to. */
 const LAYERS = {
   bone: { triangles: 200000, min: 300 },
-  muscle: { triangles: 220000, min: 160 },
+  muscle: { triangles: 250000, min: 160 },
   artery: { triangles: 80000, min: 60 },
   vein: { triangles: 60000, min: 60 },
   nerve: { triangles: 50000, min: 200 },
   organ: { triangles: 150000, min: 400 },
   female: { triangles: 40000, min: 300 },
+  lymph: { triangles: 40000, min: 60 },
+  /** Meshes that only the simulators load (no catalog entry). */
+  extras: { triangles: 20000, min: 200 },
 };
 
 /** Hand-picked structures that body.ts / skull.ts do not list. */
@@ -628,6 +631,148 @@ for (const [organ, list] of Object.entries(FEMALE_PARTS)) {
     }
   });
   console.log(`parts of ${organ}: ${list.length} parts`);
+}
+
+
+/* ------------------------------------------------------------ Z-Anatomy (lymph nodes, middle ear, lacrimal apparatus) */
+
+// Z-Anatomy (CC BY-SA 4.0) is built on BodyParts3D, then remodelled and extended. Its file is a
+// Blender scene; tools export the chosen objects to JSON (metres, Z up, patient's front on -Y).
+// The inner ear (cochlea, vestibule) is left out: Z-Anatomy adapted it from a non-commercial model.
+if (zanatomy) {
+  const z = JSON.parse(readFileSync(zanatomy, "utf8"));
+  const zMesh = (name) => {
+    const o = z[name];
+    if (!o) return null;
+    const v = [];
+    for (let i = 0; i < o.pos.length; i += 3) v.push(o.pos[i], o.pos[i + 2], -o.pos[i + 1]);
+    return weld([{ v, f: o.idx }]);
+  };
+  // Line Z-Anatomy up with this body: a straight fit per axis over matching bones, then a local
+  // nudge from the three nearest bones so small parts land inside the right bone.
+  const REF = [
+    ["Femur.r", "femur", "right"], ["Femur.l", "femur", "left"], ["Humerus.r", "humerus", "right"], ["Humerus.l", "humerus", "left"],
+    ["Hip bone.r", "hip", "right"], ["Hip bone.l", "hip", "left"], ["Frontal bone", "frontal", null], ["Occipital bone", "occipital", null],
+    ["Temporal bone.r", "temporal", "right"], ["Temporal bone.l", "temporal", "left"], ["Sphenoid bone", "sphenoid", null], ["Mandible", "mandible", null],
+    ["Clavicle.r", "clavicle", "right"], ["Clavicle.l", "clavicle", "left"], ["Scapula.r", "scapula", "right"], ["Scapula.l", "scapula", "left"],
+    ["Tibia.r", "tibia", "right"], ["Radius.r", "radius", "right"], ["Ulna.r", "ulna", "right"], ["Sacrum", "sacrum", null],
+    ["Maxilla.r", "maxilla", "right"], ["Zygomatic bone.r", "zygomatic", "right"], ["Hyoid bone", "hyoid", null], ["Patella.r", "patella", "right"], ["Fibula.r", "fibula", "right"],
+  ].filter(([zn, id, side]) => z[zn] && find(id, side));
+  const pairs = REF.map(([zn, id, side]) => [bounds([zMesh(zn)]), bounds([find(id, side)])]);
+  const axis = [0, 1, 2].map((j) => {
+    const pts = pairs.flatMap(([a, b]) => [[a.lo[j], b.lo[j]], [a.hi[j], b.hi[j]]]);
+    const n = pts.length;
+    const sx = pts.reduce((t, p) => t + p[0], 0), sy = pts.reduce((t, p) => t + p[1], 0);
+    const sxx = pts.reduce((t, p) => t + p[0] * p[0], 0), sxy = pts.reduce((t, p) => t + p[0] * p[1], 0);
+    const k = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    return [k, (sy - k * sx) / n];
+  });
+  const map = (p, j) => axis[j][0] * p + axis[j][1];
+  const nudges = pairs.map(([a, b]) => ({ at: a.centre.map(map), d: b.centre.map((c, j) => c - map(a.centre[j], j)) }));
+  const place = (m) => {
+    const c = bounds([m]).centre.map(map);
+    const near = nudges.map((n) => ({ ...n, r: Math.hypot(...n.at.map((v, j) => v - c[j])) })).sort((a, b) => a.r - b.r).slice(0, 3);
+    const w = near.map((n) => 1 / Math.max(1, n.r) ** 2);
+    const tw = w.reduce((t, x) => t + x, 0);
+    const d = [0, 1, 2].map((j) => near.reduce((t, n, i) => t + n.d[j] * w[i], 0) / tw);
+    for (let i = 0; i < m.pos.length; i += 3) for (let j = 0; j < 3; j++) m.pos[i + j] = map(m.pos[i + j], j) + d[j];
+    return m;
+  };
+  const err = pairs.map(([a, b]) => Math.max(...a.centre.map((c, j) => Math.abs(map(c, j) - b.centre[j])))).sort((a, b) => b - a);
+  console.log(`Z-Anatomy fit: ${pairs.length} bones, worst centre error before nudge ${err[0].toFixed(1)} mm`);
+
+  const sideOf = (n) => (/\.r$/.test(n) ? "right" : /\.l$/.test(n) ? "left" : null);
+  const base = (n) => n.replace(/\.(r|l)$/, "").replace(/^\((.*)\)$/, "$1");
+  const slug = (n) => base(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+  // Lymph nodes: one structure per named group, both sides.
+  const SKIP = new Set(["Spleen", "Left lobe of thymus", "Right lobe of thymus", "Lymphoid organs.g"]);
+  const nodeNames = Object.keys(z).filter((n) => /\bnodes?\b|tonsil/i.test(n) && !/nucleus|nerve/i.test(n) && !SKIP.has(n));
+  for (const n of nodeNames) {
+    const id = structures.has(slug(n)) && !structures.get(slug(n)).z ? `${slug(n)}-lymph` : slug(n);
+    let st = structures.get(id);
+    if (!st) {
+      const nm = base(n);
+      st = { id, name: nm.charAt(0).toUpperCase() + nm.slice(1), system: "lymph", sex: "both", paired: false, curated: false, sides: new Map(), z: true };
+      structures.set(id, st);
+    }
+    const side = sideOf(n);
+    if (side) st.paired = true;
+    meshes.push({ st, side, sex: null, layer: "lymph", mesh: place(zMesh(n)) });
+  }
+  console.log(`Z-Anatomy lymph: ${nodeNames.length} meshes`);
+
+  // Middle ear as an organ with parts; lacrimal passages as organs.
+  const EAR = [
+    ["tympanic-membrane", "Tympanic membrane", "Tympanic membrane"],
+    ["malleus", "Malleus", "Malleus"],
+    ["incus", "Incus", "Incus"],
+    ["stapes", "Stapes", "Stapes"],
+    ["auditory-tube", "Auditory (Eustachian) tube", "Auditory tube"],
+  ];
+  const ear = { id: "middle-ear", name: "Middle ear", system: "organ", sex: "both", paired: true, curated: true, sides: new Map(), z: true };
+  structures.set(ear.id, ear);
+  LAYERS["parts-middle-ear"] = { triangles: 12000, min: 150 };
+  const whole = { right: [], left: [] };
+  EAR.forEach(([id0, name, zn], i) => {
+    const id = partId("middle-ear", id0);
+    const st = { id, name, system: "organ", sex: "both", paired: true, curated: false, sides: new Map(), parent: "middle-ear", z: true };
+    structures.set(id, st);
+    partOf.set(id, { parent: "middle-ear", order: i });
+    for (const side of ["right", "left"]) {
+      const m = zMesh(`${zn}.${side[0]}`);
+      if (!m) throw new Error(`Z-Anatomy is missing ${zn}.${side[0]}`);
+      place(m);
+      whole[side].push({ v: [...m.pos], f: [...m.idx] });
+      meshes.push({ st, side, sex: null, layer: "parts-middle-ear", mesh: m });
+    }
+  });
+  for (const side of ["right", "left"]) meshes.push({ st: ear, side, sex: null, layer: "organ", mesh: weld(whole[side]) });
+
+  for (const [id, name, zn] of [
+    ["lacrimal-sac", "Lacrimal sac", "Lacrimal sac"],
+    ["lacrimal-canaliculus", "Lacrimal canaliculi", "Lacrimal canaliculus"],
+    ["nasolacrimal-duct", "Nasolacrimal duct", "Nasolacrimal duct"],
+    ["lateral-geniculate-body", "Lateral geniculate body", "Lateral geniculate body"],
+    ["medial-geniculate-body", "Medial geniculate body", "Medial geniculate body"],
+  ]) {
+    const st = { id, name, system: id.includes("geniculate") ? "nerve" : "organ", sex: "both", paired: true, curated: false, sides: new Map(), z: true };
+    structures.set(id, st);
+    for (const side of ["right", "left"]) {
+      const m = zMesh(`${zn}.${side[0]}`);
+      if (m) meshes.push({ st, side, sex: null, layer: st.system, mesh: place(m) });
+    }
+  }
+
+  // Abdominal wall layers BodyParts3D lacks: the walls of the inguinal canal.
+  for (const [id, name, zn, paired] of [
+    ["internal-oblique", "Internal oblique", "Internal abdominal oblique muscle", true],
+    ["transversus-abdominis", "Transversus abdominis", "Transversus abdominis muscle", true],
+    ["rectus-abdominis", "Rectus abdominis", "Rectus abdominis muscle", true],
+    ["pyramidalis", "Pyramidalis", "Pyramidalis muscle", true],
+    ["inguinal-ligament", "Inguinal ligament", "Inguinal ligament", true],
+    ["transversalis-fascia", "Transversalis fascia", "Transversalis fascia", false],
+  ]) {
+    if (structures.has(id)) throw new Error(`${id} already exists`);
+    const st = { id, name, system: "muscle", sex: "both", paired, curated: false, sides: new Map(), z: true };
+    structures.set(id, st);
+    for (const side of paired ? ["right", "left"] : [null]) {
+      const m = zMesh(side ? `${zn}.${side[0]}` : zn);
+      if (!m) throw new Error(`Z-Anatomy is missing ${zn} ${side ?? ""}`);
+      meshes.push({ st, side, sex: null, layer: "muscle", mesh: place(m) });
+    }
+  }
+}
+
+/* ------------------------------------------------------------ extras for the simulators */
+
+// Full-term placenta (Human Reference Atlas, CC BY 4.0): no catalog entry, the pregnancy
+// simulator sizes it to the week.
+if (glb["placenta-full-term"]) {
+  const st = { id: "placenta", name: "Placenta", system: "organ", sex: "female", paired: false, curated: false, sides: new Map() };
+  const m = weld([...glb["placenta-full-term"].values()]);
+  fit(m);
+  if (m.idx.length) meshes.push({ st, side: null, sex: "female", layer: "extras", mesh: m });
 }
 
 /* ------------------------------------------------------------ simplify, normalise, regions */

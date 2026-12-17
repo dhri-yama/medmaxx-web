@@ -25,6 +25,7 @@ import { mechanics, type Mechanics, type Rhythm, type Timeline } from "../../../
 import { boundsOf, Lights, useOrbit, useParts, type Parts } from "../body/stage";
 import { points } from "../body/loadMeshes";
 import { liftView, setSpots, SpotLabels, type SpotBridge } from "../obstetrics/Spots";
+import { DPR, GL } from "../body/gl";
 
 export type Clock = { t: number; speed: number; playing: boolean };
 export type HeartView = "front" | "back" | "inside";
@@ -352,7 +353,7 @@ export default function HeartScene(props: SceneProps & { description: string }) 
   const { description, ...rest } = props;
   return (
     <div className="ob-canvas" role="img" aria-label={description} data-labels={props.labels ? "on" : "off"}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World {...rest} bridge={bridge} />
       </Canvas>

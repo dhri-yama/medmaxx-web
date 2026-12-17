@@ -82,7 +82,11 @@ function Credit({ onKeys }: { onKeys?: () => void }) {
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
         CC BY 4.0
       </a>
-      , simplified for the web. No peripheral nerves yet. Notes are drafts pending clinical review.
+      ; lymph nodes, middle ear, lacrimal passages and geniculate bodies from{" "}
+      <a href="https://www.z-anatomy.com" target="_blank" rel="noreferrer">
+        Z-Anatomy
+      </a>{" "}
+      (CC BY-SA 4.0). Simplified for the web. No limb nerves yet. Notes are drafts pending clinical review.
     </p>
   );
 }

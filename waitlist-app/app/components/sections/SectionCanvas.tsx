@@ -11,6 +11,7 @@ import { SYSTEMS, type System } from "../../../lib/anatomy/catalog";
 import { Lights, useOrbit } from "../body/stage";
 import type { SectionBody } from "./body";
 import type { Cut } from "./slice";
+import { DPR, GL } from "../body/gl";
 
 const COLOUR: Record<System, string> = Object.fromEntries(SYSTEMS.map((s) => [s.id, s.swatch])) as Record<System, string>;
 
@@ -99,7 +100,7 @@ export default function SectionCanvas(props: { body: SectionBody; axis: Axis; va
   const box = useRef<HTMLDivElement>(null);
   return (
     <div ref={box} className="xs-canvas" role="img" aria-label={props.description}>
-      <Canvas gl={{ alpha: true, antialias: true }} onCreated={(st) => enableClipping(st.gl)} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} onCreated={(st) => enableClipping(st.gl)} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World {...props} />
       </Canvas>

@@ -6,11 +6,12 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CapsuleGeometry, CylinderGeometry, DoubleSide, LatheGeometry, Vector2, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, Vector3, type BufferGeometry } from "three";
+import { BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, CylinderGeometry, DoubleSide, LatheGeometry, Vector2, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, SphereGeometry, Vector3, type BufferGeometry } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { loadMeshes, points, unitsPerMm } from "../body/loadMeshes";
 import { cephalic, fundusAt, sizeAt } from "../../../lib/obstetrics/pregnancy";
 import { liftView, setSpots, SpotLabels, type SpotBridge } from "./Spots";
+import { DPR, GL } from "../body/gl";
 
 export type PregnancyView = "front" | "side";
 
@@ -29,18 +30,51 @@ type Body = {
   spineFrontZ: number;
   /** Front of the abdomen, for placing the landmark marks. */
   frontZ: number;
+  /** The real full-term placenta (Human Reference Atlas), as a unit disc facing front and back. */
+  placenta: BufferGeometry | null;
 };
+
+/** Centre the placenta, turn its thin axis front-to-back and scale it to a unit disc. */
+function unitPlacenta(g: BufferGeometry | undefined): BufferGeometry | null {
+  if (!g) return null;
+  g.computeBoundingBox();
+  const b = g.boundingBox!;
+  const c = b.getCenter(new Vector3());
+  const half = b.getSize(new Vector3()).multiplyScalar(0.5);
+  const sizes = [half.x, half.y, half.z];
+  const thin = sizes.indexOf(Math.min(...sizes));
+  const order = [0, 1, 2].filter((j) => j !== thin).concat(thin); // thin axis becomes z
+  const src = g.getAttribute("position");
+  const out = new Float32Array(src.count * 3);
+  const centre = [c.x, c.y, c.z];
+  for (let i = 0; i < src.count; i++) {
+    const v = [src.getX(i), src.getY(i), src.getZ(i)];
+    for (let j = 0; j < 3; j++) out[i * 3 + j] = (v[order[j]] - centre[order[j]]) / sizes[order[j]];
+  }
+  const geo = new Geometry();
+  geo.setAttribute("position", new BufferAttribute(out, 3));
+  if (g.index) geo.setIndex(g.index.clone());
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Put the real placenta in place of the drawn one, once the body has loaded. */
+function swapPlacenta(contents: Group, geometry: BufferGeometry | null) {
+  const mesh = contents.getObjectByName("placenta") as Mesh | undefined;
+  if (mesh && geometry && mesh.geometry !== geometry) mesh.geometry = geometry;
+}
 
 const SKIP = new Set(["hip:right", "hip:left", "sacrum:c"]); // the female versions replace them
 
 async function buildBody(): Promise<Body> {
-  const [bone, female, organ, artery, vein, u] = await Promise.all([
+  const [bone, female, organ, artery, vein, u, extras] = await Promise.all([
     loadMeshes("bone", (k) => !SKIP.has(k)),
     loadMeshes("female", (k) => ["hip:right:f", "hip:left:f", "sacrum:c:f", "coccyx:c:f", "breast:right:f", "breast:left:f"].includes(k)),
     loadMeshes("organ", (k) => ["bladder:c", "rectum:c", "smallintestine:c", "largeintestine:c", "appendix:c", "liver:c", "gallbladder:c", "stomach:c", "spleen:c", "kidney:left", "kidney:right", "heart:c", "lung:left", "lung:right", "diaphragm:c", "pancreas:c", "duodenum:c"].includes(k)),
     loadMeshes("artery", (k) => ["aorta:c", "common-iliac-artery:left", "common-iliac-artery:right"].includes(k)),
     loadMeshes("vein", (k) => ["inferior-vena-cava:c", "common-iliac-vein:left", "common-iliac-vein:right"].includes(k)),
     unitsPerMm(),
+    loadMeshes("extras", (k) => k === "placenta:c:f").catch(() => new Map<string, BufferGeometry>()),
   ]);
   const cm = u * 10;
   const hips = [...points(female.get("hip:right:f")!), ...points(female.get("hip:left:f")!)];
@@ -74,6 +108,7 @@ async function buildBody(): Promise<Body> {
     else if (key.startsWith("breast")) organs.push({ key, geometry, look: "breast", shift: "none" });
   }
   return {
+    placenta: unitPlacenta(extras.get("placenta:c:f")),
     bones,
     organs,
     gutBottom,
@@ -132,6 +167,7 @@ function buildBaby(): Group {
 
 /** Size the uterus for week `w`, place the baby, placenta and cord in it, and push the bowel up. */
 function grow(m: Mesh, inner: Group, body: Body, w: number, gut: Group, upper: Group) {
+  swapPlacenta(inner, body.placenta);
   const cm = body.cm;
   const bottom = body.symphysis.y - 3 * cm;
   const top = Math.max(levelY(body, fundusAt(w).level), bottom + 7.5 * cm);
@@ -370,7 +406,7 @@ export default function PregnancyScene({
   const bridge = useRef<SpotBridge>({ spots: [], draw: null });
   return (
     <div className="ob-canvas" role="img" aria-label={description}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World week={week} view={view} bridge={bridge} onReady={onReady} />
       </Canvas>

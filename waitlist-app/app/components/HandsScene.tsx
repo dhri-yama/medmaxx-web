@@ -17,6 +17,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { DPR, GL } from "./body/gl";
 
 const FOV = 30;
 
@@ -376,8 +377,8 @@ export default function HandsScene() {
 
   return (
     <Canvas
-      gl={{ alpha: true, antialias: true }}
-      dpr={[1, 2]}
+      gl={GL}
+      dpr={DPR}
       camera={{ position: [0, 0, 12], fov: FOV }}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >

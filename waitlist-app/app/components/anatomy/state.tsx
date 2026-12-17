@@ -84,7 +84,7 @@ export type Action =
   | { type: "announce"; text: string }
   | { type: "layer"; layer: string; status: LayerStatus };
 
-const DEFAULT_SYSTEMS: Record<System, boolean> = { bone: true, muscle: true, artery: false, vein: false, nerve: false, organ: false };
+const DEFAULT_SYSTEMS: Record<System, boolean> = { bone: true, muscle: true, artery: false, vein: false, nerve: false, lymph: false, organ: false };
 
 export function initialState(sex: Sex = "male"): State {
   return {

@@ -25,6 +25,7 @@ import {
 import { MUSCLE_KEY, MUSCLE_NAME, solveEye, workingMuscles, type Gaze, type Muscle, type MoveLesion, type PathLesion, type Site } from "../../../lib/eyes/eyes";
 import { Lights, useOrbit, useParts, useReducedMotion, type Parts } from "../body/stage";
 import { liftView, setSpots, SpotLabels, type Spot, type SpotBridge } from "../obstetrics/Spots";
+import { DPR, GL } from "../body/gl";
 
 export type EyesMode = "moves" | "path";
 export type EyesView = "face" | "above" | "side";
@@ -33,7 +34,7 @@ const SKULL = ["frontal:c", "sphenoid:c", "ethmoid:c", "zygomatic", "maxilla", "
 const WANT = {
   organ: (k: string) => k.startsWith("eye:"),
   muscle: (k: string) => Object.values(MUSCLE_KEY).some((m) => k.startsWith(`${m}:`)) || k.startsWith("levator-palpebrae-superioris:"),
-  nerve: (k: string) => /^(optic-|trochlear-nerve|brain:c)/.test(k),
+  nerve: (k: string) => /^(optic-|trochlear-nerve|brain:c|lateral-geniculate-body:)/.test(k),
   "parts-brain": (k: string) => /^(occipital-lobe|temporal-lobe|parietal-lobe)/.test(k),
   bone: (k: string) => SKULL.some((s) => k === s || k.startsWith(`${s}:`)),
 };
@@ -186,8 +187,15 @@ function buildStage(parts: Parts, mats: Mats): Stage {
   }
   for (const side of ["right", "left"] as const) {
     const r = radiations(side, cm);
-    const lgn = new Mesh(new SphereGeometry(0.42 * cm, 20, 14), mats.nerve);
-    lgn.position.copy(r.lgn);
+    // The real lateral geniculate body (Z-Anatomy); the radiations start from its centre.
+    const real = meshes.get(`nerve/lateral-geniculate-body:${side}`);
+    const lgn = real ? new Mesh(real, mats.nerve) : new Mesh(new SphereGeometry(0.42 * cm, 20, 14), mats.nerve);
+    if (real) {
+      real.computeBoundingBox();
+      const c = real.boundingBox!.getCenter(new Vector3());
+      r.lower[0] = c.clone();
+      r.upper[0] = c.clone();
+    } else lgn.position.copy(r.lgn);
     path.add(lgn);
     paths.push({ id: `lgn:${side}`, mesh: lgn });
     for (const part of ["lower", "upper"] as const) {
@@ -383,7 +391,7 @@ export default function EyesScene(props: Props & { description: string }) {
   const { description, ...rest } = props;
   return (
     <div className="ob-canvas" role="img" aria-label={description} data-labels={props.labels ? "on" : "off"}>
-      <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
+      <Canvas gl={GL} dpr={DPR} camera={{ position: [0, 0, 6], fov: 30 }} style={{ touchAction: "none" }}>
         <Lights />
         <World {...rest} bridge={bridge} />
       </Canvas>

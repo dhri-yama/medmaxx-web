@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import HeartView from "../../components/heart/HeartView";
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 
 export default function HeartPage() {
+  // Fetch the model index while the page script loads; the parts follow straight after.
+  preload("/models/body/manifest.json", { as: "fetch", crossOrigin: "anonymous" });
   return (
     <main className={`ax-page ${display.variable} ${ui.variable}`} id="ax-main">
       <HeartView />

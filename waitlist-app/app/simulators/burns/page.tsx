@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import BurnsView from "../../components/burns/BurnsView";
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 
 export default function BurnsPage() {
+  // Fetch the model index while the page script loads; the parts follow straight after.
+  for (const f of ["manifest.json", "bone.bin", "muscle.bin"]) preload(`/models/body/${f}`, { as: "fetch", crossOrigin: "anonymous" });
   return (
     <main className={`ax-page ${display.variable} ${ui.variable}`} id="ax-main">
       <BurnsView />
