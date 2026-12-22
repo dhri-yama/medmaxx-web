@@ -4,12 +4,14 @@ import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import MurmurView from "../../components/heart/MurmurView";
 import { display, ui } from "../../fonts";
+import { pageMetadata } from "../../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Heart sounds and murmurs · MedMaxx",
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators/murmurs",
+  title: "Heart murmurs audio and heart sounds simulator · MedMaxx",
   description:
     "Put the stethoscope on the 3D chest and hear aortic stenosis, regurgitation, mitral stenosis, MR, VSD, ASD, PDA and HOCM, with the Wiggers diagram and pressure-volume loop for each, and how breathing, handgrip and Valsalva change them.",
-};
+});
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 

@@ -4,11 +4,14 @@ import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import StagingView from "../../components/staging/StagingView";
 import { display, ui } from "../../fonts";
+import { pageMetadata } from "../../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cancer staging builder · MedMaxx",
-  description: "Build the stage of breast cancer (AJCC 8th TNM) and cervical cancer (FIGO 2018) from the findings, see why, and test yourself on random cases.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators/staging",
+  title: "TNM cancer staging practice: breast and cervical cancer · MedMaxx",
+  description:
+    "Build the stage of breast cancer (AJCC 8th TNM) and cervical cancer (FIGO 2018) from the findings, see why, and test yourself on random cases.",
+});
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 

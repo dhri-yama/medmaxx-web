@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/games", label: "Games" },
   { href: "/anatomy", label: "Anatomy" },
   { href: "/simulators", label: "Simulators" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export default function NavBar() {
