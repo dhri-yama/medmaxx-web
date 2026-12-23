@@ -4,12 +4,14 @@ import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import SectionView from "../../components/sections/SectionView";
 import { display, ui } from "../../fonts";
+import { pageMetadata } from "../../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cross-section viewer · MedMaxx",
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators/sections",
+  title: "Cross-sectional anatomy viewer: axial, sagittal, coronal · MedMaxx",
   description:
     "Cut the 3D body at any level in axial, sagittal or coronal planes. The classic levels (C6, sternal angle, transpyloric plane, aortic bifurcation) are marked, every structure is labelled, and a quiz asks you to name them.",
-};
+});
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 

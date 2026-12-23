@@ -22,7 +22,10 @@ import { DPR, GL } from "./body/gl";
 const FOV = 30;
 
 // Many small dots read as a solid form; phones get fewer so they stay smooth.
-const dotsForScreen = () => (typeof window !== "undefined" && window.innerWidth < 860 ? 26000 : 52000);
+const dotsForScreen = () => (typeof window !== "undefined" && window.innerWidth < 860 ? 16000 : 52000);
+
+// Re-posing the skeleton moves every dot on the CPU, so phones do it less often.
+const POSE_EVERY = typeof window !== "undefined" && window.innerWidth < 860 ? 4 : 3;
 
 /* ---------- dot material: round, lit, dimmer on the far side so the form reads ---------- */
 
@@ -309,8 +312,8 @@ function Sculptures({ motion }: { motion: boolean }) {
     const W = viewport.width;
     const H = viewport.height;
 
-    // Re-pose the skeleton every third frame; the dots follow the bones.
-    if (rig && motion && frame.current++ % 3 === 0) rig.step(t, motion);
+    // Re-pose the skeleton every few frames; the dots follow the bones.
+    if (rig && motion && frame.current++ % POSE_EVERY === 0) rig.step(t, motion);
 
     // Each forearm is anchored so its cut end sits past the screen corner and never shows.
     // The wrist is then placed along the line from that hidden end toward the form.

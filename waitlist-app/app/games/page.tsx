@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import GameCards from "../components/games/GameCards";
 import GamesIntro from "../components/games/GamesIntro";
+import { pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Games · MedMaxx",
-  description: "Daily medical puzzles for NEET PG and INI-CET prep. New puzzles every day, free to play.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/games",
+  title: "Daily medical games and quizzes for NEET PG · MedMaxx",
+  description:
+    "Daily medical puzzles for NEET PG and INI-CET prep. New puzzles every day, free to play.",
+});
 
 export default function GamesPage() {
   return (

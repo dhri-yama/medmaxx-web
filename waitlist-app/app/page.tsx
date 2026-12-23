@@ -1,7 +1,34 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import Countdown from "./components/Countdown";
 import HandsBackdrop from "./components/HandsBackdrop";
 import Reveal from "./components/Reveal";
 import WaitlistForm from "./components/WaitlistForm";
+import { FACTS, GAMES, SIMULATORS } from "../lib/site-facts";
+import { SITE_NAME, SITE_SUMMARY, pageMetadata } from "../lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: `${SITE_NAME}: NEET PG and INI-CET prep with PYQs, flashcards and mock tests`,
+  description:
+    "Practise PYQs, flashcards and mock tests in one place. Free NEET PG and INI-CET tools today: subject wise weightage from past papers, 3D anatomy, simulators and daily medical games.",
+});
+
+const FREE = [
+  {
+    href: "/analysis",
+    name: "Past year question analysis",
+    what: `Subject and topic weightage from ${FACTS.neetQuestions} NEET PG and ${FACTS.iniQuestions} INI-CET questions.`,
+  },
+  {
+    href: "/simulators",
+    name: `${SIMULATORS.length} simulators`,
+    what: "ABG, ECG, heart murmurs, lung sounds, burns, nerve injuries, labour and more.",
+  },
+  { href: "/anatomy", name: "3D anatomy", what: "Peel a male and female body layer by layer, with notes and a quiz." },
+  { href: "/games", name: `${GAMES.length} daily games`, what: "New medical puzzles every day for quick revision." },
+  { href: "/blog", name: "Study articles", what: "Weightage, high yield topics and guides built from the same data." },
+];
 
 export default function Home() {
   return (
@@ -47,6 +74,24 @@ export default function Home() {
           <a href="/privacy">Privacy policy</a>
         </p>
       </div>
+
+      <section className="home-about" aria-labelledby="home-about-title">
+        <h2 id="home-about-title">What is MedMaxx?</h2>
+        <p>{SITE_SUMMARY} The app opens on {FACTS.launch}.</p>
+        <ul>
+          {FREE.map((f) => (
+            <li key={f.href}>
+              <Link href={f.href}>
+                {f.name}
+                <span>{f.what}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link href="/about">About MedMaxx</Link> · <Link href="/faq">FAQ</Link>
+        </p>
+      </section>
     </main>
   );
 }

@@ -517,3 +517,180 @@ a {
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
+
+/* Reading pages: blog, about, FAQ, methodology and the plain analysis pages.
+   Builds on .legal (same width, type and colours) and adds lists, tables and links. */
+.legal.doc h3 {
+  margin-top: 1.4rem;
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.legal.doc .lede {
+  margin-top: 1rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.legal.doc ul,
+.legal.doc ol {
+  margin: 0.6rem 0 0 1.2rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.legal.doc li + li {
+  margin-top: 0.3rem;
+}
+
+.legal.doc a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+.legal.doc .table-wrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.legal.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legal.doc th,
+.legal.doc td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal.doc th {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.legal.doc td {
+  color: var(--muted);
+}
+
+.legal.doc td.num,
+.legal.doc th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.legal.doc .note {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.legal.doc .cards {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  list-style: none;
+  margin-left: 0;
+}
+
+.legal.doc .cards a {
+  display: block;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.legal.doc .cards a:hover,
+.legal.doc .cards a:focus-visible {
+  border-color: var(--accent);
+}
+
+.legal.doc .cards span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.site-links {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.site-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  list-style: none;
+}
+
+.site-links a {
+  color: var(--muted);
+}
+
+.site-links a:hover,
+.site-links a:focus-visible {
+  color: var(--ink);
+}
+
+/* Home page: what MedMaxx offers today, in words, under the waitlist. */
+.home-about {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.home-about h2 {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.home-about p {
+  margin-top: 0.6rem;
+}
+
+.home-about ul {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+  list-style: none;
+}
+
+.home-about li a {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-about li a:hover,
+.home-about li a:focus-visible {
+  border-color: var(--accent);
+}
+
+.home-about li span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

@@ -3,11 +3,14 @@ import "../anatomy/anatomy.css";
 import "./simulators.css";
 import { display, ui } from "../fonts";
 import SimHub from "../components/SimHub";
+import { pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Simulators · MedMaxx",
-  description: "Hands-on 3D tools for NEET PG, sorted by subject: medicine, obstetrics, surgery, anatomy, radiology, ophthalmology and biochemistry.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators",
+  title: "Free medical simulators for NEET PG and INI-CET · MedMaxx",
+  description:
+    "Hands-on 3D tools for NEET PG, sorted by subject: medicine, obstetrics, surgery, anatomy, radiology, ophthalmology and biochemistry.",
+});
 
 export const viewport: Viewport = { themeColor: "#000000" };
 

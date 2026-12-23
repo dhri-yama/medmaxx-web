@@ -3,12 +3,14 @@ import "../anatomy/anatomy.css";
 import "./analysis.css";
 import AnalysisView from "../components/AnalysisView";
 import { display, ui } from "../fonts";
+import { pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Past year exam analysis · MedMaxx",
+export const metadata: Metadata = pageMetadata({
+  path: "/analysis",
+  title: "NEET PG and INI-CET past year question analysis: subject and topic weightage · MedMaxx",
   description:
     "Which subjects and topics NEET PG and INI-CET ask the most, and how they move year to year.",
-};
+});
 
 export const viewport: Viewport = {
   themeColor: "#000000",

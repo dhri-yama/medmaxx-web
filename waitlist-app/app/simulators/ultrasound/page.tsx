@@ -4,12 +4,14 @@ import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import UsgView from "../../components/usg/UsgView";
 import { display, ui } from "../../fonts";
+import { pageMetadata } from "../../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Liver ultrasound · MedMaxx",
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators/ultrasound",
+  title: "Liver and gallbladder ultrasound simulator · MedMaxx",
   description:
     "Put the probe on a real 3D body and scan the liver and gallbladder live: gallstones, cholecystitis, fatty liver, cirrhosis, abscess, hydatid cyst, haemangioma, HCC and metastases, with a quiz.",
-};
+});
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 

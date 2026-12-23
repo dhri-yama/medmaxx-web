@@ -4,12 +4,14 @@ import "../../anatomy/anatomy.css";
 import "../simulators.css";
 import InguinalView from "../../components/inguinal/InguinalView";
 import { display, ui } from "../../fonts";
+import { pageMetadata } from "../../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "Inguinal canal and hernias · MedMaxx",
+export const metadata: Metadata = pageMetadata({
+  path: "/simulators/inguinal",
+  title: "Inguinal canal anatomy in 3D: direct, indirect and femoral hernia · MedMaxx",
   description:
     "Peel the abdominal wall layer by layer on a real 3D body, watch indirect, direct and femoral hernias form, and see the groin from inside as at laparoscopy, with case questions.",
-};
+});
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#000000" };
 

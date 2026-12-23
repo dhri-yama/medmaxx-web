@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy policy · MedMaxx",
-  description: "How MedMaxx handles the email addresses collected for the waitlist.",
-};
+  description:
+    "How MedMaxx handles the email addresses collected for the waitlist.",
+});
 
 export default function PrivacyPage() {
   return (
