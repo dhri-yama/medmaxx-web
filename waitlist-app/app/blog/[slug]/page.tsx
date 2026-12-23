@@ -73,8 +73,8 @@ export default async function BlogPost({ params }: { params: Promise<Params> }) 
         {body}
         {post.medical && (
           <p className="note">
-            This article is a study aid and is waiting for review by a doctor. Check values against your
-            standard textbook, and if you spot a mistake, tell us on{" "}
+            This article is a study aid. Check values against your standard textbook, and if you spot a
+            mistake, tell us on{" "}
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
               Instagram
             </a>

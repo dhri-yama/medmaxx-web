@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Countdown from "./components/Countdown";
-import HandsBackdrop from "./components/HandsBackdrop";
 import Reveal from "./components/Reveal";
 import WaitlistForm from "./components/WaitlistForm";
 import { FACTS, GAMES, SIMULATORS } from "../lib/site-facts";
@@ -32,8 +31,7 @@ const FREE = [
 
 export default function Home() {
   return (
-    <main className="dot-field">
-      <HandsBackdrop />
+    <main>
       <div className="page">
         <Reveal>
           <span className="badge">Early access</span>

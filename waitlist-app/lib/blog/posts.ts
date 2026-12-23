@@ -7,7 +7,7 @@ export type PostMeta = {
   description: string;
   published: string; // YYYY-MM-DD
   updated?: string;
-  medical?: boolean; // clinical content: shows the review note
+  medical?: boolean; // clinical content: shows the study aid note
 };
 
 export const POSTS: PostMeta[] = [

@@ -3,7 +3,7 @@ import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import NavBar from "./components/NavBar";
 import Analytics from "./components/Analytics";
-import { INSTAGRAM_URL, SITE_NAME, SITE_SUMMARY, SITE_URL, jsonLd } from "../lib/seo";
+import { INSTAGRAM_URL, SITE_NAME, SITE_SUMMARY, SITE_URL, SHARE_IMAGE, jsonLd } from "../lib/seo";
 
 // One display face across the site (nav, analysis, games).
 const display = Bricolage_Grotesque({
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   description:
     "Practise PYQs, flashcards and mock tests in one place. Free NEET PG and INI-CET tools: past year question analysis, 3D anatomy, simulators and daily medical games.",
   applicationName: SITE_NAME,
-  openGraph: { siteName: SITE_NAME, locale: "en_IN", type: "website" },
-  twitter: { card: "summary" },
+  openGraph: { siteName: SITE_NAME, locale: "en_IN", type: "website", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
 };
 
 // Who MedMaxx is, for search engines and AI assistants. Same on every page.
